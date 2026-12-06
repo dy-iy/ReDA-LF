@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "3条瞄准class0行情/频道闲聊净极性，2条瞄准class1私聊引流与代词见证链",
+    "PrecisionSurgeon": "收紧加密行情LF的0票边界：有推广/见证/引流/求助则弃权。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pure_market_dialogue_no_pitch",
+      "paradigm": "structural",
+      "rationale": "多发言者纯行情讨论且无任何引流/导师线索判0",
+      "code": "def lf_pure_market_dialogue_no_pitch(text):\n    import re\n    turns = []\n    for line in text.splitlines():\n        s = line.strip()\n        if not s:\n            continue\n        speaker, sep, body = s.partition(\": \")\n        if sep and 0 < len(speaker) <= 120:\n            turns.append((speaker.strip().casefold(), body.casefold()))\n        elif turns:\n            a, b = turns[-1]\n            turns[-1] = (a, b + \" \" + s.casefold())\n    if len(turns) < 3:\n        return -1\n    market = re.compile(r\"\\b(?:price|chart|market|cycle|support|resistance|bull|bear|correction|dip|rally|halving|liquidity|volume|trend|candle|drawdown|moving average|accumulation|altcoin|btc|eth|ada|cardano|bitcoin|ethereum|solana|token|defi|staking|blockchain|portfolio|hold|holding|bought|buying|selling|sold)\\b\")\n    pitch = re.compile(r\"\\b(?:whats\\s?app|telegram|dm|direct message|inbox|mentor|coach|advisor|adviser|account manager|broker|invest with|trade with|trade for me|guaranteed|signal group|vip group|recovery|payout|withdrawal|withdraw|contact him|contact her|contact them|message him|message her|text him|text her)\\b\")\n    joined = \" \".join(b for _, b in turns)\n    if pitch.search(joined):\n        return -1\n    speakers = set(a for a, _ in turns)\n    market_speakers = set(a for a, b in turns if market.search(b))\n    if len(speakers) >= 3 and len(market_speakers) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_vs_solicitation_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "长篇行情词净分高且零引流词判0，尾段加权",
+      "code": "def lf_market_vs_solicitation_net(text):\n    import re\n    t = text.casefold()\n    market = re.compile(r\"\\b(?:price|prices|chart|charts|market|markets|cycle|cycles|support|resistance|bull|bear|correction|dip|rally|halving|liquidity|volume|trend|candles|drawdown|adoption|inflation|fiat|bitcoin|ethereum|btc|eth|cardano|ada|solana|crypto|token|blockchain|portfolio|hodl|holding|accumulate)\\b\")\n    pitch = re.compile(r\"\\b(?:whats\\s?app|telegram|signal group|vip group|mentor|coach|account manager|broker|guaranteed|payout|payouts|withdrawals?|daily profit|financial freedom|recovery|dm me|direct message|inbox me|contact (?:him|her|them)|message (?:him|her|them)|trade for (?:you|me)|invest for (?:you|me)|life changing)\\b\")\n    mc = len(market.findall(t))\n    pc = len(pitch.findall(t))\n    tail = t[int(len(t) * 0.65):]\n    mc += len(market.findall(tail))\n    pc += len(pitch.findall(tail))\n    if pc >= 2:\n        return -1\n    if pc >= 1 and pc * 2 >= mc:\n        return -1\n    if mc >= 5 and pc == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_channel_meta_critique",
+      "paradigm": "lexicon_balance",
+      "rationale": "围绕频道视频标题内容的多发言批评且无引流判0",
+      "code": "def lf_channel_meta_critique(text):\n    import re\n    t = text.casefold()\n    meta = re.compile(r\"\\b(?:thumbnail|thumbnails|title|titles|channel|channels|video|videos|content|creator|upload|uploads|algorithm|subscribed|subscription|livestream|editing|intro|narrative|headline|headlines|views)\\b\")\n    pitch = re.compile(r\"\\b(?:whats\\s?app|telegram|dm me|direct message|mentor|coach|account manager|broker|signal group|vip group|guaranteed profit|payout|withdrawal|invest with|trade with|contact him|contact her|message him|message her)\\b\")\n    if pitch.search(t):\n        return -1\n    hits = meta.findall(t)\n    if len(hits) < 4:\n        return -1\n    if len(set(hits)) < 3:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_dm_channel_promo_with_testimony",
+      "paradigm": "structural",
+      "rationale": "营销式昵称或私信引流语叠加获利见证判1",
+      "code": "def lf_dm_channel_promo_with_testimony(text):\n    import re\n    handle = False\n    bodies = []\n    for line in text.splitlines():\n        s = line.strip()\n        if not s:\n            continue\n        speaker, sep, body = s.partition(\": \")\n        if sep and 0 < len(speaker) <= 120:\n            name = speaker.casefold()\n            digits = re.sub(r\"\\D\", \"\", name)\n            if len(digits) >= 5:\n                handle = True\n            if re.search(r\"\\b(?:on|via|through|at)\\s+tele(?:gram)?\\b\", name):\n                handle = True\n            bodies.append(body.casefold())\n        else:\n            bodies.append(s.casefold())\n    t = \" \".join(bodies)\n    offer = re.compile(r\"(?:send|slide|drop)\\s+(?:me\\s+)?a?\\s*direct message|direct message (?:for|to)|dm (?:me )?(?:for|to)|text via|message me for|whats\\s?app me|reach (?:me|out) (?:via|on)\")\n    testi = re.compile(r\"\\b(?:never thought (?:this|it) was real|made (?:everything|it) (?:easy|possible)|helped me (?:get back|recover)|changed my life|life[- ]changing|forever grateful|so grateful|god bless|i never believed)\\b\")\n    promo = re.compile(r\"\\b(?:investment (?:guides?|tips?)|more (?:investment|trading) (?:guides?|tips?)|trading (?:guides?|tips?))\\b\")\n    if testi.search(t) and (handle or offer.search(t) or promo.search(t)):\n        return 1\n    if handle and offer.search(t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pronoun_mentor_chain",
+      "paradigm": "structural",
+      "rationale": "多名发言者用代词称颂同一导师并涉资金收益判1",
+      "code": "def lf_pronoun_mentor_chain(text):\n    import re\n    turns = []\n    for line in text.splitlines():\n        s = line.strip()\n        if not s:\n            continue\n        speaker, sep, body = s.partition(\": \")\n        if sep and 0 < len(speaker) <= 120:\n            turns.append((speaker.strip().casefold(), body.casefold()))\n        elif turns:\n            a, b = turns[-1]\n            turns[-1] = (a, b + \" \" + s.casefold())\n    if len(turns) < 2:\n        return -1\n    endorse = re.compile(r\"\\b(?:with (?:her|him|them)|(?:she|he|they) (?:helped|guided|taught|made|changed|is|was)|(?:her|his|their) (?:guidance|help|mentorship|trading|signals|lessons|strategy)|thanks to (?:her|him|them)|trusting (?:her|him|them)|recommend(?:ed)? (?:her|him|them))\\b\")\n    domain = re.compile(r\"\\b(?:trad|invest|forex|crypto|bitcoin|btc|account|fund|portfolio|market)\")\n    money = re.compile(r\"\\b(?:profit|profits|earn|earned|earning|withdrew|withdrawal|withdrawals|payout|payouts|dollars)\\b|\\$\\s?\\d\")\n    skept = re.compile(r\"\\b(?:scam|beware|warning|bots?|fake|do not|don't)\\b\")\n    endorsers = set()\n    for a, b in turns:\n        if skept.search(b):\n            continue\n        if endorse.search(b) and domain.search(b):\n            endorsers.add(a)\n    if len(endorsers) >= 2 and money.search(\" \".join(b for _, b in turns)):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "paradigm": "surgery",
+      "rationale": "出现推广、见证、引流或求助时不再投0，改为弃权。",
+      "code": "def lf_crypto_market_banter(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    market = set(re.findall(\n        r\"\\b(?:cardano|ethereum|bitcoin|altcoin|stablecoin|blockchain|staking|whitepaper|halving|bull run|bear market|market cap|resistance|support level|liquidity|inflation|interest rates?|price action|hodl|tokenomics|defi|ada|eth|btc|dogecoin|litecoin|xrp)\\b\",\n        t\n    ))\n    if len(market) < 3:\n        return -1\n    promotion = re.search(\n        r\"\\b(?:dm me|inbox me|message me|guaranteed|account manager|asset management|\"\n        r\"signal group|financial freedom|changed my (?:entire )?life|\"\n        r\"(?:trading|investment|crypto) (?:coach|mentor|expert|manager)|\"\n        r\"invest with (?:her|him|them|me)|\"\n        r\"(?:contact|message|text|reach out to|get in touch with|write to|introduce you to)\"\n        r\"\\s+(?:me|her|him|them|the |our |my )?(?:mentor|coach|advis[eo]r|manager)|\"\n        r\"(?:whats\\s*app|telegram|instagram|facebook|signal)|\"\n        r\"(?:trusted|following) (?:his|her|their) (?:words|advice|service|trades)|\"\n        r\"using (?:his|her|their) (?:service|advice|strategy)|\"\n        r\"(?:i|we)\\b[^.!?\\n]{0,80}\\b(?:made|earned|withdrew|withdrawn|got|received|grew|earning|withdraw)\\b[^.!?\\n]{0,55}(?:[$€£]\\s*\\d|\\d[\\d,.]*\\s*(?:%|btc|eth|k)\\b|\\b(?:profit|returns?|payouts?|earnings)\\b)|\"\n        r\"(?:made|earned)\\s+(?:over\\s+)?[$€£]\\s*\\d|\"\n        r\"\\d[\\d,.]*\\s*(?:btc|eth)\\b|\"\n        r\"(?:works|working) in (?:a )?private company\\b[^.!?\\n]{0,80}\\b(?:bitcoin|ethereum|crypto|stock)|\"\n        r\"deals? (?:on|in) (?:bitcoin|ethereum|crypto|stocks?)\\b[^.!?\\n]{0,80}\\breliable\\b)\\b\",\n        t\n    )\n    help_seek = re.search(\n        r\"\\b(?:how (?:can|do|could|may|should) i (?:contact|reach|find|get in touch|start|invest|grow)|\"\n        r\"(?:need|looking for) (?:some(?:one|body)|a (?:mentor|coach|(?:financial )?advis[eo]r|manager))|\"\n        r\"any ideas on how (?:i|to) (?:could |can |to )?(?:grow|increase|make|start|invest)|\"\n        r\"do you have (?:good )?profit in (?:digital currency|crypto))\\b\",\n        t\n    )\n    if promotion or help_seek:\n        return -1\n    return 0\n"
+    }
+  ]
+}

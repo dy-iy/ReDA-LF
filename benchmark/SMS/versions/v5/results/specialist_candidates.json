@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦ham残差：问候祝福、闲聊表情、个人提问与got叙事，辅以广告披露spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_greeting_wellwish_ham",
+      "paradigm": "pattern",
+      "rationale": "覆盖节日问候/祝福，排除促销词，投ham。",
+      "code": "def lf_greeting_wellwish_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|win|winner|prize|claim|cash|voucher|ringtone|premium|subscribe|18\\+|sex|adult|txt|text\\s+\\d|call\\s+\\d|www\\.|http|\\.com)\\b', t):\n        return -1\n    if re.search(r'\\b(happy|merry)\\s+(new\\s+year|christmas|xmas|birthday|anniversary|diwali|eid|thanksgiving)\\b', t) or re.search(r'\\b(wish(ing)?\\s+(you|u)|best\\s+wishes|congratulations|good\\s+luck|take\\s+care|god\\s+bless)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_slang_ham",
+      "paradigm": "pattern",
+      "rationale": "覆盖yo/dude/lol及表情闲聊，排除推广，投ham。",
+      "code": "def lf_casual_slang_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|win|winner|prize|claim|cash|voucher|ringtone|premium|subscribe|18\\+|sex|adult|txt|text\\s+\\d|call\\s+\\d|www\\.|http|\\.com)\\b', t):\n        return -1\n    if re.search(r'\\b(yo|dude|mate|bro|buddy|lol|haha|hehe|omg|btw|ttyl|cya|g2g|gonna|wanna|kinda|sorta|yeah|yep|nope|nah|cheers)\\b', t):\n        return 0\n    if ':)' in t or ':(' in t or ';)' in t or ';(' in t or ':d' in t or ':p' in t or '=)' in t or '=(' in t or 'xd' in t:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_question_ham",
+      "paradigm": "pattern",
+      "rationale": "个人化疑问句且无促销/号码，投ham。",
+      "code": "def lf_personal_question_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|win|winner|prize|claim|cash|voucher|ringtone|premium|subscribe|prem|scam|18\\+|sex|adult|txt|text\\s+\\d|call\\s+\\d|www\\.|http|\\.com|urgent|ppm|per\\s+min)\\b', t):\n        return -1\n    if re.search(r'\\d{3,}', t):\n        return -1\n    if not re.search(r'\\b(you|u|your|ur|we|us|me|my|i|he|she|they)\\b', t):\n        return -1\n    if '?' in text or re.search(r'\\b(what|how|why|where|who|when|did|are|is|can|could|will|would|do|does|should)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_got_ham",
+      "paradigm": "pattern",
+      "rationale": "第一人称got/guess叙事，补状态类漏召回，投ham。",
+      "code": "def lf_personal_got_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|win|winner|prize|claim|cash|voucher|ringtone|premium|subscribe|prem|scam|18\\+|sex|adult|txt|text\\s+\\d|call\\s+\\d|www\\.|http|\\.com|urgent|ppm|per\\s+min)\\b', t):\n        return -1\n    if re.search(r'\\d{3,}', t):\n        return -1\n    if re.search(r'\\b(i|we)\\s+got\\b|\\bgot\\s+(my|your|a|the|back|home|arrested|caught|new|this|it)\\b|\\bguess\\s+who\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ad_disclosure_spam",
+      "paradigm": "structural",
+      "rationale": "广告披露/转由第三方话术，投spam。",
+      "code": "def lf_ad_disclosure_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(this\\s+message\\s+is\\s+brought\\s+to\\s+you\\s+by|brought\\s+to\\s+you\\s+by|not\\s+connected\\s+to|sponsored\\s+by|advertisement|advert)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

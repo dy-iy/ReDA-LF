@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮补 ham 短确认、闲聊、行程问答三簇，并用短码付费与链接邀请覆盖 spam 残差。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ack_short_ham",
+      "paradigm": "pattern",
+      "rationale": "极短确认语（ok/lor/yeah等）且无其他实词，判 ham。",
+      "code": "def lf_ack_short_ham(text):\n    import re\n    t = re.sub(r\"[^a-z ]\", \" \", text.lower())\n    words = t.split()\n    if not words or len(words) > 4:\n        return -1\n    allow = (\"ok\", \"okay\", \"k\", \"kk\", \"lol\", \"yeah\", \"yes\", \"no\", \"yep\", \"nope\", \"sure\", \"alright\", \"fine\", \"np\", \"lor\", \"can\", \"haha\", \"ha\", \"oh\", \"hm\", \"hmm\", \"cool\", \"nice\", \"thanks\", \"thx\", \"cya\", \"bye\", \"la\")\n    for w in words:\n        if w not in allow:\n            return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_chatty_balance_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "对话人称与日常词净多、无促销词，判 ham。",
+      "code": "def lf_chatty_balance_ham(text):\n    t = \" \" + text.lower() + \" \"\n    if len(t) > 200:\n        return -1\n    promo = (\"win\", \"cash\", \"prize\", \"free\", \"ringtone\", \"www\", \"http\", \"po box\", \"16+\", \"150p\", \"ppm\", \"t&cs\", \"stop to\", \"subscri\", \"claim\", \"urgent\", \"congrat\", \"txt to\", \"reply yes\", \"wallpaper\", \"download\", \"offer\")\n    for w in promo:\n        if w in t:\n            return -1\n    friendly = (\"i'm\", \"i'll\", \"i've\", \"i'd\", \" you \", \" we \", \" my \", \" me \", \"just\", \"know\", \"got\", \"like\", \"come\", \"going\", \"sorry\", \"ok\", \"good\", \"think\", \"want\", \"need\", \"see\", \"say\", \"tell\", \"text me\", \"call me\", \"later\", \"today\", \"tomorrow\")\n    hits = 0\n    for w in friendly:\n        if w in t:\n            hits += 1\n    if hits >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_logistics_question_ham",
+      "paradigm": "structural",
+      "rationale": "含出行/见面/地址类口语且发问，无推广词，判 ham。",
+      "code": "def lf_logistics_question_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 170:\n        return -1\n    if re.search(r\"(www|http|\\.com|txt|sms|win|cash|prize|ringtone|po box|t&cs|150p|stop to|subscribe|claim)\", t):\n        return -1\n    if re.search(r\"\\b(are we|r we|are you|r u|shall we|going|come|coming|pick|meet|address|bus|train|tomorrow|tonight|later|what time|where|how about)\\b\", t):\n        if \"?\" in t or re.search(r\"\\b(can|could|will|would|should|do|did|you|we)\\b\", t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_premium_shortcode_spam",
+      "paradigm": "structural",
+      "rationale": "多数字＋发送/回复动作＋费率或短码/信箱，判 spam。",
+      "code": "def lf_premium_shortcode_spam(text):\n    import re\n    t = text.lower()\n    digits = len(re.findall(r\"[0-9]\", t))\n    if digits < 5:\n        return -1\n    action = re.search(r\"\\b(send|reply|txt|text|call|click|visit|go|join)\\b\", t)\n    if not action:\n        return -1\n    cost = re.search(r\"(150p|ppm|per msg|t&cs|tsandcs|16\\+|po box|\\b8[0-9]{4}\\b|\\b09[0-9]{8}\\b|\\b87[0-9]{3}\\b|cost|charge|premium)\", t)\n    if cost:\n        return 1\n    if digits >= 12:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_link_invite_spam",
+      "paradigm": "pattern",
+      "rationale": "链接/网址＋回复点击交友下载等引流动作，判 spam。",
+      "code": "def lf_link_invite_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"(www\\.|http|\\.com|\\.ac/|link)\", t):\n        return -1\n    if re.search(r\"\\b(reply|click|send|text|join|invit|friend|download|free|ringtone|wallpaper|game|win|prize|chat)\\b\", t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.291295,
+  "compiled_q": 0.5625,
+  "delta_q": 0.271205,
+  "parent_obj": 0.258444,
+  "compiled_obj": 0.52894,
+  "delta_obj": 0.270496,
+  "fold_mean": 0.559382,
+  "fold_std": 0.127886,
+  "train_conflict": 0.00059,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 1,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_short_positive_praise_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖短文本正面夸赞（love/best等），排除推广。"
+    },
+    {
+      "action": "add",
+      "target": "lf_checkout_share_promo",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖check out+my/our内容与分享视频的引流。"
+    },
+    {
+      "action": "add",
+      "target": "lf_reciprocal_engagement_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖sub4sub、互赞互订、看频道求订阅。"
+    },
+    {
+      "action": "add",
+      "target": "lf_emotional_impact_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖makes me happy/miss等情感共鸣，无推广词。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_short_positive_praise_ham:4",
+      "action": "add",
+      "target": "lf_short_positive_praise_ham",
+      "marginal_delta_obj": 0.130121,
+      "marginal_delta_q": 0.13058,
+      "cumulative_delta_q": 0.13058
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_checkout_share_promo:0",
+      "action": "add",
+      "target": "lf_checkout_share_promo",
+      "marginal_delta_obj": 0.099803,
+      "marginal_delta_q": 0.098214,
+      "cumulative_delta_q": 0.228795
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_reciprocal_engagement_spam:1",
+      "action": "add",
+      "target": "lf_reciprocal_engagement_spam",
+      "marginal_delta_obj": 0.025321,
+      "marginal_delta_q": 0.026786,
+      "cumulative_delta_q": 0.25558
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_emotional_impact_ham:3",
+      "action": "add",
+      "target": "lf_emotional_impact_ham",
+      "marginal_delta_obj": 0.015251,
+      "marginal_delta_q": 0.015625,
+      "cumulative_delta_q": 0.271205
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_checkout_share_promo:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_share_promo",
+      "paradigm": "pattern",
+      "rationale": "覆盖check out+my/our内容与分享视频的引流。",
+      "selected": true,
+      "atomic_delta_q": 0.098214,
+      "atomic_delta_obj": 0.097376,
+      "valid_hits": 15,
+      "valid_correct": 15,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 266,
+      "train_new_cov_hits": 180,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_reciprocal_engagement_spam:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_reciprocal_engagement_spam",
+      "paradigm": "pattern",
+      "rationale": "覆盖sub4sub、互赞互订、看频道求订阅。",
+      "selected": true,
+      "atomic_delta_q": 0.026786,
+      "atomic_delta_obj": 0.02445,
+      "valid_hits": 7,
+      "valid_correct": 7,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 114,
+      "train_new_cov_hits": 26,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_bulk_price_listing:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_bulk_price_listing",
+      "paradigm": "structural",
+      "rationale": "覆盖多条价格+购买/型号词的商品推销。",
+      "selected": false,
+      "atomic_delta_q": 0.008929,
+      "atomic_delta_obj": 0.006004,
+      "valid_hits": 1,
+      "valid_correct": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 0,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": true,
+      "overfit_reason": "训练集命中过少（train_hits=0 < 2，疑似过拟合验证集）"
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_emotional_impact_ham:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_emotional_impact_ham",
+      "paradigm": "pattern",
+      "rationale": "覆盖makes me happy/miss等情感共鸣，无推广词。",
+      "selected": true,
+      "atomic_delta_q": 0.015625,
+      "atomic_delta_obj": 0.015066,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 4,
+      "train_new_cov_hits": 3,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_short_positive_praise_ham:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_positive_praise_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖短文本正面夸赞（love/best等），排除推广。",
+      "selected": true,
+      "atomic_delta_q": 0.13058,
+      "atomic_delta_obj": 0.130121,
+      "valid_hits": 38,
+      "valid_correct": 36,
+      "valid_wrong": 2,
+      "valid_precision": 0.9474,
+      "train_hits": 294,
+      "train_new_cov_hits": 191,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

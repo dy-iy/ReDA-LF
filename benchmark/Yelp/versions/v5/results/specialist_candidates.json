@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦负类混合失望/服务叙事/回头意愿残差与正类短评食物、价值满足",
+    "PrecisionSurgeon": "修复否定褒义误判、'推荐到极点'误判及回流意图误触发，收紧语境守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_no_return_intent",
+      "paradigm": "pattern",
+      "rationale": "负类残差：明确表示不再光顾/后悔的收尾意图",
+      "code": "def lf_neg_no_return_intent(text):\n    import re\n    t = text.lower()\n    pats = [\n        r\"won'?t be back\", r\"will not be back\", r\"won'?t be returning\",\n        r\"will not return\", r\"never com(?:e|ing) back\", r\"never go(?:ing)? back\",\n        r\"not go(?:ing)? back\", r\"wouldn'?t go back\", r\"won'?t go back\",\n        r\"won'?t be coming back\", r\"won'?t return\",\n        r\"first and last time\", r\"last time (?:coming|here|visiting)\",\n        r\"rather spend my money\", r\"take my money elsewhere\",\n        r\"should have (?:saved|gone|stayed) (?:my )?(?:money|time)\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_service_story_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类服务簇：told/said/manager叙事加贬义净分",
+      "code": "def lf_neg_service_story_lexicon(text):\n    import re\n    t = text.lower()\n    story = len(re.findall(r\"\\b(?:told|said|asked|called|manager|waitstaff|server|hostess|cashier|employee)\\b\", t))\n    if story < 2:\n        return -1\n    neg = [\"rude\",\"unprofessional\",\"unhelpful\",\"disrespectful\",\"ignored\",\"refused\",\n           \"hung up\",\"on hold\",\"never got back\",\"never responded\",\"didn't care\",\"didnt care\",\n           \"poor service\",\"bad service\",\"not helpful\",\"incompetent\",\n           \"horrible\",\"terrible\",\"unacceptable\",\"frustrating\",\"disappointed\",\"complaint\",\n           \"overcharged\",\"argued\",\"attitude\",\"waited\",\"long wait\"]\n    pos = [\"friendly\",\"helpful\",\"great\",\"excellent\",\"nice\",\"pleasant\",\"caring\",\"attentive\",\"courteous\",\"professional\",\"awesome\"]\n    nc = sum(1 for w in neg if w in t)\n    pc = sum(1 for w in pos if w in t)\n    if nc >= 3 and nc > pc:\n        return 0\n    if pc >= 3 and pc > nc + 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_hype_disappointment",
+      "paradigm": "pattern",
+      "rationale": "负类残差：不及预期/劝退的混合评论结论",
+      "code": "def lf_neg_hype_disappointment(text):\n    import re\n    t = text.lower()\n    markers = [\n        r\"don'?t (?:really )?get the hype\", r\"not impressed\", r\"wasn'?t impressed\",\n        r\"nothing special\", r\"not that (?:good|great)\", r\"wasn'?t (?:that |very )?good\",\n        r\"wouldn'?t recommend\", r\"can'?t recommend\", r\"not worth\",\n        r\"overrated\", r\"underwhelming\", r\"underwhelmed\", r\"let ?down\",\n        r\"not what i expected\", r\"expected more\", r\"not as good as\",\n        r\"\\bmeh\\b\", r\"\\beh\\b\", r\"so-so\", r\"just okay\", r\"just ok\\b\",\n        r\"fell flat\", r\"missed the mark\", r\"sad to say\", r\"hate to say\", r\"wanted to like\",\n    ]\n    hits = 0\n    for p in markers:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 2:\n        return 0\n    if hits == 1 and re.search(r\"\\b(?:but|however|though|unfortunately|sadly)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_short_food_praise",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类短评簇：简短食物/门店好评无贬义则判正",
+      "code": "def lf_pos_short_food_praise(text):\n    import re\n    t = text.lower()\n    if len(t) > 500:\n        return -1\n    if not re.search(r\"\\b(?:food|pizza|burger|fries|wings|meal|dish|menu|sandwich|tacos?|sushi|coffee|breakfast|lunch|dinner|service|place|restaurant)\\b\", t):\n        return -1\n    neg = [\"not good\",\"wasn't good\",\"bad\",\"terrible\",\"awful\",\"worst\",\"disappointing\",\"rude\",\"horrible\",\"wouldn't\",\"didn't like\",\"never again\",\"cold\",\"dry\"]\n    pos = [\"good\",\"great\",\"delicious\",\"amazing\",\"awesome\",\"love\",\"loved\",\"best\",\"friendly\",\"excellent\",\"tasty\",\"fantastic\",\"perfect\",\"yummy\",\"fresh\",\"nice\",\"recommend\",\"will be back\",\"go back\",\"delish\"]\n    pc = sum(1 for w in pos if w in t)\n    nc = sum(1 for w in neg if w in t)\n    if nc == 0 and pc >= 2:\n        return 1\n    if nc == 0 and pc >= 1 and len(t) < 200:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_value_satisfaction",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类价值簇：物有所值/满足感，抵消价格抱怨",
+      "code": "def lf_pos_value_satisfaction(text):\n    import re\n    t = text.lower()\n    pos = [\"worth the money\",\"worth every penny\",\"worth it\",\"great value\",\"good value\",\n           \"reasonable price\",\"reasonable prices\",\"affordable\",\"good deal\",\"great deal\",\n           \"satisfied\",\"pleasantly surprised\",\"exceeded my expectations\",\"no complaints\",\n           \"can't complain\",\"cannot complain\",\"happy with\",\"money well spent\",\"well worth\"]\n    neg = [\"not worth\",\"rip off\",\"ripoff\",\"too expensive\",\"waste of money\",\"disappointed\"]\n    pc = sum(1 for w in pos if w in t)\n    nc = sum(1 for w in neg if w in t)\n    if nc > 0:\n        return -1\n    if pc >= 2:\n        return 1\n    if pc >= 1 and re.search(r\"\\b(?:great|excellent|amazing|love|loved|best)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_negated_praise",
+      "paradigm": "surgery",
+      "rationale": "排除 not only/not just/not new to 等强调结构，避免误伤。",
+      "code": "def lf_neg_negated_praise(text):\n    import re\n    t = text.lower()\n    if re.search(r\"could ?n'?t be better|can'?t beat|can ?not beat|couldn'?t be happier|can'?t complain\", t):\n        return -1\n    pat = r\"(?:not|n't|never|hardly|nowhere near|far from|nothing)(?:\\s+\\w+){0,3}\\s+(?:good|great|amazing|awesome|worth|impressed|special|fresh|friendly|consistent|better|up to par|up to standard)\"\n    hits = re.findall(pat, t)\n    if not hits:\n        return -1\n    filtered = []\n    for h in hits:\n        if re.search(r\"\\b(?:not only|not just|not merely|not simply|not new to|nothing short of)\\b\", h):\n            continue\n        filtered.append(h)\n    if not filtered:\n        return -1\n    bad = [\"not bad\", \"not half bad\", \"not too bad\"]\n    body = len(filtered)\n    for b in bad:\n        if b in t:\n            body -= 1\n    if body >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_dismissal_pattern",
+      "paradigm": "surgery",
+      "rationale": "为 can't recommend 增加 enough/more/highly 正向语境放行。",
+      "code": "def lf_neg_dismissal_pattern(text):\n    import re\n    t = text.lower()\n    p = r\"(never again|never coming back|not coming back|won'?t be (?:back|returning)|will not be back|would not (?:go back|return)|wouldn'?t (?:go back|return|recommend)|(?:do not|don'?t) recommend|don'?t waste (?:your )?(?:money|time)|save (?:your )?(?:money|time)|stay away|steer clear|avoid (?:this place|at all costs)|not worth (?:the |it|your |my )|worst (?:experience|service|meal|food|place|restaurant|burger|pizza)|go somewhere else|eat elsewhere|find (?:a )?better|zero stars|0 stars|one star|waste of (?:money|time)|can'?t recommend)\"\n    for m in re.finditer(p, t):\n        s = m.group(0)\n        if \"recommend\" in s:\n            a = max(0, m.start()-40)\n            b = min(len(t), m.end()+60)\n            ctx = t[a:b]\n            if re.search(r\"recommend[^.!?]{0,40}(enough|more|highly enough)\", ctx):\n                continue\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_return",
+      "paradigm": "surgery",
+      "rationale": "加 used to 与 recommend...stay away 反向语境守卫。",
+      "code": "def lf_positive_return(text):\n    import re\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = r\"\\b((?:not|never|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?(?:highly recommend|will (?:definitely |certainly )?(?:be back|return)|can't wait to (?:go back|return)|love this place)\\b\"\n    for match in re.finditer(pattern, text):\n        if match.group(1) is not None:\n            continue\n        phrase = match.group(0)\n        start = match.start()\n        end = match.end()\n        if \"love this place\" in phrase:\n            pre = text[max(0, start-25):start]\n            if re.search(r\"\\bused to\\s*$\", pre) or re.search(r\"\\bused to (?:really |absolutely )?$\", pre):\n                continue\n        if \"recommend\" in phrase:\n            ctx = text[end:end+70]\n            if re.search(r\"^\\s*(?:anyone |people |others |everyone )?to\\s+(?:stay away|avoid|not|never)|stay away|avoid|against\", ctx):\n                continue\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_return",
+      "paradigm": "surgery",
+      "rationale": "删除后微增分，覆盖价值有限，作为备选。",
+      "code": ""
+    }
+  ]
+}

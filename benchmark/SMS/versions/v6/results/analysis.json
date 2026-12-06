@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 主攻ham残差：占位数字、闲聊确认、转发笑话；辅以成人收费与铃声回复垃圾。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_adult_premium_call_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "成人词+联系动作+计费词/订阅词，识别收费色情短信。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ringtone_reply_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "铃声/和弦词+回复/下载动作，识别铃声订阅垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_number_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含&lt;#&gt;等匿名数字且无促销词，补ham占位簇。"
+    },
+    {
+      "action": "add",
+      "target": "lf_forwarded_joke_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含两个以上笑话/故事/朋友叙事标记且无促销，补ham转发。"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_agreement_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "短句多口语肯定词且无垃圾信号，补ham闲聊确认。"
+    }
+  ]
+}

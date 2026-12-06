@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮瞄准Business/SciTech落后类：企业法务/宏观劳工、网络安全/门户服务，并补World灾害子簇。",
+    "PrecisionSurgeon": "三个LF删分均为负，保留覆盖，用技术/商业/法律语境守卫收紧误触边界。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_disaster_casualty",
+      "paradigm": "lexicon_balance",
+      "rationale": "灾害伤亡词表+官方来源，覆盖World洪灾矿难",
+      "code": "def lf_world_disaster_casualty(text):\n    t = text.lower()\n    strong = ['killed', 'killing', 'killings', 'dead', 'death toll', 'bodies', 'casualties', 'injured', 'wounded', 'missing', 'trapped', 'survivors', 'rescuers', 'evacuated', 'evacuation', 'displaced', 'homeless', 'devastated', 'flood', 'mudslide', 'landslide', 'typhoon', 'hurricane', 'earthquake', 'explosion', 'blast', 'collapsed', 'wreckage', 'debris', 'stranded', 'famine', 'drought', 'wildfire', 'volcano', 'tsunami', 'miners', 'coal mine', 'shipwreck', 'derail', 'derailed']\n    ctx = ['officials said', 'reuters', 'afp', 'ap -', 'police', 'military', 'government', 'rescue workers', 'emergency', 'authorities', 'witnesses']\n    hits = sum(1 for w in strong if w in t)\n    c = sum(1 for w in ctx if w in t)\n    if hits >= 3:\n        return 0\n    if hits >= 2 and c >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_legal",
+      "paradigm": "lexicon_balance",
+      "rationale": "企业法务金融词表，覆盖并购诉讼监管",
+      "code": "def lf_business_corporate_legal(text):\n    t = text.lower()\n    strong = ['settlement', 'settled', 'lawsuit', 'allegations', 'accounting', 'fraud', 'regulators', 'securities', 'pension fund', 'tender', 'insurer', 'insurance', 'probe', 'investigation', 'fined', 'penalty', 'bankruptcy', 'creditors', 'debt', 'merger', 'acquisition', 'buyout', 'takeover', 'investor', 'shares', 'auditors', 'damages', 'complaint']\n    weak = ['company', 'corp', 'inc', 'ltd', 'firm', 'business', 'bank', 'financial', 'executive']\n    sh = sum(1 for w in strong if w in t)\n    wh = sum(1 for w in weak if w in t)\n    if sh >= 2:\n        return 2\n    if sh >= 1 and wh >= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_macro_labor",
+      "paradigm": "lexicon_balance",
+      "rationale": "宏观劳工指标词表，覆盖就业通胀贸易",
+      "code": "def lf_business_macro_labor(text):\n    t = text.lower()\n    strong = ['unemployment', 'jobless', 'payrolls', 'layoffs', 'inflation', 'central bank', 'gross domestic product', 'gdp', 'recession', 'trade deficit', 'budget deficit', 'tariffs', 'consumer prices', 'producer prices', 'interest rates', 'manufacturing', 'factory', 'workers', 'wages', 'hiring']\n    weak = ['economy', 'economic', 'jobs', 'exports', 'imports', 'retail sales', 'output', 'productivity', 'growth']\n    sh = sum(1 for w in strong if w in t)\n    wh = sum(1 for w in weak if w in t)\n    if sh >= 2:\n        return 2\n    if sh >= 1 and wh >= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_security_malware",
+      "paradigm": "lexicon_balance",
+      "rationale": "恶意软件与网络安全词表，高精度SciTech",
+      "code": "def lf_tech_security_malware(text):\n    t = text.lower()\n    strong = ['spam', 'malware', 'spyware', 'phishing', 'antivirus', 'firewall', 'hacker', 'hackers', 'virus', 'viruses', 'worm', 'denial of service', 'security flaw', 'security hole', 'vulnerability', 'encryption', 'intrusion', 'infected', 'malicious', 'data breach', 'identity theft', 'password', 'authentication']\n    weak = ['security', 'network', 'online', 'email', 'web', 'server', 'patch', 'bug', 'exploit', 'cyber']\n    sh = sum(1 for w in strong if w in t)\n    wh = sum(1 for w in weak if w in t)\n    if sh >= 2:\n        return 3\n    if sh >= 1 and wh >= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_web_portal_services",
+      "paradigm": "structural",
+      "rationale": "门户搜索/HTML标记结构，覆盖科技网络子簇",
+      "code": "def lf_tech_web_portal_services(text):\n    t = text.lower()\n    if '&lt;strong&gt;' in t or '&lt;b&gt;' in t or '&lt;/' in t:\n        return 3\n    strong = ['search engine', 'web site', 'website', 'portal', 'browser', 'beta', 'msn', 'yahoo', 'google', 'aol', 'email', 'e-mail', 'blog', 'download', 'streaming', 'multimedia', 'server', 'domain', 'hosting', 'e-commerce', 'instant messaging', 'social network', 'broadband', 'wireless', 'cellphone', 'handset', 'gadget', 'digital camera', 'video game', 'online service', 'web service', 'rss', 'podcast', 'peer-to-peer', 'user-generated']\n    weak = ['online', 'web', 'digital', 'technology', 'network', 'content', 'media', 'device']\n    sh = sum(1 for w in strong if w in t)\n    wh = sum(1 for w in weak if w in t)\n    if sh >= 2:\n        return 3\n    if sh >= 1 and wh >= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "CEO与科技语境易误判；加入科技、媒体诉讼及硬财务守卫，保留财务/并购覆盖。",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    fin = r'\\b(?:earnings|revenue|revenues|profit|profits|dividend|dividends|quarterly|analyst|analysts|chief executive|board of directors|ipo)\\b'\n    mna = r'\\b(?:acquisition|merger|buyout|takeover|stake)\\b'\n    generic = r'\\b(?:shares|stock|stocks|sales|company|firm|bid|deal|investors|market|markets|nasdaq|nyse)\\b'\n    tech = r'\\b(?:software|computer|computers|internet|semiconductor|microchip|chip|chips|operating system|search engine|digital media|digital music|video game|console|wireless|mobile phone|mobile phones|satellite radio|browser|online|network|networks|peer-to-peer|file-sharing|copyright)\\b'\n    hard_biz = r'\\b(?:earnings|revenue|revenues|profit|profits|dividend|dividends|quarterly|analyst|analysts|ipo|acquisition|merger|buyout|takeover|stake|shares|stock|stocks|sales|investors|nasdaq|nyse)\\b'\n    media_legal = r'\\b(?:copyright|peer-to-peer|file-sharing|infringement|trial|court|judge)\\b'\n    if re.search(r'\\b(?:game|coach|team|season|quarterback|touchdown|innings|wicket|offensive|defensive|snap)\\b', t) and not re.search(fin, t) and not re.search(mna, t):\n        return -1\n    if re.search(tech, t) and not re.search(hard_biz, t):\n        return -1\n    if re.search(tech, t) and re.search(media_legal, t) and not re.search(mna, t) and not re.search(r'\\b(?:shares|stock|stocks)\\b', t):\n        return -1\n    if re.search(tech, t) and re.search(mna, t) and not re.search(r'\\b(?:earnings|revenue|revenues|profit|profits|dividend|dividends|quarterly|analyst|analysts)\\b', t):\n        return -1\n    if re.search(fin, t):\n        return 2\n    m = re.findall(mna, t)\n    g = re.findall(generic, t)\n    if m and (len(g) >= 1 or re.search(r'\\b(?:nasdaq|nyse)\\b', t)):\n        return 2\n    if len(g) >= 3 and re.search(r'\\b(?:shares|stock|stocks|sales|market|markets|investors)\\b', t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "技术词遇财务、监管、扩张语境易误判；无产品发布信号时弃权。",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    tech = r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor|chip|chips|processor|processors|wireless|mobile|browser|online|network|networks|digital|device|devices|gadget|gadgets)\\b'\n    if not re.search(tech, t):\n        return ABSTAIN\n    biz = r'\\b(?:earnings|revenue|revenues|profit|profits|dividend|dividends|quarterly|analyst|analysts|forecast|shares|stock|stocks|acquisition|merger|buyout|takeover|stake|bid|deal|investors|market|markets|nasdaq|nyse|ipo|chief executive|board of directors|billion|million)\\b'\n    legal = r'\\b(?:court|judge|judges|appeal|appeals|lawsuit|antitrust|sanction|sanctions|regulator|regulators|regulatory|commission|withdrew|withdraw|opponents|trial)\\b'\n    expand = r'\\b(?:expanding|expands|expansion|plans|plan|opening|opens|open|presence|investment|invest|facility|centre|center|campus|subsidiary|division|unit)\\b'\n    product = r'\\b(?:launch|launches|launched|unveil|unveils|unveiled|introduce|introduces|introduced|release|releases|released|version|upgrade|upgrades|feature|features|platform|application|applications|app|apps|develop|develops|developed|innovation|patent|patents|standard|standards)\\b'\n    if re.search(biz, t) and not re.search(product, t):\n        return ABSTAIN\n    if re.search(legal, t) and not re.search(product, t):\n        return ABSTAIN\n    if re.search(expand, t) and not re.search(product, t):\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_digital_media",
+      "paradigm": "surgery",
+      "rationale": "高精度但商业交易/用户统计误触；加入硬商业词与交易守卫，保留产品发布。",
+      "code": "def lf_technology_digital_media(text):\n    import re\n    t = text.lower()\n    terms = [\"microsoft\", \"web\", \"space\", \"users\", \"video\", \"mobile\", \"phones\", \"version\", \"windows\", \"music\", \"digital\", \"wireless\", \"broadband\", \"console\", \"handheld\", \"browser\", \"search engine\", \"download\", \"online\", \"gadget\", \"device\", \"chip\", \"processor\", \"operating system\", \"application\"]\n    strong = [\"microsoft\", \"web\", \"users\", \"mobile\", \"phones\", \"version\", \"windows\", \"digital\", \"wireless\", \"broadband\", \"console\", \"handheld\", \"browser\", \"search engine\", \"download\", \"online\", \"gadget\", \"device\", \"chip\", \"processor\", \"operating system\"]\n    cnt = sum(1 for w in terms if w in t)\n    sc = sum(1 for w in strong if w in t)\n    if sc < 2 and not (sc >= 1 and cnt >= 3):\n        return -1\n    biz = r'\\b(?:acquisition|merger|buyout|takeover|stake|deal|bid|shares|stock|stocks|revenue|revenues|earnings|profit|profits|sales|market|markets|investors|subscribers|statistics|penetration|percent|billion|million|service provider|joint control|industry|competition|competitors|consumers|customers|largest)\\b'\n    product = r'\\b(?:launch|launches|launched|unveil|unveils|unveiled|introduce|introduces|introduced|release|releases|released|version|upgrade|upgrades|feature|features|platform|application|applications|download|downloads|browser|device|gadget|console|handheld|operating system|processor|chip|wireless|broadband|online|search engine|digital|web)\\b'\n    if re.search(biz, t) and not re.search(product, t):\n        return -1\n    hard = r'\\b(?:acquisition|merger|buyout|takeover|stake|deal|bid|shares|stock|stocks|revenue|revenues|earnings|profit|profits|sales|subscribers|statistics|penetration|percent|billion|million|joint control|service provider|competition|competitors|consumers|customers|largest)\\b'\n    if re.search(hard, t):\n        return -1\n    return 3\n"
+    }
+  ]
+}

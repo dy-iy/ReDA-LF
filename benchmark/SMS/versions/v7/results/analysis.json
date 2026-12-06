@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 瞄准ham残差：闲聊确认、非正式观点、话语标记与简短收尾；另补一条奖品诈骗spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_discourse_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "话语标记多且无促销/URL/长数字，净判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_complimentary_prize_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "complimentary/congrats+现金/假期+紧急+号码，投spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_closure_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短句含道谢/收尾/宽慰语且无推广词，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ya_opinion_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "含ya/yeah/dude/sux等口语观点词，无推广词投ham。"
+    }
+  ]
+}

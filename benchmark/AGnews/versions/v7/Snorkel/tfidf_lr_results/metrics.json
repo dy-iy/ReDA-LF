@@ -1,0 +1,214 @@
+{
+  "lf_version": "v7",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 96000,
+    "used": 54305,
+    "abstained_removed": 41695,
+    "0": 11857,
+    "1": 12376,
+    "2": 17075,
+    "3": 12997
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 1.0,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid Macro-F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "gold_used_for_fit": true,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "class_balance_only",
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 12000,
+      "class_balance_class_counts": {
+        "0": 2968,
+        "1": 3271,
+        "2": 3054,
+        "3": 2707
+      },
+      "class_balance": [
+        0.24733333333333332,
+        0.27258333333333334,
+        0.2545,
+        0.22558333333333333
+      ],
+      "probability_class_order": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.8358936858172497,
+      "macro_f1": 0.8358936858172497,
+      "accuracy": 0.8389166666666666
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.8442916098646527,
+      "macro_f1": 0.8442916098646527,
+      "accuracy": 0.8473333333333334
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.8393815048924202,
+      "macro_f1": 0.8393815048924202,
+      "accuracy": 0.8425
+    }
+  ],
+  "valid": {
+    "n_samples": 12000,
+    "accuracy": 0.8473333333333334,
+    "0": {
+      "support": 2968,
+      "precision": 0.890847711927982,
+      "recall": 0.8002021563342318,
+      "f1": 0.843095491657792
+    },
+    "1": {
+      "support": 3271,
+      "precision": 0.9124926340601061,
+      "recall": 0.9468052583307857,
+      "f1": 0.9293323330832708
+    },
+    "2": {
+      "support": 3054,
+      "precision": 0.7927984838913456,
+      "recall": 0.8218729535036018,
+      "f1": 0.8070739549839229
+    },
+    "3": {
+      "support": 2707,
+      "precision": 0.7880317231434751,
+      "recall": 0.8075360177318064,
+      "f1": 0.7976646597336252
+    },
+    "macro_f1": 0.8442916098646527,
+    "confusion_matrix": [
+      [
+        2375,
+        156,
+        246,
+        191
+      ],
+      [
+        20,
+        3097,
+        85,
+        69
+      ],
+      [
+        138,
+        78,
+        2510,
+        328
+      ],
+      [
+        133,
+        63,
+        325,
+        2186
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 12000,
+    "accuracy": 0.8496666666666667,
+    "0": {
+      "support": 2858,
+      "precision": 0.9220257234726688,
+      "recall": 0.8026592022393282,
+      "f1": 0.858211747100636
+    },
+    "1": {
+      "support": 3025,
+      "precision": 0.9264516129032258,
+      "recall": 0.9494214876033058,
+      "f1": 0.937795918367347
+    },
+    "2": {
+      "support": 3186,
+      "precision": 0.7813325506310537,
+      "recall": 0.8355304456999372,
+      "f1": 0.8075231305930533
+    },
+    "3": {
+      "support": 2931,
+      "precision": 0.7880199667221298,
+      "recall": 0.8079153872398499,
+      "f1": 0.7978436657681941
+    },
+    "macro_f1": 0.8503436154573076,
+    "confusion_matrix": [
+      [
+        2294,
+        133,
+        245,
+        186
+      ],
+      [
+        19,
+        2872,
+        78,
+        56
+      ],
+      [
+        85,
+        44,
+        2662,
+        395
+      ],
+      [
+        90,
+        51,
+        422,
+        2368
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v7/Snorkel/weak_labels.csv": "85ca590e9e74b901ee94289826433a5a00fa0a69c389b254eda9eb44a68a7e98",
+    "versions/v7/Snorkel/metrics.json": "ae3c62746c3bcc03d8da326cd21516c9496e97cfe96dfa268bfebe058230b4be",
+    "versions/v7/lfs.py": "8159c36c464170fcae803357a43be70c987e2c8a3c7479571575fddc807374bb",
+    "data/split.json": "1f52fa1b4b6c096614d04a4513eb2d03e4742b61722d78147015640f46e65a18",
+    "data/train.csv": "49136820d08d21086cddd5ed8a3c4c71d8dfac57924ab4bd89afcb272ec147e6",
+    "data/valid.csv": "082052f2628f04057bf24c2fd6764966f6a63e1f84bf4c52f5d128d02ee6d7ad",
+    "data/test.csv": "96e5d941ce270f22b93aca04df7361662cf9a20f2e16593150a1caa1c4b43e99"
+  }
+}

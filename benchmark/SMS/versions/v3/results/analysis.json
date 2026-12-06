@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 主打ham残差：占位符闲聊、第一人称状态、问候关怀、个人词汇平衡；辅以付费聊天引流spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_first_person_state_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第一人称状态或感受表达，排除促销与长号码后判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_net_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "个人/闲聊词≥2且无促销/链接/长号码时判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_premium_chatline_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "聊天邀约+长号码或按分钟计费线索，判付费聊天spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_convo_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含占位符且带闲聊标记、无促销链接长号码时判ham。"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.832991,
+  "compiled_q": 0.851145,
+  "delta_q": 0.018155,
+  "parent_obj": 0.813829,
+  "compiled_obj": 0.831954,
+  "delta_obj": 0.018125,
+  "fold_mean": 0.851161,
+  "fold_std": 0.075522,
+  "train_conflict": 0.00637,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_hype_skeptic_net",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "净极性：炒作质疑词占优且无任何引流/见证词时判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_referral_pointer_chain",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "出现告知对方“是我介绍你来的/提我名字”类引荐链并涉投资语境，判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_usage_fee_complaint",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "讨论手续费、日常支付、价值储存等实用吐槽且无推销，判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_technical_mechanics_debate",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "多名发言者围绕PoS/PoW、去中心化、链上机制辩论且无推广见证，判0"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_hype_skeptic_net:1",
+      "action": "add",
+      "target": "lf_hype_skeptic_net",
+      "marginal_delta_obj": 0.00775,
+      "marginal_delta_q": 0.008671,
+      "cumulative_delta_q": 0.008671
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_referral_pointer_chain:3",
+      "action": "add",
+      "target": "lf_referral_pointer_chain",
+      "marginal_delta_obj": 0.00548,
+      "marginal_delta_q": 0.003704,
+      "cumulative_delta_q": 0.012374
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_usage_fee_complaint:2",
+      "action": "add",
+      "target": "lf_usage_fee_complaint",
+      "marginal_delta_obj": 0.002519,
+      "marginal_delta_q": 0.00289,
+      "cumulative_delta_q": 0.015264
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_technical_mechanics_debate:0",
+      "action": "add",
+      "target": "lf_technical_mechanics_debate",
+      "marginal_delta_obj": 0.002375,
+      "marginal_delta_q": 0.00289,
+      "cumulative_delta_q": 0.018155
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_technical_mechanics_debate:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_technical_mechanics_debate",
+      "paradigm": "structural",
+      "rationale": "多名发言者围绕PoS/PoW、去中心化、链上机制辩论且无推广见证，判0",
+      "selected": true,
+      "atomic_delta_q": 0.00289,
+      "atomic_delta_obj": 0.002522,
+      "valid_hits": 8,
+      "valid_correct": 8,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 15,
+      "train_new_cov_hits": 2,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_hype_skeptic_net:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_hype_skeptic_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "净极性：炒作质疑词占优且无任何引流/见证词时判0",
+      "selected": true,
+      "atomic_delta_q": 0.008671,
+      "atomic_delta_obj": 0.00775,
+      "valid_hits": 9,
+      "valid_correct": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 17,
+      "train_new_cov_hits": 4,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_usage_fee_complaint:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_usage_fee_complaint",
+      "paradigm": "lexicon_balance",
+      "rationale": "讨论手续费、日常支付、价值储存等实用吐槽且无推销，判0",
+      "selected": true,
+      "atomic_delta_q": 0.00289,
+      "atomic_delta_obj": 0.002418,
+      "valid_hits": 1,
+      "valid_correct": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 5,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_referral_pointer_chain:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_referral_pointer_chain",
+      "paradigm": "pattern",
+      "rationale": "出现告知对方“是我介绍你来的/提我名字”类引荐链并涉投资语境，判1",
+      "selected": true,
+      "atomic_delta_q": 0.003704,
+      "atomic_delta_obj": 0.005463,
+      "valid_hits": 28,
+      "valid_correct": 28,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 82,
+      "train_new_cov_hits": 6,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_redemption_arc_testimony:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_redemption_arc_testimony",
+      "paradigm": "structural",
+      "rationale": "先自述亏损/被骗/怀疑，随后遇到导师类人物并转向盈利的逆袭脚本，判1",
+      "selected": false,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": 0.0,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 4,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

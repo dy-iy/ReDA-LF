@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻落后类1：女性整体贬抑、荡妇羞辱、寄生论；辅以类0约会闲谈与口语闲聊两条非性别歧视证据。；PrecisionSurgeon: 收紧暴力LF误伤，补全无女性指代漏判，限制闲聊LF对物化/贬损放行。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_not_sexist_attraction_banter",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "新增泛化、物化、支配和交易化语境守卫，遇可疑时弃权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_promiscuity_shame",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "荡妇羞辱与婚恋贬损固定框架，覆盖类1子簇1"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_universal_women_negative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "全称量化女性+负面断言，覆盖泛化贬抑子簇"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_no_female_reference",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补充shes/feminazi/landwhale/cock carousel等通用贬女词"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_casual_gender_chat",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "物化、外貌贬损、家长式‘and a woman’直接拦截"
+    }
+  ]
+}

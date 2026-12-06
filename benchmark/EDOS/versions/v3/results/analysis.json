@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 并行互补：1类覆盖女性泛化贬损、物化贬低、暴力威胁；0类覆盖性别议题分析讨论与短篇建议。；PrecisionSurgeon: 保留负增益LF并收紧边界：URL语境与引用语境补贬损/暴力守卫，性别角色LF扩充明确刻板模式。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_not_sexist_casual_advice",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "扩展贬损物化词根守卫，移除you should/try to等宽泛触发，保留强建议信号。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_women_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "全称女性+负面谓语的本质化贬损断言"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_citation_context",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补'all women are'、精神疾病/残障贬损、暴力威胁守卫，避免引用语境把泛化贬女判为0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_gender_no_insult",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删会降分应保留；补复数侮辱词与贬损邻近/忽视女性守卫，防止含URL贬女误判为0"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_violent_target_female",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "女性指代与暴力威胁词共现，排除新闻司法语境"
+    }
+  ]
+}

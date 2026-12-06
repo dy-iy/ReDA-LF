@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补齐类0的闲聊/亏损抱怨/择时问答子簇，并用泛化夸导师、代管账户模式补强类1。；PrecisionSurgeon: 收紧0票与误报：加求助/推广守卫，mentor链去掉裸be匹配",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_praised_third_party_trader",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类1：泛化夸赞某导师/操盘手水平好、有指导，但无具体收益数字"
+    },
+    {
+      "action": "add",
+      "target": "lf_banter_no_pitch",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类0：多发言者玩笑附和、点赞闲聊且无推广/引流时判0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_market_cycle_chatter",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "任一推广/联系方式即弃权，0票阈值上调"
+    }
+  ]
+}

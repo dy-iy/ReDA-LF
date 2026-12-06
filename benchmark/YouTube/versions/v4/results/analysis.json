@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 覆盖spam多语种CTA/搜索引流/社交链接与ham短赞/第一人称乐评。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_appreciation_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "短句正面感叹或昵称式好评，排除推广线索。"
+    },
+    {
+      "action": "add",
+      "target": "lf_multilingual_promo_cta",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "西/法/葡语促销引导与订阅分享，补多语种spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_search_directive_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "要求搜索/谷歌特定内容，典型引流spam。"
+    }
+  ]
+}

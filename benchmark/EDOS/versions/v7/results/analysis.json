@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准正类第三人称辱称、女性负面概括、厨房服从及负类无女性指称、恋爱建议残差子簇，模式+结构互补。；PrecisionSurgeon: 收紧暴力、休闲建议与对称讨论三个LF的误伤边界，保留核心覆盖价值。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_third_person_female_slur",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第三人称女性代词或名词与辱称共现，补足直接辱骂覆盖。"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_no_female_reference",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无任何女性指称且无性别贬损/暴力线索时判非性别歧视。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_casual_advice",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "在判0前拦截女性负面概括、身体羞辱与贬损，避免被口语词误导。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sexist_violent_target_female",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "要求暴力指向女性对象，排除自伤、体育赛事、习语及法律新闻语境。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_women_negative_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "女性群体与负面概括、物化或性义务表述共现，排除否定式。"
+    }
+  ]
+}

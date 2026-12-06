@@ -1,0 +1,684 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": true,
+  "is_long_text": false,
+  "avg_chars": 186.0,
+  "parent_q": 0.1257351630725361,
+  "priority_target_classes": [
+    "1:fake",
+    "0:real"
+  ],
+  "trigger_surgeon": false,
+  "surgeon_targets": [],
+  "synthesizer_payload": {
+    "version": "v1",
+    "dataset_profile": {
+      "is_cjk": true,
+      "is_long_text": false,
+      "avg_chars": 186.0,
+      "n_valid": 212,
+      "n_train": 1485,
+      "train_uncovered_count": 1328,
+      "valid_abstained_count": 181
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.12574,
+      "valid_coverage": 0.1462,
+      "valid_covered_acc": 1.0,
+      "train_lf_coverage": 0.1057,
+      "train_conflict_rate": 0.0
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "real",
+        "support": 181,
+        "correct": 28,
+        "wrong": 0,
+        "abstain": 153,
+        "recall": 0.1547,
+        "net_q": 0.1547,
+        "per_sample_q_gain": 0.00276
+      },
+      {
+        "class_id": 1,
+        "class_title": "fake",
+        "support": 31,
+        "correct": 3,
+        "wrong": 0,
+        "abstain": 28,
+        "recall": 0.0968,
+        "net_q": 0.0968,
+        "per_sample_q_gain": 0.01613
+      }
+    ],
+    "priority_target_classes": [
+      "1:fake",
+      "0:real"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_real_official_notice",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0121,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 1
+        },
+        "note": "发布主体、发布动作和具体事项同时出现。"
+      },
+      {
+        "name": "lf_real_case_update",
+        "valid_votes": 13,
+        "valid_acc": 1.0,
+        "train_cov": 0.0593,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 13
+        },
+        "note": "有统计时间和明确病例项目的疫情简报。"
+      },
+      {
+        "name": "lf_real_attributed_report",
+        "valid_votes": 15,
+        "valid_acc": 1.0,
+        "train_cov": 0.037,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 15
+        },
+        "note": "明确新闻来源和报道动作，并有可核对的时间或数量。"
+      },
+      {
+        "name": "lf_fake_forwarded_alert",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0027,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {},
+        "note": "识别匿名转发警报或带有群体感染和异常后果的耸动传言。"
+      },
+      {
+        "name": "lf_fake_unverified_incident",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0034,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:fake": 1
+        },
+        "note": "有传言标记的突发事件转述，正文未提供明确证据或核查结论。"
+      },
+      {
+        "name": "lf_fake_policy_overstatement",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:fake": 2
+        },
+        "note": "将文字中明确限定的临时措施夸大成全面措施。"
+      }
+    ],
+    "class_residual_clusters": {
+      "0:real": [
+        {
+          "cluster_id": 0,
+          "size": 96,
+          "top_terms": [
+            "北京",
+            "检测",
+            "核酸",
+            "核酸检测",
+            "核酸检",
+            "酸检测"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_67",
+              "text": "【#新发地市场8000多工作人员全部完成核酸检测#】北京新冠肺炎疫情防控工作领导小组社区防控组办公室成员、北京市委组织部部务委员徐颖介绍，新发地农产品批发市场内的八千多名经营、采购和工作人员，已于6月14日凌晨全部进行了核酸检测，转运至集中观察点，进行集中医学观察。L人民日报的微博视频",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_66",
+              "text": "【#北京已排查去过新发地人员近20万#，核酸检测正在进行】北京新冠肺炎疫情防控工作领导小组社区防控组办公室成员、北京市委组织部部务委员徐颖：按照科学精准有效抓好防控的有关要求，北京全市社区防控工作迅速进入战时状态，7120个社区（村）、近10万名社区（村）工作者立即投入到抗击疫情的战场。#北京各社区村全面开展敲门行动#，通过张贴公告、上门询问、电话微信联系等多种方式，排查5月30日以来曾去过新发地农产品批发市场的人员近20万，正在以社区为单位就近安排核酸检测，并进行居家观察。（王昊男）L人民日报的微博视频",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_166",
+              "text": "【这一幕感动！#暴雨下核酸检测采集员坚持工作#】6月18日，北京核酸检测现场突降暴雨，采集员：大雨都不是事儿，热也不是事儿！你愿意转发为医护人员点赞致敬吗？#北京抗疫#  L人民日报的微博视频",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 46,
+          "top_terms": [
+            "美国",
+            "病例",
+            "确诊",
+            "新增",
+            "死亡",
+            "例，"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_26",
+              "text": "【#美国新冠肺炎确诊超201万#】据美国约翰斯·霍普金斯大学发布的全球新冠肺炎数据实时统计系统，截至美国东部时间6月11日晚6时，全美共报告新冠肺炎确诊2016630例，死亡113652例。过去24小时，#美国新增确诊19670例#，新增死亡836例。（人民日报记者张梦旭）",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_200",
+              "text": "【#美国新冠确诊超230万例#，#美国新冠死亡超12万例#】据美国约翰斯·霍普金斯大学发布的全球新冠肺炎数据实时统计系统，截至美国东部时间6月22日晚6时，全美共报告新冠肺炎确诊2305930例，死亡120340例。过去24小时，美国新增确诊31650例，新增死亡405例。（人民日报记者张梦旭）",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_13",
+              "text": "【#美国新冠肺炎确诊近200万#，死亡超11万】据美国约翰斯·霍普金斯大学发布的全球新冠肺炎数据实时统计系统，截至美国东部时间6月10日晚6时，全美共报告新冠肺炎确诊1996960例，死亡112726例。过去24小时，#美国新增确诊23157例#，新增死亡975例。（人民日报记者 张梦旭）",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 11,
+          "top_terms": [
+            "加油",
+            "战疫",
+            "北京",
+            "！ ",
+            "一起",
+            "#北京"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_175",
+              "text": "#北京近10日新增227例#【#北京6月11日以来累计确诊227例#】6月20日0时至24时，北京新增报告本地确诊病例22例、疑似病例3例、无症状感染者3例。6月11日0时至6月20日24时，累计报告本地确诊病例227例，在院227例。尚在观察的无症状感染者18例。共同战疫，北京加油！#北京抗疫#",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_189",
+              "text": "#北京近11日新增236例#【#北京6月11日以来累计确诊236例#】6月11日0时至6月21日24时，北京累计报告本地确诊病例236例，在院236例。共同战疫，北京加油！",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_205",
+              "text": "#北京近12日新增249例#【#北京6月11日以来累计确诊249例#】6月11日0时至6月22日24时，累计报告本地确诊病例249例，在院249例。共同战疫，北京加油！",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:fake": [
+        {
+          "cluster_id": 0,
+          "size": 17,
+          "top_terms": [
+            "北京",
+            " @",
+            "视频",
+            "博视频",
+            "微博",
+            "的微"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_117",
+              "text": "#北京疫情扩散风险很高#，北京疫情严峻，84岁的钟南山院士再次出征北京， 他就是最耀眼的一颗星，为钟老点赞！#北京要求最短时间内找到所有密接者# L蓝烟啼枫的微博视频",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_119",
+              "text": "84岁高龄的钟南山院士，再次出征北京，心系人民，迎难而上，报效国家，他就是最耀眼的一颗星，为钟老点赞#北京要求最短时间内找到所有密接者##北京为核酸检测人员安排轮休# L华子敬言的微博视频",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_123",
+              "text": "84岁的高龄钟南山 院士，再次出征北京，心系人民，迎难而上，报效国家，他就是最最耀眼的一颗星，为钟老点赞👍 #抗疫行动##致敬英雄 # L捍卫者的微博视频",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 6,
+          "top_terms": [
+            "为了“钟",
+            "”关，",
+            "”关，再",
+            "养老",
+            "了“钟",
+            "了“"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_113",
+              "text": "钟南山院士已空降北京！ 本该养老的年龄，为了“钟”止疫情，度过“南”关，再次出“山”！#北京加油# L北京人捍卫北京城的微博视频",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_118",
+              "text": "据媒体，84岁的钟南山院士已空降北京！本该养老的年龄，为了“钟”止疫情，度过“南”关，再次出“山”！#奇趣视频#  #治愈视频#  L最治愈的视频的微博视频",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_142",
+              "text": "本该养老的年龄，为了“钟”止疫情，度过“南”关，再次出“山”！ L轶事窥探者的微博视频",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 5,
+          "top_terms": [
+            "新发",
+            "北京新",
+            "京新",
+            "京新发",
+            "京新发地",
+            "北京新发"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_47",
+              "text": "在新发地之前，中国新发本土病例基本为零，新增病例基本都为输入病例，而且出现恶化趋势。及时暂时停止外国人入境，乃属不得已而为之，利国利民。目前北京新发地的疫情源头真正做科学溯源中。。。#北京新发地批发市场暂时休市##北京新增本土病例36例#",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_37",
+              "text": "#北京新发地45人咽拭子阳性# 专家说这次分离的毒株不是国内的类型，进口的关一定把住啊。警惕第二波的反弹。另，同一时间，韩国某水产市场也有11人确诊，细思极恐。",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_46",
+              "text": "正式物理层面封闭！国内疫情又复发，真的别再来了求你了，要哭了...#北京疫情# #北京新发地45人咽拭子阳性#",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 1,
+        "size": 1060,
+        "top_terms": [
+          "疫情",
+          "中国",
+          "视频",
+          "微博",
+          "人民",
+          "的微"
+        ],
+        "examples": [
+          {
+            "id": "checked_train_1346",
+            "text": "【#隔着玻璃亲吻的战疫情侣结婚啦#！转发祝福】还记得疫情期间那对带着口罩隔着玻璃亲吻的情侣么？他们是来自浙江的陈颖和黄千瑞，今天他们终于结婚了！感谢像他们一样为疫情无私奉献，为疫情延期婚礼的新人们。#百对战疫新人云婚礼直播进行时#戳直播→L人民日报的微博视频 L人民日报的微博视频"
+          },
+          {
+            "id": "checked_train_1347",
+            "text": "【还记得那张特殊合影吗？#双双累倒的战疫情侣结婚啦#】疫情期间一张特殊的合影感动了许多网友，他们在不同的工作场景中，累到睡着。这对情侣正是今天百对新人中的新郎民警李桐，新娘护士潘新。#百对战疫新人云婚礼直播进行时#戳直播→L人民日报的微博视频 L人民日报的微博视频"
+          }
+        ]
+      },
+      {
+        "cluster_id": 0,
+        "size": 268,
+        "top_terms": [
+          "病例",
+          "确诊",
+          "新增",
+          "例，",
+          "新冠",
+          "诊病例"
+        ],
+        "examples": [
+          {
+            "id": "checked_train_1409",
+            "text": "【#美国新冠病毒感染病例超178万例#】据美国约翰斯·霍普金斯大学发布的全球新冠肺炎数据实时统计系统，截至美国东部时间5月31日晚6时，全美共报告新冠肺炎确诊1786030例，死亡104232例。过去24小时，#美国新增确诊20307例#，新增死亡558例。在疫情最为严重的纽约州,目前有确诊病例370770例,死亡病例29784例。此外，纽约州、新泽西州、伊利诺伊州和加利福尼亚州的确诊病例均超过10万。（人民日报记者张梦旭）"
+          },
+          {
+            "id": "checked_train_817",
+            "text": "【#美国新冠肺炎患者超16万#，#美国日新增超2万例确诊病例#】据美国约翰斯·霍普金斯大学发布的全球新冠肺炎疫情实时统计系统，截至美国东部时间3月30日晚6点，全美共报告新冠肺炎确诊病例161367例，死亡2956例，治愈5595例。在过去24小时，全美新增确诊病例21692例，新增死亡病例520例。其中，纽约州的确诊患者66497例，纽约市37453例。 随着疫情在全美的快速扩散，美国弗吉尼亚州州长拉夫尔·诺瑟姆30日下午颁布“居家隔离令”，除非工作、看医生、采购、户外锻炼等必要出行，应尽可能待在家。据统计，目前有至少29个州和华盛顿哥伦比亚特区发布了类似的“居家隔离令”。（张梦旭）"
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:real": [
+        {
+          "term": "新冠",
+          "valid_res_hits": 115,
+          "valid_prec": 0.985,
+          "wilson_lb": 0.965,
+          "train_uncov_hits": 488,
+          "train_uncov_rate": 0.3675
+        },
+        {
+          "term": "肺炎",
+          "valid_res_hits": 89,
+          "valid_prec": 0.991,
+          "wilson_lb": 0.97,
+          "train_uncov_hits": 453,
+          "train_uncov_rate": 0.3411
+        },
+        {
+          "term": "冠肺",
+          "valid_res_hits": 88,
+          "valid_prec": 0.991,
+          "wilson_lb": 0.97,
+          "train_uncov_hits": 376,
+          "train_uncov_rate": 0.2831
+        },
+        {
+          "term": "确诊",
+          "valid_res_hits": 79,
+          "valid_prec": 0.969,
+          "wilson_lb": 0.938,
+          "train_uncov_hits": 238,
+          "train_uncov_rate": 0.1792
+        },
+        {
+          "term": "病例",
+          "valid_res_hits": 66,
+          "valid_prec": 0.976,
+          "wilson_lb": 0.945,
+          "train_uncov_hits": 231,
+          "train_uncov_rate": 0.1739
+        },
+        {
+          "term": "月1",
+          "valid_res_hits": 69,
+          "valid_prec": 0.968,
+          "wilson_lb": 0.936,
+          "train_uncov_hits": 220,
+          "train_uncov_rate": 0.1657
+        },
+        {
+          "term": "人民",
+          "valid_res_hits": 52,
+          "valid_prec": 0.93,
+          "wilson_lb": 0.88,
+          "train_uncov_hits": 449,
+          "train_uncov_rate": 0.3381
+        },
+        {
+          "term": "日报",
+          "valid_res_hits": 49,
+          "valid_prec": 0.968,
+          "wilson_lb": 0.926,
+          "train_uncov_hits": 333,
+          "train_uncov_rate": 0.2508
+        },
+        {
+          "term": "民日",
+          "valid_res_hits": 44,
+          "valid_prec": 0.982,
+          "wilson_lb": 0.943,
+          "train_uncov_hits": 305,
+          "train_uncov_rate": 0.2297
+        },
+        {
+          "term": "诊病",
+          "valid_res_hits": 54,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.977,
+          "train_uncov_hits": 154,
+          "train_uncov_rate": 0.116
+        },
+        {
+          "term": "新增",
+          "valid_res_hits": 56,
+          "valid_prec": 0.973,
+          "wilson_lb": 0.936,
+          "train_uncov_hits": 151,
+          "train_uncov_rate": 0.1137
+        },
+        {
+          "term": "10",
+          "valid_res_hits": 36,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.962,
+          "train_uncov_hits": 221,
+          "train_uncov_rate": 0.1664
+        }
+      ],
+      "1:fake": [
+        {
+          "term": "南山",
+          "valid_res_hits": 15,
+          "valid_prec": 0.938,
+          "wilson_lb": 0.813,
+          "train_uncov_hits": 58,
+          "train_uncov_rate": 0.0437
+        },
+        {
+          "term": "钟南",
+          "valid_res_hits": 15,
+          "valid_prec": 0.938,
+          "wilson_lb": 0.813,
+          "train_uncov_hits": 55,
+          "train_uncov_rate": 0.0414
+        },
+        {
+          "term": "再次",
+          "valid_res_hits": 13,
+          "valid_prec": 0.933,
+          "wilson_lb": 0.802,
+          "train_uncov_hits": 33,
+          "train_uncov_rate": 0.0248
+        },
+        {
+          "term": "院士",
+          "valid_res_hits": 12,
+          "valid_prec": 0.923,
+          "wilson_lb": 0.775,
+          "train_uncov_hits": 37,
+          "train_uncov_rate": 0.0279
+        },
+        {
+          "term": "##",
+          "valid_res_hits": 8,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.846,
+          "train_uncov_hits": 29,
+          "train_uncov_rate": 0.0218
+        },
+        {
+          "term": "山院",
+          "valid_res_hits": 10,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.859,
+          "train_uncov_hits": 19,
+          "train_uncov_rate": 0.0143
+        },
+        {
+          "term": "岁的",
+          "valid_res_hits": 6,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.786,
+          "train_uncov_hits": 35,
+          "train_uncov_rate": 0.0264
+        },
+        {
+          "term": "为了",
+          "valid_res_hits": 9,
+          "valid_prec": 0.818,
+          "wilson_lb": 0.632,
+          "train_uncov_hits": 41,
+          "train_uncov_rate": 0.0309
+        },
+        {
+          "term": "出征",
+          "valid_res_hits": 7,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.81,
+          "train_uncov_hits": 18,
+          "train_uncov_rate": 0.0136
+        },
+        {
+          "term": "4岁",
+          "valid_res_hits": 8,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.83,
+          "train_uncov_hits": 13,
+          "train_uncov_rate": 0.0098
+        },
+        {
+          "term": "国人",
+          "valid_res_hits": 4,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.524,
+          "train_uncov_hits": 104,
+          "train_uncov_rate": 0.0783
+        },
+        {
+          "term": "次出",
+          "valid_res_hits": 11,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.87,
+          "train_uncov_hits": 5,
+          "train_uncov_rate": 0.0038
+        }
+      ]
+    },
+    "overfit_warning_terms": {
+      "0:real": [
+        "丰台",
+        "丰台区",
+        "台区",
+        "京新增",
+        "北京新增",
+        "发地市",
+        "发地市场",
+        "地市场"
+      ],
+      "1:fake": [
+        "##北",
+        "##北京",
+        "养老的",
+        "养老的年",
+        "本该",
+        "本该养",
+        "本该养老",
+        "的年龄"
+      ]
+    },
+    "structural_profile_by_class": {
+      "0:real": {
+        "n_samples": 153,
+        "avg_chars": 194.0,
+        "p90_chars": 314,
+        "rate_exclaim": 0.235,
+        "rate_question": 0.078,
+        "rate_hashtag": 1.0,
+        "rate_mention": 0.072,
+        "rate_url": 0.0,
+        "rate_digits": 0.784,
+        "rate_quotes": 1.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.706,
+        "rate_first_person": 0.118
+      },
+      "1:fake": {
+        "n_samples": 28,
+        "avg_chars": 71.0,
+        "p90_chars": 99,
+        "rate_exclaim": 0.571,
+        "rate_question": 0.071,
+        "rate_hashtag": 0.607,
+        "rate_mention": 0.107,
+        "rate_url": 0.0,
+        "rate_digits": 0.5,
+        "rate_quotes": 0.321,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.143,
+        "rate_first_person": 0.179
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v1",
+    "parent_valid_q": 0.12574,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 6,
+    "existing_lf_names": [
+      "lf_real_official_notice",
+      "lf_real_case_update",
+      "lf_real_attributed_report",
+      "lf_fake_forwarded_alert",
+      "lf_fake_unverified_incident",
+      "lf_fake_policy_overstatement"
+    ],
+    "problematic_lfs": [],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_real_official_notice",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0121,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.002762,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_real_case_update",
+      "valid_votes": 13,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0593,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.033149,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_real_attributed_report",
+      "valid_votes": 15,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.037,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.038674,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_forwarded_alert",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0027,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_unverified_incident",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0034,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.016129,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_policy_overstatement",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.032258,
+      "severity": 0.0
+    }
+  ]
+}

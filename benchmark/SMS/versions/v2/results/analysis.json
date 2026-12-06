@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 本轮补 ham 短确认、闲聊、行程问答三簇，并用短码付费与链接邀请覆盖 spam 残差。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_premium_shortcode_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "多数字＋发送/回复动作＋费率或短码/信箱，判 spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_logistics_question_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含出行/见面/地址类口语且发问，无推广词，判 ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_chatty_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "对话人称与日常词净多、无促销词，判 ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_link_invite_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "链接/网址＋回复点击交友下载等引流动作，判 spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ack_short_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "极短确认语（ok/lor/yeah等）且无其他实词，判 ham。"
+    }
+  ]
+}

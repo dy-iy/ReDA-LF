@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻spam：社交链接刷屏、check out占有式引流、订阅+互动簇；ham补歌曲情感正负反应。；PrecisionSurgeon: 短好评LF需排除推广CTA、联系方式与评论诱饵，保留短句真赞美。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_short_positive_praise_ham",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加通用推广、联系方式与评论诱饵守卫，避免误把引流当好评。"
+    },
+    {
+      "action": "add",
+      "target": "lf_engagement_cluster_no_opinion",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "订阅/频道+点赞评论分享等互动簇，且无多重个人感受。"
+    },
+    {
+      "action": "add",
+      "target": "lf_negative_song_reaction_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短句对歌曲/视频的负面个人反应，无推广与链接。"
+    },
+    {
+      "action": "add",
+      "target": "lf_checkout_possessive_content",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "check out+占有词+视频/频道/翻唱等，精准抓引流。"
+    },
+    {
+      "action": "add",
+      "target": "lf_song_emotion_lexicon_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "歌曲情感/回忆词净多且无推广词与链接，补ham长评。"
+    }
+  ]
+}

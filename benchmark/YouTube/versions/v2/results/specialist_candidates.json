@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补spam引流/订阅/价目与ham短赞/情感共鸣，模式+词表+结构"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_share_promo",
+      "paradigm": "pattern",
+      "rationale": "覆盖check out+my/our内容与分享视频的引流。",
+      "code": "def lf_checkout_share_promo(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bcheck\\s*(?:out)?\\b', t) is None:\n        return -1\n    if re.search(r'\\bcheck\\s+(?:my|our)\\s+(?:\\w+\\s+){0,3}(?:music|video|song|channel|page|mixtape|track|album|cover|playlist)\\b', t):\n        return 1\n    if re.search(r'\\bcheck\\s+(?:my|our)\\s+(?:\\w+\\s+){0,3}(?:music|video|song|channel|page|mixtape|track|album|cover|playlist)\\s+out\\b', t):\n        return 1\n    if re.search(r'\\bcheck\\s+out\\s+(?:my|our)\\s+(?:\\w+\\s+){0,3}(?:music|video|song|channel|page|mixtape|track|album|cover|playlist)\\b', t):\n        return 1\n    if re.search(r'\\bcheck\\s+out\\s+(?:this|the)\\s+(?:\\w+\\s+){0,2}(?:video|song|channel|mixtape|page|playlist)\\b', t) and re.search(r'\\byoutube\\b|share|subscribe', t):\n        return 1\n    if re.search(r'\\bcheck\\s+out\\s+and\\s+share\\b', t):\n        return 1\n    if re.search(r'\\b(?:listen|look)\\s+(?:to|at)\\s+(?:my|our)\\s+(?:\\w+\\s+){0,3}(?:music|song|video|channel|page|mixtape|track|album)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_reciprocal_engagement_spam",
+      "paradigm": "pattern",
+      "rationale": "覆盖sub4sub、互赞互订、看频道求订阅。",
+      "code": "def lf_reciprocal_engagement_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:sub4sub|sub\\s*4\\s*sub|sub\\s+for\\s+sub|follow\\s*(?:me|back)|like\\s+for\\s+like|like4like|f4f)\\b', t):\n        return 1\n    if re.search(r'\\b(?:please\\s+)?(?:subscribe|sub)\\s+(?:to\\s+)?(?:my|me|our)\\b', t):\n        return 1\n    if re.search(r'\\b(?:like|comment|share)\\s+(?:and|&)\\s+(?:subscribe|sub)\\b', t):\n        return 1\n    if re.search(r'\\bsubscribe\\s+(?:and|&)\\s+(?:like|share|comment)\\b', t):\n        return 1\n    if re.search(r'\\b(?:join|support)\\s+(?:my|our)\\s+(?:channel|page|group)\\b', t):\n        return 1\n    if re.search(r'\\b(?:see|visit|view)\\s+(?:my|our)\\s+(?:channel|page|account|profile)\\b', t):\n        return 1\n    if re.search(r'\\bsubscribe\\b[^.!?]{0,40}\\b(?:my|our)\\s+(?:channel|page|account|profile)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_bulk_price_listing",
+      "paradigm": "structural",
+      "rationale": "覆盖多条价格+购买/型号词的商品推销。",
+      "code": "def lf_bulk_price_listing(text):\n    import re\n    t = text.lower()\n    prices = re.findall(r'[$€£]\\s*\\d{2,}(?:[.,]\\d+)?', t)\n    if len(prices) < 2:\n        prices = prices + re.findall(r'\\b\\d{3,}\\s*(?:usd|eur|gbp|dollars?)\\b', t)\n    if len(prices) >= 2 and re.search(r'\\b(?:price|buy|purchase|sale|order|deal|discount|shipping|unlocked|gb|inch|model|new)\\b', t):\n        return 1\n    if len(re.findall(r'\\bprice\\s*[:=]', t)) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_emotional_impact_ham",
+      "paradigm": "pattern",
+      "rationale": "覆盖makes me happy/miss等情感共鸣，无推广词。",
+      "code": "def lf_emotional_impact_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b(?:check|subscribe|channel|mixtape|promo|discount|price|buy|purchase)\\b', t):\n        return -1\n    if re.search(r'\\b(?:makes?|made)\\s+me\\s+(?:so\\s+)?(?:happy|smile|cry|laugh|feel|remember|miss|want\\s+to\\s+(?:dance|sing)|nostalgic)\\b', t):\n        return 0\n    if re.search(r'\\b(?:gives?|gave)\\s+me\\s+(?:chills|goosebumps|the\\s+chills)\\b', t):\n        return 0\n    if re.search(r'\\b(?:brings?|takes?)\\s+me\\s+back\\b|\\bbrings?\\s+back\\s+memories\\b', t):\n        return 0\n    if re.search(r'\\b(?:i\\s+)?(?:get|got)\\s+(?:chills|goosebumps)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_positive_praise_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖短文本正面夸赞（love/best等），排除推广。",
+      "code": "def lf_short_positive_praise_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b(?:subscribe|channel|check|mixtape|promo|price|buy|purchase|follow|sub4sub|link|download)\\b', t):\n        return -1\n    if re.search(r'\\blike\\s+for\\s+like\\b|\\bsub\\s+for\\s+sub\\b', t):\n        return -1\n    words = re.findall(r'[a-z]+', t)\n    if len(words) > 18:\n        return -1\n    pos = {'love','like','best','beautiful','amazing','awesome','great','nice','perfect','wonderful','fantastic','lovely','cute','brilliant','cool','favorite','fave','adore','incredible','stunning','gorgeous','sweet','good','enjoy','enjoyed'}\n    neg = {'bad','worst','hate','boring','terrible','awful','stupid','trash','garbage','disappointing','crap','sucks','annoying','overrated'}\n    p = 0\n    n = 0\n    for w in words:\n        if w in pos:\n            p += 1\n        elif w in neg:\n            n += 1\n    if p >= 1 and p > n:\n        return 0\n    if re.search(r'\\bis\\s+(?:so\\s+|very\\s+|really\\s+)?(?:the\\s+)?(?:best|beautiful|amazing|great|awesome|perfect|nice|good|cool)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负/正残差：失望浪费、书改落差、尾部总结；4条净极性+1条改编模式，兼顾两类。；PrecisionSurgeon: 收紧正向净尾与观看价值触发，增加否定、条件、负面结论守卫；负向尾词加强优势阈值。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_lex_disappointment",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类残差：失望/浪费/混乱词净分，尾部加权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_lex_praise",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类残差：强褒奖与推荐词净分，尾部加权。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_worth_watching",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加入条件式、仅一次、负面结论守卫，防混合评论误触发"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_adaptation_comparison",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类书改片落差：改编抱怨+负面词双条件。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_letdown",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类尾部总结：后悔/浪费/不推荐短语。"
+    }
+  ]
+}

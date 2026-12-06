@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "类0为主：行情闲聊、频道吐槽、互怼无推广；类1：泛化外汇盈利宣称与获利见证语篇",
+    "PrecisionSurgeon": "收紧市场/风险讨论的推广守卫，宽化banter对推广信号识别防误判0"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_cycle_chatter",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：周期/技术词密集且无引流话术的多发言市场闲聊",
+      "code": "def lf_market_cycle_chatter(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    topic = (\"halving\", \"bull run\", \"bear market\", \"market cycle\", \"market cap\",\n             \"all time high\", \"all-time high\", \"support level\", \"resistance\",\n             \"altseason\", \"alt season\", \"dollar cost\", \"dca\", \"hodl\", \"accumulate\",\n             \"correction\", \"pullback\", \"price action\", \"cardano\", \"ethereum\",\n             \"solana\", \"xrp\", \"nft\", \"defi\", \"inflation\", \"interest rate\",\n             \"liquidity\", \"volatility\", \"dominance\")\n    pitch = (\"mentor\", \"fund manager\", \"account manager\", \"whatsapp\", \"telegram\",\n             \"dm me\", \"direct message\", \"trade for me\", \"trade on my behalf\",\n             \"signal group\", \"change your life\", \"financial freedom\", \"guaranteed\",\n             \"payout\", \"withdrew\", \"withdrawal\", \"testimony\")\n    joined = \" \".join(body for _, body in turns)\n    hits = 0\n    score = 0\n    for term in topic:\n        count = joined.count(term)\n        if count:\n            hits += 1\n            score += 2 if count > 1 else 1\n    for term in pitch:\n        if term in joined:\n            score -= 4\n    tail = joined[int(len(joined) * 0.6):]\n    for term in topic:\n        if term in tail:\n            score += 1\n    if re.search(r\"\\b(?:invest(?:ed|ing)?|put(?:ting)?)\\b[^.\\n]{0,30}\\$\\s?\\d\", joined):\n        return -1\n    if hits >= 2 and score >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_channel_clickbait_dissent",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：多发言吐槽标题党/退订/失望，无引流与获利话术",
+      "code": "def lf_channel_clickbait_dissent(text):\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    critique = (\"clickbait\", \"click bait\", \"thumbnail\", \"misleading\", \"unsubscrib\",\n                \"not watching\", \"stopped watching\", \"waste of time\", \"boring\",\n                \"disappointed\", \"sellout\", \"sell out\", \"shill\", \"shilling\",\n                \"sponsored\", \"nonsense\", \"scary title\", \"rage bait\", \"ragebait\",\n                \"overhyped\", \"over hyped\", \"i am out\", \"i'm out\", \"cancelled my\",\n                \"cancel my\", \"canceled my\", \"same old\", \"click bait title\")\n    pitch = (\"mentor\", \"fund manager\", \"whatsapp\", \"telegram\", \"dm me\", \"invest with\",\n             \"trade for me\", \"payout\", \"withdrew\", \"testimony\", \"profits of\",\n             \"guaranteed\")\n    joined = \" \".join(body for _, body in turns)\n    hits = 0\n    score = 0\n    for term in critique:\n        count = joined.count(term)\n        if count:\n            hits += 1\n            score += 2 if count > 1 else 1\n    for term in pitch:\n        if term in joined:\n            score -= 4\n    tail = joined[int(len(joined) * 0.6):]\n    for term in critique:\n        if term in tail:\n            score += 1\n    if hits >= 2 and score >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_flame_banter_thread",
+      "paradigm": "structural",
+      "rationale": "类0：至少两名发言者互相贬损争执且全串无推广线索",
+      "code": "def lf_flame_banter_thread(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    if _promotion_present(turns):\n        return -1\n    insult = re.compile(r\"\\b(?:you (?:don't|do not) know|you're wrong|you are wrong|low iq|stupid|idiot|moron|nonsense|parroting|clown|dumb|ignorant|crystal ball|smh|get a clue|do some research|wrong about|not even close|grow up)\\b\")\n    pitch = re.compile(r\"\\b(?:mentor|fund manager|account manager|whatsapp|telegram|invest with|trade for me|withdrew|payout|testimony|guaranteed profit|signal group)\\b\")\n    joined = \" \".join(body for _, body in turns)\n    if pitch.search(joined):\n        return -1\n    speakers = {speaker for speaker, body in turns if insult.search(body)}\n    if len(speakers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_generic_trading_profit_claims",
+      "paradigm": "structural",
+      "rationale": "类1：两名以上发言者泛化宣称外汇/交易稳赚且非质疑者",
+      "code": "def lf_generic_trading_profit_claims(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    claim = re.compile(r\"\\b(?:forex|trading|trade|crypto|bitcoin|investing|investment)\\b[^.!?\\n]{0,70}\\b(?:profitable|lucrative|best way|good way|nice way|wise|guaranteed|reliable|safest)\\b|\\b(?:profitable|lucrative)\\b[^.!?\\n]{0,40}\\b(?:forex|trading|investing|crypto)\\b\")\n    backers = set()\n    for speaker, body in turns:\n        if claim.search(body) and not _SKEPTICISM.search(body):\n            backers.add(speaker)\n    if len(backers) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_profit_witness_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "类1：获利见证/导师引流词密集且无质疑与分析对冲",
+      "code": "def lf_profit_witness_lexicon(text):\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    witness = (\"changed my life\", \"life changing\", \"financial freedom\", \"debt free\",\n               \"paid off my\", \"profits of over\", \"profit of over\", \"profits of\",\n               \"made me $\", \"earned $\", \"withdrew\", \"withdrawal\", \"payout\",\n               \"testimony\", \"testified\", \"god sent\", \"legit\", \"trustworthy\",\n               \"reliable\", \"accurate analysis\", \"mentor\", \"guidance\", \"invested with\",\n               \"trading with him\", \"trading with her\", \"account manager\",\n               \"expert trader\", \"professional trader\", \"earning much\",\n               \"i've been earning\", \"i have been earning\")\n    analysis = (\"in my opinion\", \"i think\", \"not sure\", \"maybe\", \"chart\",\n                \"support level\", \"resistance\", \"halving\", \"market cycle\",\n                \"bear market\", \"bull run\", \"hodl\", \"dca\", \"lol\", \"haha\", \"joke\",\n                \"meme coin\", \"clickbait\", \"unsubscrib\")\n    joined = \" \".join(body for _, body in turns)\n    if _SKEPTICISM.search(joined):\n        return -1\n    hits = 0\n    score = 0\n    for term in witness:\n        count = joined.count(term)\n        if count:\n            hits += 1\n            score += 2 if count > 1 else 1\n    for term in analysis:\n        count = joined.count(term)\n        if count:\n            score -= 2 if count > 1 else 1\n    tail = joined[int(len(joined) * 0.6):]\n    for term in witness:\n        if term in tail:\n            score += 1\n    if hits >= 2 and score >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_market_mechanics_discussion",
+      "paradigm": "surgery",
+      "rationale": "加顾问/求助/个人收益守卫，避免推广串被误判0",
+      "code": "def lf_market_mechanics_discussion(text):\n    turns = _turns(text)\n    if (_speakers_matching(turns, _ADVISER)\n            or _speakers_matching(turns, _SEEK_HELP)\n            or _speakers_matching(turns, _REFERRAL)\n            or _speakers_matching(turns, _PERSONAL_RETURN)):\n        return ABSTAIN\n    market_speakers = _speakers_matching(turns, _MARKET_TOPIC)\n    if not _promotion_present(turns) and (\n        len(market_speakers) >= 2 or\n        (market_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - market_speakers)\n    ):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_independent_risk_discussion",
+      "paradigm": "surgery",
+      "rationale": "加顾问/求助/背书/收益守卫，修复推广串误判0",
+      "code": "def lf_independent_risk_discussion(text):\n    turns = _turns(text)\n    if (_speakers_matching(turns, _ADVISER)\n            or _speakers_matching(turns, _SEEK_HELP)\n            or _speakers_matching(turns, _REFERRAL)\n            or _speakers_matching(turns, _PERSONAL_RETURN)\n            or _speakers_matching(turns, _ENDORSEMENT)):\n        return ABSTAIN\n    risk_speakers = _speakers_matching(turns, _RISK_DISCUSSION)\n    if not _promotion_present(turns) and (\n        len(risk_speakers) >= 2 or\n        (risk_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - risk_speakers)\n    ):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_independent_risk_discussion",
+      "paradigm": "surgery",
+      "rationale": "精度仅0.5且覆盖极低，删除更稳",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "paradigm": "surgery",
+      "rationale": "复用共享推广守卫，防带推广信号串误判0",
+      "code": "def lf_crypto_market_banter(text):\n    import re\n    turns = _turns(text)\n    market = set(re.findall(r\"\\b(?:cardano|ethereum|bitcoin|altcoin|stablecoin|blockchain|staking|whitepaper|halving|bull run|bear market|market cap|resistance|support level|liquidity|inflation|interest rate|price action|hodl|tokenomics|defi|ada|eth|btc)\\b\", text.lower()))\n    if (_speakers_matching(turns, _ADVISER)\n            or _speakers_matching(turns, _PERSONAL_RETURN)\n            or _speakers_matching(turns, _REFERRAL)\n            or _speakers_matching(turns, _SEEK_HELP)\n            or _speakers_matching(turns, _CONTACT_CHANNEL)\n            or _speakers_matching(turns, _ENDORSEMENT)):\n        return ABSTAIN\n    if len(market) >= 3 and not _promotion_present(turns):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    }
+  ]
+}

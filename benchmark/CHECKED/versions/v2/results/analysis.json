@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补fake短情感/专家出征/耸动传言，补real日通报与发布会署名。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_real_daily_cumulative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "日期时段+新增/累计病例数+在院观察，判官方日通报。"
+    },
+    {
+      "action": "add",
+      "target": "lf_fake_sensational_rumor",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "耸动/阴谋/复发词压过官方通报词，且无来源时判假。"
+    },
+    {
+      "action": "add",
+      "target": "lf_fake_heroic_short",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短文本+点赞致敬+感叹+视频/话题，且无日期病例数。"
+    },
+    {
+      "action": "add",
+      "target": "lf_real_briefing_speaker",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "防控机构/发言人+介绍通报+具体数字或检测动作。"
+    }
+  ]
+}

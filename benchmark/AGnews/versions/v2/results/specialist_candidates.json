@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻Business召回，辅以板球Test赛与中东核问题残差；用结构链接、金融词表与领域术语补边界。",
+    "PrecisionSurgeon": "对政治、计算机、科学三个高误伤LF加业务/体育/媒体语境守卫，保留核心触发。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_reuters_ticker",
+      "paradigm": "structural",
+      "rationale": "Reuters股票行情链接与ticker结构，精准覆盖Business公司报道。",
+      "code": "def lf_business_reuters_ticker(text):\n    t = text.lower()\n    if ('investor.reuters.com' in t) or ('fullquote.aspx' in t) or ('quickinfo' in t):\n        return 2\n    if ('ticker=' in t) and (('stocks' in t) or ('shares' in t) or ('nasdaq' in t) or ('nyse' in t)):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_fx_commodities",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准美元/欧元/油价/债市残差，强金融信号共现才判Business。",
+      "code": "def lf_business_fx_commodities(text):\n    t = text.lower()\n    strong = ['dollar', 'euro', 'yen', 'oil prices', 'crude oil', 'crude', 'stocks', 'bonds', 'currency', 'exchange rate', 'treasury']\n    weak = ['percent', 'rose', 'fell', 'gain', 'loss', 'market', 'trading', 'investor']\n    s = 0\n    for w in strong:\n        if w in t:\n            s += 1\n    wc = 0\n    for w in weak:\n        if w in t:\n            wc += 1\n    if s >= 2 or (s >= 1 and wc >= 2):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_action",
+      "paradigm": "lexicon_balance",
+      "rationale": "补并购/股权/财报类Business残差，强公司行动词优先。",
+      "code": "def lf_business_corporate_action(text):\n    t = text.lower()\n    terms = ['shares', 'profit', 'revenue', 'earnings', 'sales', 'acquisition', 'merger', 'buyout', 'stake', 'quarterly', 'dividend', 'analyst', 'nasdaq', 'nyse', 'ipo', 'chief executive', 'board of directors', 'takeover']\n    strong = ['acquisition', 'merger', 'buyout', 'takeover', 'stake', 'dividend', 'nasdaq', 'nyse', 'ipo', 'quarterly']\n    n = 0\n    s = 0\n    for w in terms:\n        if w in t:\n            n += 1\n    for w in strong:\n        if w in t:\n            s += 1\n    if s >= 1 or n >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_cricket_terms",
+      "paradigm": "pattern",
+      "rationale": "瞄准板球Test/国家队残差，cricket加 innings/wicket 等术语判Sports。",
+      "code": "def lf_sports_cricket_terms(text):\n    t = text.lower()\n    import re\n    if 'cricket' in t:\n        if re.search(r'\\b(innings|wicket|batsman|bowler|spinner|test|series|one-day|odi|south africa|india|australia|england|pakistan|sri lanka|west indies|new zealand)\\b', t):\n            return 1\n    if re.search(r'\\b(test match|test series|first test|second test|third test)\\b', t) and re.search(r'\\b(india|south africa|australia|england|pakistan|sri lanka|west indies|new zealand)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_mideast_nuclear",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖伊朗核问题/巴勒斯坦残差，中东实体与核武词共现判World。",
+      "code": "def lf_world_mideast_nuclear(text):\n    t = text.lower()\n    mideast = ['iran', 'tehran', 'iaea', 'uranium', 'enrichment', 'palestinian', 'arafat', 'yasser', 'israel', 'gaza', 'west bank', 'hamas', 'hezbollah', 'lebanon']\n    nuclear = ['nuclear', 'atomic', 'warhead', 'reactor', 'weapon']\n    m = 0\n    n = 0\n    for w in mideast:\n        if w in t:\n            m += 1\n    for w in nuclear:\n        if w in t:\n            n += 1\n    if m >= 2 or (m >= 1 and n >= 1):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "政治词常出现在公司高管和体育头衔；用商业/体育语境且无外交强信号时弃权。",
+      "code": "def lf_world_politics(text):\n    import re\n    text = text.lower()\n    if not re.search(r'\\b(?:president|prime minister|parliament|elections?|diplomats?|united nations)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:budget|tax(?:es)?|trade agreement|free trade|deficit|welfare|shares?|stocks?|earnings|revenue|profits?|company|corp|inc\\.|ceo|chief executive|contract|acquir(?:ed|es|ing|sition)|merger|investors?|coach|basketball|baseball|football)\\b', text):\n        if not re.search(r'\\b(?:election|diplomat|united nations|war|conflict|military|sanctions|treaty|summit)\\b', text):\n            return ABSTAIN\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "计算机/互联网词常作商业或体育背景；加商业/体育/政治守卫，仅强技术信号保留。",
+      "code": "def lf_technology_computing(text):\n    import re\n    text = text.lower()\n    if not re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:shares?|stocks?|earnings|revenue|profits?|ceo|chief executive|company|corp|inc\\.|contract|acquir(?:ed|es|ing|sition)|merger|investors?|market|coach|football|basketball|baseball|sports?|movie studios?|film|television|radio|broadcast|president|election|campaign|government|parliament|politic(?:s|al)?|senate|congress|lawmakers?)\\b', text):\n        if not re.search(r'\\b(?:software|operating system|cybersecurity|search engine|microchip|semiconductor|hardware|programming|malware|virus|encryption|data center)\\b', text):\n            return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "卫星/科学家过宽；排除媒体、商业及政治/社会新闻，仅保留强科学语境。",
+      "code": "def lf_technology_science(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:nasa|spacecraft|astronomers?|genome|mars rover|stem cells?)\\b', text):\n        return 3\n    if re.search(r'\\bsatellites?\\b', text):\n        if re.search(r'\\b(?:radio|television|tv|broadcast|cable|network|company|corp|inc\\.|shares?|stocks?|business|venture|ceo|executive)\\b', text):\n            return ABSTAIN\n        return 3\n    if re.search(r'\\bscientists?\\b', text):\n        if re.search(r'\\b(?:study|research|genome|space|astronom|biology|physics|chemistry|climate|species|discovery|experiment)\\b', text) and not re.search(r'\\b(?:election|president|government|politic(?:s|al)?|hostage|killed|military|conflict|war|murder|suicide)\\b', text):\n            return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

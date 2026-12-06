@@ -1,0 +1,198 @@
+{
+  "parent_q": 0.152093,
+  "compiled_q": 0.577838,
+  "delta_q": 0.425745,
+  "parent_obj": 0.147326,
+  "compiled_obj": 0.564914,
+  "delta_obj": 0.417588,
+  "fold_mean": 0.57656,
+  "fold_std": 0.048485,
+  "train_conflict": 0.00328,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_premium_shortcode_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "多数字＋发送/回复动作＋费率或短码/信箱，判 spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_logistics_question_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含出行/见面/地址类口语且发问，无推广词，判 ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_chatty_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "对话人称与日常词净多、无促销词，判 ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_link_invite_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "链接/网址＋回复点击交友下载等引流动作，判 spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ack_short_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "极短确认语（ok/lor/yeah等）且无其他实词，判 ham。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_premium_shortcode_spam:3",
+      "action": "add",
+      "target": "lf_premium_shortcode_spam",
+      "marginal_delta_obj": 0.248539,
+      "marginal_delta_q": 0.257812,
+      "cumulative_delta_q": 0.257812
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_logistics_question_ham:2",
+      "action": "add",
+      "target": "lf_logistics_question_ham",
+      "marginal_delta_obj": 0.079912,
+      "marginal_delta_q": 0.075903,
+      "cumulative_delta_q": 0.333716
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_chatty_balance_ham:1",
+      "action": "add",
+      "target": "lf_chatty_balance_ham",
+      "marginal_delta_obj": 0.052553,
+      "marginal_delta_q": 0.055046,
+      "cumulative_delta_q": 0.388761
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_link_invite_spam:4",
+      "action": "add",
+      "target": "lf_link_invite_spam",
+      "marginal_delta_obj": 0.030167,
+      "marginal_delta_q": 0.03125,
+      "cumulative_delta_q": 0.420011
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ack_short_ham:0",
+      "action": "add",
+      "target": "lf_ack_short_ham",
+      "marginal_delta_obj": 0.006417,
+      "marginal_delta_q": 0.005734,
+      "cumulative_delta_q": 0.425745
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ack_short_ham:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ack_short_ham",
+      "paradigm": "pattern",
+      "rationale": "极短确认语（ok/lor/yeah等）且无其他实词，判 ham。",
+      "selected": true,
+      "atomic_delta_q": 0.005734,
+      "atomic_delta_obj": 0.005475,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 22,
+      "train_new_cov_hits": 18,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_chatty_balance_ham:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_chatty_balance_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "对话人称与日常词净多、无促销词，判 ham。",
+      "selected": true,
+      "atomic_delta_q": 0.077982,
+      "atomic_delta_obj": 0.077661,
+      "valid_hits": 73,
+      "valid_correct": 73,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 701,
+      "train_new_cov_hits": 663,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_logistics_question_ham:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_logistics_question_ham",
+      "paradigm": "structural",
+      "rationale": "含出行/见面/地址类口语且发问，无推广词，判 ham。",
+      "selected": true,
+      "atomic_delta_q": 0.075903,
+      "atomic_delta_obj": 0.069902,
+      "valid_hits": 75,
+      "valid_correct": 74,
+      "valid_wrong": 1,
+      "valid_precision": 0.9867,
+      "train_hits": 553,
+      "train_new_cov_hits": 537,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_premium_shortcode_spam:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_premium_shortcode_spam",
+      "paradigm": "structural",
+      "rationale": "多数字＋发送/回复动作＋费率或短码/信箱，判 spam。",
+      "selected": true,
+      "atomic_delta_q": 0.257812,
+      "atomic_delta_obj": 0.248539,
+      "valid_hits": 49,
+      "valid_correct": 49,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 452,
+      "train_new_cov_hits": 305,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_link_invite_spam:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_link_invite_spam",
+      "paradigm": "pattern",
+      "rationale": "链接/网址＋回复点击交友下载等引流动作，判 spam。",
+      "selected": true,
+      "atomic_delta_q": 0.039062,
+      "atomic_delta_obj": 0.03306,
+      "valid_hits": 9,
+      "valid_correct": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 68,
+      "train_new_cov_hits": 49,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

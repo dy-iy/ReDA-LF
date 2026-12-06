@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补强sexist负面泛化/贬损/物化三簇，兼顾not-sexist中性闲聊与正面框架；PrecisionSurgeon: 三LF均保留：暴力LF加转述守卫，负向LF补女性词，第三人称LF加引用否定守卫。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_no_female_reference",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补 vag/maternal/foid/hag 等女性指向词，减少漏判负向"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_quantified_female_negative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准sexist群组泛化簇，量词+女性+负面谓词"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_casual_gender_chat",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "加脏话、能力否定、身材/年龄物化等通用守卫，收紧 casual 误判。"
+    }
+  ]
+}

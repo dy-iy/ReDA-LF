@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 3条瞄准类0(行情闲聊/批评视频/防诈提醒)，2条瞄准类1(感恩背书/收益见证)，以词典平衡与结构链互补；PrecisionSurgeon: 风险讨论 LF 误伤求助型协同串；建议删除或加求助守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_crypto_market_banter",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类0：多项币种行情术语、无拉拢话术即判非协同"
+    },
+    {
+      "action": "add",
+      "target": "lf_capital_profit_testimony",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类1：本金/出金/复投/代操盘收益见证多于行情分析"
+    },
+    {
+      "action": "add",
+      "target": "lf_scam_alert_guardrail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "类0：置顶防诈提醒(勿加WhatsApp/假号)且无收益索取"
+    },
+    {
+      "action": "add",
+      "target": "lf_creator_critique_thread",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "类0：多条内容批评/标题党/辟谣语汇且无引流话术"
+    },
+    {
+      "action": "add",
+      "target": "lf_devotion_endorsement_chain",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "类1：感恩/终身受益句+具名称谓，另有人求其协助"
+    }
+  ]
+}

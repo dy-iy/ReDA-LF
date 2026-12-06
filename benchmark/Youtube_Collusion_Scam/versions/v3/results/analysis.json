@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 类0为主：行情闲聊、频道吐槽、互怼无推广；类1：泛化外汇盈利宣称与获利见证语篇；PrecisionSurgeon: 收紧市场/风险讨论的推广守卫，宽化banter对推广信号识别防误判0",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_profit_witness_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类1：获利见证/导师引流词密集且无质疑与分析对冲"
+    },
+    {
+      "action": "add",
+      "target": "lf_market_cycle_chatter",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类0：周期/技术词密集且无引流话术的多发言市场闲聊"
+    },
+    {
+      "action": "add",
+      "target": "lf_channel_clickbait_dissent",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "类0：多发言吐槽标题党/退订/失望，无引流与获利话术"
+    },
+    {
+      "action": "add",
+      "target": "lf_generic_trading_profit_claims",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "类1：两名以上发言者泛化宣称外汇/交易稳赚且非质疑者"
+    },
+    {
+      "action": "modify",
+      "target": "lf_independent_risk_discussion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加顾问/求助/背书/收益守卫，修复推广串误判0"
+    }
+  ]
+}

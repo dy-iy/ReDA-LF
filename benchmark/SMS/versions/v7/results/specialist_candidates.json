@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差：闲聊确认、非正式观点、话语标记与简短收尾；另补一条奖品诈骗spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_closure_ham",
+      "paradigm": "pattern",
+      "rationale": "短句含道谢/收尾/宽慰语且无推广词，投ham。",
+      "code": "def lf_casual_closure_ham(text):\n    import re\n    t = text.lower().strip()\n    if len(t) == 0 or len(t) > 70:\n        return -1\n    if re.search(r'http|www|\\.com|\\.net|\\bfree\\b|\\bprize\\b|\\bclaim\\b|\\bwin\\b|\\burgent\\b|\\btext now\\b|\\bcall now\\b|\\d{5,}', t):\n        return -1\n    closers = ['ok','okay','thanx','thanks','take care','cheers','no worries','neva mind','never mind','see ya','see you','nite','sorted','alright','cool','hmm','lol','xx']\n    hits = 0\n    for w in closers:\n        if w in t:\n            hits += 1\n    if hits >= 1 and len(t) <= 60:\n        return HAM\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ya_opinion_ham",
+      "paradigm": "pattern",
+      "rationale": "含ya/yeah/dude/sux等口语观点词，无推广词投ham。",
+      "code": "def lf_ya_opinion_ham(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 3 or len(t) > 140:\n        return -1\n    if re.search(r'http|www|\\.com|\\.net|\\bprize\\b|\\bclaim\\b|\\bwin\\b|\\bfree\\b|\\burgent\\b|\\btext now\\b|\\bcall now\\b|\\d{6,}', t):\n        return -1\n    markers = ['ya ', 'yeah ', 'nah ', 'dunno', 'guess', 'dude', 'mate', 'sux', 'poo', 'gonna', 'wanna', 'gotta', 'kinda', 'sorta']\n    hits = 0\n    for m in markers:\n        if m in t:\n            hits += 1\n    if hits >= 1:\n        return HAM\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_discourse_balance_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "话语标记多且无促销/URL/长数字，净判ham。",
+      "code": "def lf_discourse_balance_ham(text):\n    import re\n    t = text.lower()\n    if len(t) < 4:\n        return -1\n    if re.search(r'http|www|\\.com|\\.net|\\bprize\\b|\\bclaim\\b|\\bwin\\b|\\burgent\\b|\\btext now\\b|\\bcall now\\b|\\d{6,}', t):\n        return -1\n    casual = ['just','ok','okay','like','well','so','anyway','anyways','though','tho','kinda','sorta','gonna','wanna','yeah','ya','nah','lol','haha','hmm','oh','ah','eh','mate','dude','cheers','guess','maybe','probably','actually','really']\n    promo = ['free','offer','prize','claim','urgent','txt','text now','call now','subscribe','stop','win','voucher','cash','reward','promotion','discount','guaranteed','click','www','http','.com','.net']\n    c = 0\n    for w in casual:\n        if w in t:\n            c += 1\n    p = 0\n    for w in promo:\n        if w in t:\n            p += 1\n    if c >= 2 and p == 0:\n        return HAM\n    if c >= 1 and p == 0 and len(t) <= 35:\n        return HAM\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_orthography_ham",
+      "paradigm": "structural",
+      "rationale": "两条以上非正式拼写且无推广结构，投ham。",
+      "code": "def lf_informal_orthography_ham(text):\n    import re\n    t = text.lower()\n    if len(t) < 2 or len(t) > 100:\n        return -1\n    if re.search(r'http|www|\\.com|\\.net|\\bprize\\b|\\bclaim\\b|\\bwin\\b|\\bfree\\b|\\burgent\\b|\\btext now\\b|\\bcall now\\b|\\d{6,}', t):\n        return -1\n    tokens = ['ya','yeah','nah','neva','sux','poo','dunno','gonna','wanna','gotta','kinda','sorta','coz','cos','tho','wat','dat','luv','xx','haha','lol','hmm','gr8']\n    hits = 0\n    for w in tokens:\n        if re.search(r'\\b' + w + r'\\b', t):\n            hits += 1\n    if hits >= 2:\n        return HAM\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_complimentary_prize_spam",
+      "paradigm": "pattern",
+      "rationale": "complimentary/congrats+现金/假期+紧急+号码，投spam。",
+      "code": "def lf_complimentary_prize_spam(text):\n    import re\n    t = text.lower()\n    if len(t) < 10:\n        return -1\n    if not re.search(r'complimentary|congratulations|congrats|you have won|award|voucher|holiday|prize|cash', t):\n        return -1\n    if not re.search(r'urgent|claim|collect|now|immediately|expire|lose out|final', t):\n        return -1\n    if not re.search(r'\\b0\\d{8,}\\b|\\b\\d{5,}\\b|text\\s+\\w+|call\\s+\\d|sms\\s+\\w+', t):\n        return -1\n    return SPAM\n"
+    }
+  ]
+}

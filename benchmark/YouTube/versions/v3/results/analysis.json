@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖spam的评论诱饵、煽动促销、社交裸链；覆盖ham的怀旧时间感慨与第二人称粉丝反应。范式混合正则与线索词表。；PrecisionSurgeon: 收紧视频评价LF：排除订阅交换与评论互动诱导，并提供删除候选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_nostalgia_time_reflection_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "用时间怀旧词加音乐媒体词识别真实年代感慨，排除推广。"
+    },
+    {
+      "action": "add",
+      "target": "lf_urgency_social_proof_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "识别加入运动/成千好友/限时秘密视频等煽动性促销话术。"
+    },
+    {
+      "action": "add",
+      "target": "lf_comment_bait_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "捕捉评论内请求点赞/顶评/读我求助的诱饵话术，且排除外链。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加入sub me与like this comment等通用诱导守卫，保留评价覆盖"
+    }
+  ]
+}

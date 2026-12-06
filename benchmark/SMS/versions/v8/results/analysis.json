@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 主攻ham残差：闲聊对冲、dont私人从句、wat/gt错拼、问候祝福、短事实叙述；均避开推广词。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_wat_typo_question_ham",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "新增prem/ppm/长号码/按分钟计费等通用推广守卫，遇可疑即弃权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_dont_casual_clause_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "dont/doesnt加私人代词且无推广词，覆盖私人否定闲聊。"
+    },
+    {
+      "action": "add",
+      "target": "lf_greeting_wellwish_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "问候+祝福/good day/night结构，短文本且无推广词投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_fact_phone_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称+phone/car/home/mins等生活事实，排除促销词补ham。"
+    }
+  ]
+}

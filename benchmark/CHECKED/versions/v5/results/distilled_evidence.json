@@ -1,0 +1,831 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": true,
+  "is_long_text": false,
+  "avg_chars": 186.0,
+  "parent_q": 0.6466761718053823,
+  "priority_target_classes": [
+    "1:fake",
+    "0:real"
+  ],
+  "trigger_surgeon": false,
+  "surgeon_targets": [],
+  "synthesizer_payload": {
+    "version": "v4",
+    "dataset_profile": {
+      "is_cjk": true,
+      "is_long_text": false,
+      "avg_chars": 186.0,
+      "n_valid": 212,
+      "n_train": 1485,
+      "train_uncovered_count": 871,
+      "valid_abstained_count": 65
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.64668,
+      "valid_coverage": 0.6934,
+      "valid_covered_acc": 1.0,
+      "train_lf_coverage": 0.4135,
+      "train_conflict_rate": 0.0027
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "real",
+        "support": 181,
+        "correct": 129,
+        "wrong": 0,
+        "abstain": 52,
+        "recall": 0.7127,
+        "net_q": 0.7127,
+        "per_sample_q_gain": 0.00276
+      },
+      {
+        "class_id": 1,
+        "class_title": "fake",
+        "support": 31,
+        "correct": 18,
+        "wrong": 0,
+        "abstain": 13,
+        "recall": 0.5806,
+        "net_q": 0.5806,
+        "per_sample_q_gain": 0.01613
+      }
+    ],
+    "priority_target_classes": [
+      "1:fake",
+      "0:real"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_real_official_notice",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0121,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 1
+        },
+        "note": "发布主体、发布动作和具体事项同时出现。"
+      },
+      {
+        "name": "lf_real_case_update",
+        "valid_votes": 13,
+        "valid_acc": 1.0,
+        "train_cov": 0.0593,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 13
+        },
+        "note": "有统计时间和明确病例项目的疫情简报。"
+      },
+      {
+        "name": "lf_real_attributed_report",
+        "valid_votes": 15,
+        "valid_acc": 1.0,
+        "train_cov": 0.037,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 15
+        },
+        "note": "明确新闻来源和报道动作，并有可核对的时间或数量。"
+      },
+      {
+        "name": "lf_fake_forwarded_alert",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0027,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {},
+        "note": "识别匿名转发警报或带有群体感染和异常后果的耸动传言。"
+      },
+      {
+        "name": "lf_fake_unverified_incident",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0034,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:fake": 1
+        },
+        "note": "有传言标记的突发事件转述，正文未提供明确证据或核查结论。"
+      },
+      {
+        "name": "lf_fake_policy_overstatement",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:fake": 2
+        },
+        "note": "将文字中明确限定的临时措施夸大成全面措施。"
+      },
+      {
+        "name": "lf_real_daily_cumulative",
+        "valid_votes": 50,
+        "valid_acc": 1.0,
+        "train_cov": 0.097,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 50
+        }
+      },
+      {
+        "name": "lf_fake_sensational_rumor",
+        "valid_votes": 6,
+        "valid_acc": 1.0,
+        "train_cov": 0.004,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:fake": 6
+        }
+      },
+      {
+        "name": "lf_fake_heroic_short",
+        "valid_votes": 4,
+        "valid_acc": 1.0,
+        "train_cov": 0.0229,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:fake": 4
+        }
+      },
+      {
+        "name": "lf_real_briefing_speaker",
+        "valid_votes": 15,
+        "valid_acc": 1.0,
+        "train_cov": 0.0431,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:real": 15
+        }
+      },
+      {
+        "name": "lf_fake_heroic_expert_rumor",
+        "valid_votes": 10,
+        "valid_acc": 1.0,
+        "train_cov": 0.0101,
+        "train_conflict": 0.0013,
+        "valid_vote_classes": {
+          "1:fake": 10
+        }
+      },
+      {
+        "name": "lf_real_news_lexicon_tail",
+        "valid_votes": 120,
+        "valid_acc": 1.0,
+        "train_cov": 0.3279,
+        "train_conflict": 0.0027,
+        "valid_vote_classes": {
+          "0:real": 120
+        }
+      },
+      {
+        "name": "lf_fake_social_video_callout",
+        "valid_votes": 2,
+        "valid_acc": 0.5,
+        "train_cov": 0.0182,
+        "train_conflict": 0.0013,
+        "valid_vote_classes": {
+          "1:fake": 2
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:real": [
+        {
+          "cluster_id": 0,
+          "size": 31,
+          "top_terms": [
+            "新冠",
+            "病毒",
+            "中国",
+            "视频",
+            "冠病毒",
+            "冠病"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_9",
+              "text": "【#美控制机器人账号散布中国制造病毒论#被揭底，华春莹：比病毒更可怕】6月9日，外交部发言人华春莹主持例行记者会。有记者提问，澳大利亚一项新的研究显示，推特上有用户群参与散布了“新冠病毒是中国制造的生化武器”的谣言，且很多转发该谣言的用户都是被远程控制的“机器人”账号，且很多用户群都与美国共和党及右翼势力支持者有关。华春莹回应，近段时间以来，关于新冠肺炎疫情的虚假信息，特别是针对中国的各种谎言和谣言甚嚣尘上，严重毒化了国际抗疫合作努力。事实证明，新冠病毒是全人类共同的敌人，比病毒更可怕的，其实是别有用心的人散布的虚假信息、谣言诽谤，这些政治病毒同样也是全人类共同的敌人。L人民视频的微博视频",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_27",
+              "text": "【蓬佩奥要求中国就世卫大会决议“给个交代”，#华春莹呼吁疫情最严重的美国给国际社会来个交代#】在6月12日举行的外交部例行记者会上，有记者向发言人华春莹提问称，据报道，6月8日，美国驻华使领馆相关推特账号转发美国务卿 [...] 蓬佩奥表态称，美国和120多个国家支持调查新冠肺炎来源，让中国就世卫大会5月19日的决议给个交代。但是，美国并没有共提世卫大会题为“Covid-19 Response”的决议，并对决议本身做出 [...] 善全球公共卫生体系和治理能力。“考虑到美国是当前全球疫情最严重的国家，我们呼吁美方为了本国人民的生命安全和健康，以及世界公共卫生安全，也能加强同世卫组织的合作，邀请或者同意安排世卫组织专家在适当的时候赴美国展开考察，”华春莹说，“也给国际社会的关切来个交代。”（环球时报）",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_168",
+              "text": "【#不排除低温冷藏食品和包装材料作为新冠病毒载体#】国家食品安全风险评估中心微生物实验室主任李凤琴介绍，包括海鲜在内的所有食物，不会感染冠状病毒，但可能存在被污染的可能。目前，还不能排除低温冷藏食品和食品包装材料作为病毒载体，造成新冠病毒污染环境，引起人类传播的可能。(王昊男) L人民日报的微博视频",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 14,
+          "top_terms": [
+            "核酸检测",
+            "核酸检",
+            "酸检测",
+            "酸检",
+            "检测",
+            "核酸"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_206",
+              "text": "【#北京三类人群须全面核酸检测#】6月22日下午，北京召开会议强调，要加快推进核酸检测，做到应检尽检、愿检尽检。要抓住重点，凡是曾去过新发地批发市场或与其相关人员有过接触的必须全面检测，各类农贸市场、餐饮、食堂、外卖、快递、物流等人员必须全面检测，中高风险街乡、医务人员、防疫一线人员和交通、商超、银行等服务领域人员必须全面检测。O北京：三类人群必须全面进行核酸检测",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_208",
+              "text": "【扩散周知！#北京外卖快递员必须核酸检测#】凡是曾去过新发地批发市场或与其相关人员有过接触的，必须进行全面核酸检测，各类农贸市场、餐饮、食堂、外卖、快递、物流等人员必须全面进行核酸检测，中高风险街乡医务人员、防疫一线人员和交通、商超、银行等服务领域人员必须全面进行核酸检测。",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_155",
+              "text": "【#北京滴滴司机将免费核酸检测#】据@滴滴出行 ，在北京市交通委指导下，滴滴公司将陆续为北京现有的和新加入的所有滴滴司机进行核酸检测（费用由滴滴全部承担）。同时，北京已经陆续开放了9个线下防疫站，司机可以前往免费消杀。核酸检测将分批进行。",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 7,
+          "top_terms": [
+            "北京",
+            "一起",
+            "加油",
+            "战疫",
+            "努力",
+            "抗疫"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_158",
+              "text": "#加油北京#【转发致敬！每个为战疫努力的你】我们一起加油，早日打赢#北京抗疫#！",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_94",
+              "text": "【转发倡议！#北京战疫一起努力#！】防控不放松，重视不恐慌，#北京抗疫#，我们一起努力！",
+              "gold": 0
+            },
+            {
+              "id": "checked_valid_131",
+              "text": "【转发传递！#同心战疫加油北京#】北京防疫再入战时状态，许多平凡的人们在各个岗位上不辞劳苦，默默奉献。他们中有无惧风险的医护人员、有日夜守望的社区工作者、还有积极配合防疫更带来无数感动的普通人…这是同心战疫的北京↓↓转发，谢谢每个你的努力，一起为#北京抗疫#加油！",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:fake": [
+        {
+          "cluster_id": 0,
+          "size": 5,
+          "top_terms": [
+            " @",
+            "新发",
+            "新发地",
+            "发地",
+            "，几",
+            "中国"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_47",
+              "text": "在新发地之前，中国新发本土病例基本为零，新增病例基本都为输入病例，而且出现恶化趋势。及时暂时停止外国人入境，乃属不得已而为之，利国利民。目前北京新发地的疫情源头真正做科学溯源中。。。#北京新发地批发市场暂时休市##北京新增本土病例36例#",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_45",
+              "text": "客观事实证明，中国新发本土病例基本为零，新发现病例基本都为输入病例，而且出现恶化趋势。政府及时暂时停止外国人入境，乃属不得已而为之，理据俱全。支持！ 2深圳",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_95",
+              "text": "“新发地”市场内所有商户全部拉唐山隔离，几百辆大巴车排队拉人。@我不是谦哥儿 @中国刘杰 @硬哥 @胖子陈越 @孔二狗 @施力勤 @民生网郝国中 O网页链接",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 5,
+          "top_terms": [
+            "北京疫",
+            "京疫",
+            "京疫情",
+            "北京疫情",
+            "疫情",
+            "北京"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_103",
+              "text": "眼睛不知不觉湿润了，本该养老的年龄，为了“钟”止疫情，度过“南”关，再次出“山”！#北京疫情##钟南山##天津新增1例本土确诊系餐厅帮厨# L金刀王的微博视频",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_112",
+              "text": "钟南山来北京了……眼睛不知不觉湿润了，本该养老的年龄，为了“钟”止疫情，度过“南”关，再次出“山”！#北京身边事##北京头条# 2北京·北京鸟巢水立方",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_142",
+              "text": "本该养老的年龄，为了“钟”止疫情，度过“南”关，再次出“山”！ L轶事窥探者的微博视频",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 3,
+          "top_terms": [
+            "博视",
+            "博视频 ",
+            "博视频",
+            " l",
+            "频 ",
+            "微博视"
+          ],
+          "examples": [
+            {
+              "id": "checked_valid_100",
+              "text": "84岁钟南山院士再度出征！ L军人之家的微博视频",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_127",
+              "text": "听说钟南山院士也来北京了，北京加油，一定务必大家注意防护🙏 L瓜农与花农的微博视频",
+              "gold": 1
+            },
+            {
+              "id": "checked_valid_122",
+              "text": "#北京要求最短时间内找到所有密接者#钟老年纪那么大了 为了这次疫情奔波。辛苦了。 L白洛因阿我们结婚吧的微博视频",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 1,
+        "size": 764,
+        "top_terms": [
+          "疫情",
+          "中国",
+          "视频",
+          "#】",
+          "新冠",
+          "美国"
+        ],
+        "examples": [
+          {
+            "id": "checked_train_1363",
+            "text": "【此刻一起转！#人大开幕会为战疫牺牲烈士和逝世同胞默哀#】今天，#十三届全国人大三次会议举行默哀仪式#，十三届全国人大三次会议开幕会全体与会人员向新冠肺炎疫情牺牲烈士和逝世同胞默哀。 L人民日报的微博视频"
+          },
+          {
+            "id": "checked_train_1346",
+            "text": "【#隔着玻璃亲吻的战疫情侣结婚啦#！转发祝福】还记得疫情期间那对带着口罩隔着玻璃亲吻的情侣么？他们是来自浙江的陈颖和黄千瑞，今天他们终于结婚了！感谢像他们一样为疫情无私奉献，为疫情延期婚礼的新人们。#百对战疫新人云婚礼直播进行时#戳直播→L人民日报的微博视频 L人民日报的微博视频"
+          }
+        ]
+      },
+      {
+        "cluster_id": 0,
+        "size": 107,
+        "top_terms": [
+          "湖北",
+          "援鄂",
+          "疗队",
+          "医疗队",
+          "鄂医",
+          "援鄂医"
+        ],
+        "examples": [
+          {
+            "id": "checked_train_1043",
+            "text": "【谢谢你们为湖北拼过命！#组图回顾医疗队援鄂82天#】从除夕夜第一批医疗队到达武汉，到4月15日最后一支医疗队撤离，过去两个多月，全国346支国家医疗队、4万2千多名医护人员驰援湖北。他们与本地医护一道，展开了一场艰苦卓绝的湖北保卫战。#30图定格援鄂医疗队动人瞬间#↓转发，铭记，感谢！"
+          },
+          {
+            "id": "checked_train_200",
+            "text": "【整装待发！这是#进入ICU前医护人员的战衣#】武汉第九医院，陕西援鄂医疗队医护人员进重症ICU前在清洁区穿戴防护装备，加上护目镜防雾处理、贴防压疮贴等，全程约30-40分钟。辛苦了 ，抗疫一线的医护人员！希望你们都能平平安安！  L人民日报的微博视频"
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:real": [
+        {
+          "term": "新冠",
+          "valid_res_hits": 31,
+          "valid_prec": 0.985,
+          "wilson_lb": 0.965,
+          "train_uncov_hits": 244,
+          "train_uncov_rate": 0.2801
+        },
+        {
+          "term": "病毒",
+          "valid_res_hits": 20,
+          "valid_prec": 0.951,
+          "wilson_lb": 0.888,
+          "train_uncov_hits": 187,
+          "train_uncov_rate": 0.2147
+        },
+        {
+          "term": "肺炎",
+          "valid_res_hits": 13,
+          "valid_prec": 0.991,
+          "wilson_lb": 0.97,
+          "train_uncov_hits": 215,
+          "train_uncov_rate": 0.2468
+        },
+        {
+          "term": "冠肺",
+          "valid_res_hits": 13,
+          "valid_prec": 0.991,
+          "wilson_lb": 0.97,
+          "train_uncov_hits": 167,
+          "train_uncov_rate": 0.1917
+        },
+        {
+          "term": "人民",
+          "valid_res_hits": 12,
+          "valid_prec": 0.93,
+          "wilson_lb": 0.88,
+          "train_uncov_hits": 226,
+          "train_uncov_rate": 0.2595
+        },
+        {
+          "term": "抗疫",
+          "valid_res_hits": 14,
+          "valid_prec": 0.897,
+          "wilson_lb": 0.802,
+          "train_uncov_hits": 209,
+          "train_uncov_rate": 0.24
+        },
+        {
+          "term": "工作",
+          "valid_res_hits": 11,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.96,
+          "train_uncov_hits": 109,
+          "train_uncov_rate": 0.1251
+        },
+        {
+          "term": "l人",
+          "valid_res_hits": 11,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.96,
+          "train_uncov_hits": 105,
+          "train_uncov_rate": 0.1206
+        },
+        {
+          "term": "月1",
+          "valid_res_hits": 11,
+          "valid_prec": 0.968,
+          "wilson_lb": 0.936,
+          "train_uncov_hits": 117,
+          "train_uncov_rate": 0.1343
+        },
+        {
+          "term": "冠病",
+          "valid_res_hits": 16,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.95,
+          "train_uncov_hits": 60,
+          "train_uncov_rate": 0.0689
+        },
+        {
+          "term": "日报",
+          "valid_res_hits": 9,
+          "valid_prec": 0.968,
+          "wilson_lb": 0.926,
+          "train_uncov_hits": 131,
+          "train_uncov_rate": 0.1504
+        },
+        {
+          "term": "20",
+          "valid_res_hits": 7,
+          "valid_prec": 0.978,
+          "wilson_lb": 0.929,
+          "train_uncov_hits": 152,
+          "train_uncov_rate": 0.1745
+        }
+      ],
+      "1:fake": [
+        {
+          "term": "南山",
+          "valid_res_hits": 4,
+          "valid_prec": 0.938,
+          "wilson_lb": 0.813,
+          "train_uncov_hits": 40,
+          "train_uncov_rate": 0.0459
+        },
+        {
+          "term": "钟南",
+          "valid_res_hits": 4,
+          "valid_prec": 0.938,
+          "wilson_lb": 0.813,
+          "train_uncov_hits": 37,
+          "train_uncov_rate": 0.0425
+        },
+        {
+          "term": "##",
+          "valid_res_hits": 3,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.846,
+          "train_uncov_hits": 27,
+          "train_uncov_rate": 0.031
+        },
+        {
+          "term": "为了",
+          "valid_res_hits": 4,
+          "valid_prec": 0.818,
+          "wilson_lb": 0.632,
+          "train_uncov_hits": 31,
+          "train_uncov_rate": 0.0356
+        },
+        {
+          "term": "再次",
+          "valid_res_hits": 3,
+          "valid_prec": 0.933,
+          "wilson_lb": 0.802,
+          "train_uncov_hits": 19,
+          "train_uncov_rate": 0.0218
+        },
+        {
+          "term": "院士",
+          "valid_res_hits": 2,
+          "valid_prec": 0.923,
+          "wilson_lb": 0.775,
+          "train_uncov_hits": 25,
+          "train_uncov_rate": 0.0287
+        },
+        {
+          "term": "山院",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.859,
+          "train_uncov_hits": 13,
+          "train_uncov_rate": 0.0149
+        },
+        {
+          "term": "国人",
+          "valid_res_hits": 2,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.524,
+          "train_uncov_hits": 73,
+          "train_uncov_rate": 0.0838
+        },
+        {
+          "term": "疫情#",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.753,
+          "train_uncov_hits": 18,
+          "train_uncov_rate": 0.0207
+        },
+        {
+          "term": "度过",
+          "valid_res_hits": 3,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.786,
+          "train_uncov_hits": 8,
+          "train_uncov_rate": 0.0092
+        },
+        {
+          "term": "外国",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.709,
+          "train_uncov_hits": 13,
+          "train_uncov_rate": 0.0149
+        },
+        {
+          "term": "#钟",
+          "valid_res_hits": 2,
+          "valid_prec": 0.8,
+          "wilson_lb": 0.514,
+          "train_uncov_hits": 21,
+          "train_uncov_rate": 0.0241
+        }
+      ]
+    },
+    "overfit_warning_terms": {
+      "0:real": [
+        "6月1",
+        "京新",
+        "北京新",
+        "至6",
+        "至6月",
+        "接触者",
+        "触者",
+        "切接触者"
+      ],
+      "1:fake": [
+        "84岁",
+        "##北",
+        "##北京",
+        "养老",
+        "养老的",
+        "养老的年",
+        "本该",
+        "本该养"
+      ]
+    },
+    "structural_profile_by_class": {
+      "0:real": {
+        "n_samples": 52,
+        "avg_chars": 166.9,
+        "p90_chars": 224,
+        "rate_exclaim": 0.423,
+        "rate_question": 0.135,
+        "rate_hashtag": 1.0,
+        "rate_mention": 0.135,
+        "rate_url": 0.0,
+        "rate_digits": 0.558,
+        "rate_quotes": 1.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.423,
+        "rate_first_person": 0.25
+      },
+      "1:fake": {
+        "n_samples": 13,
+        "avg_chars": 59.8,
+        "p90_chars": 79,
+        "rate_exclaim": 0.385,
+        "rate_question": 0.077,
+        "rate_hashtag": 0.385,
+        "rate_mention": 0.154,
+        "rate_url": 0.0,
+        "rate_digits": 0.231,
+        "rate_quotes": 0.308,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.154,
+        "rate_first_person": 0.308
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v4",
+    "parent_valid_q": 0.64668,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 13,
+    "existing_lf_names": [
+      "lf_real_official_notice",
+      "lf_real_case_update",
+      "lf_real_attributed_report",
+      "lf_fake_forwarded_alert",
+      "lf_fake_unverified_incident",
+      "lf_fake_policy_overstatement",
+      "lf_real_daily_cumulative",
+      "lf_fake_sensational_rumor",
+      "lf_fake_heroic_short",
+      "lf_real_briefing_speaker",
+      "lf_fake_heroic_expert_rumor",
+      "lf_real_news_lexicon_tail",
+      "lf_fake_social_video_callout"
+    ],
+    "problematic_lfs": [],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_real_official_notice",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0121,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_real_case_update",
+      "valid_votes": 13,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0593,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_real_attributed_report",
+      "valid_votes": 15,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.037,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_forwarded_alert",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0027,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_unverified_incident",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0034,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.016129,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_policy_overstatement",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.032258,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_real_daily_cumulative",
+      "valid_votes": 50,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.097,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.024862,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_sensational_rumor",
+      "valid_votes": 6,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.004,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.032258,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_heroic_short",
+      "valid_votes": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0229,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.016129,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_real_briefing_speaker",
+      "valid_votes": 15,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0431,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_heroic_expert_rumor",
+      "valid_votes": 10,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0101,
+      "train_conflict_rate": 0.0013,
+      "delete_delta_q": -0.112903,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_real_news_lexicon_tail",
+      "valid_votes": 120,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.3279,
+      "train_conflict_rate": 0.0027,
+      "delete_delta_q": -0.162983,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_fake_social_video_callout",
+      "valid_votes": 2,
+      "valid_wrong": 1,
+      "valid_precision": 0.5,
+      "train_coverage": 0.0182,
+      "train_conflict_rate": 0.0013,
+      "delete_delta_q": -0.013367,
+      "severity": 0.0
+    }
+  ]
+}

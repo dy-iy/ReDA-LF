@@ -1,0 +1,151 @@
+{
+  "lf_version": "v4",
+  "aggregator": "simple_vote",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 1256,
+    "used": 776,
+    "abstained_removed": 480,
+    "0": 410,
+    "1": 366
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid collusion scam F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "simple_vote",
+      "fit_split": null,
+      "gold_used_for_fit": false,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "evaluation_only",
+      "class_balance_source": "not_used",
+      "probability_class_order": [
+        "0",
+        "1"
+      ],
+      "vote_weight": 1,
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "probability_meaning": "fraction_of_non_abstain_votes; all_abstain_placeholder=uniform"
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.92,
+      "macro_f1": 0.9326775956284153,
+      "accuracy": 0.935064935064935
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.9453125,
+      "macro_f1": 0.9532118055555556,
+      "accuracy": 0.9545454545454546
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.9494163424124513,
+      "macro_f1": 0.9566023216240529,
+      "accuracy": 0.9577922077922078
+    }
+  ],
+  "valid": {
+    "n_samples": 308,
+    "accuracy": 0.9577922077922078,
+    "0": {
+      "support": 173,
+      "precision": 0.9301075268817204,
+      "recall": 1.0,
+      "f1": 0.9637883008356546
+    },
+    "1": {
+      "support": 135,
+      "precision": 1.0,
+      "recall": 0.9037037037037037,
+      "f1": 0.9494163424124513
+    },
+    "macro_f1": 0.9566023216240529,
+    "confusion_matrix": [
+      [
+        173,
+        0
+      ],
+      [
+        13,
+        122
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 639,
+    "accuracy": 0.9389671361502347,
+    "0": {
+      "support": 355,
+      "precision": 0.9010152284263959,
+      "recall": 1.0,
+      "f1": 0.9479305740987984
+    },
+    "1": {
+      "support": 284,
+      "precision": 1.0,
+      "recall": 0.8626760563380281,
+      "f1": 0.9262759924385633
+    },
+    "macro_f1": 0.9371032832686809,
+    "confusion_matrix": [
+      [
+        355,
+        0
+      ],
+      [
+        39,
+        245
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v4/simple_vote/weak_labels.csv": "666a0fd17c96009a4e7d7f51a5cf7fc0a58316d38a4818d5622e3c1d21cb9ff8",
+    "versions/v4/simple_vote/metrics.json": "bcdc0cfb62e6771a13a83a163a77b5bf317f04f28ba78b2200aca4f492b15aea",
+    "versions/v4/lfs.py": "6359675ca0253717d561bfee406c43d38a66dec26a2978d1b0f4b06300ecdaad",
+    "data/split.json": "0c2fc538ee236ec8acd796cfc8b30ef6ea83206576134e6fa37acd7d33144fec",
+    "data/train.csv": "eaa3df77fde1bc5f161f34884f69732f579886333619c7cf001eb5a46cfa71f7",
+    "data/validation.csv": "acc832c1abd681904c656be2e748441c2f927d87ba856d9b235d371b7ef2f947",
+    "data/test.csv": "14623d89e761965d0c4c231ac882561a62f0e6e6267fc3dc71ed3d525e7879ea"
+  },
+  "lf_selection": {
+    "aggregator": "simple_vote",
+    "version": "v4",
+    "valid_macro_f1": 0.8728628800917957,
+    "candidates": [
+      {
+        "version": "v4",
+        "valid_macro_f1": 0.8728628800917957
+      }
+    ],
+    "method": "explicit_version"
+  }
+}

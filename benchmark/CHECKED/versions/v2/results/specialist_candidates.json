@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补fake短情感/专家出征/耸动传言，补real日通报与发布会署名。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fake_heroic_short",
+      "paradigm": "structural",
+      "rationale": "短文本+点赞致敬+感叹+视频/话题，且无日期病例数。",
+      "code": "def lf_fake_heroic_short(text):\n    import re\n    if not text:\n        return -1\n    t = text.strip()\n    if len(t) > 140:\n        return -1\n    praise = ['点赞','致敬','英雄','耀眼','感动','泪目','最美','了不起','辛苦了','伟大','榜样','骄傲']\n    if not any(w in t for w in praise):\n        return -1\n    if not (('！' in t) or ('!' in t) or ('👍' in t)):\n        return -1\n    if re.search(r'\\d{1,2}月\\d{1,2}日|\\d+\\s*例|\\d+\\s*人|新增|累计|截至|通报|确诊', t):\n        return -1\n    if ('视频' in t) or ('微博' in t) or ('#' in t) or ('转发' in t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fake_expert_return",
+      "paradigm": "pattern",
+      "rationale": "高龄院士/专家再次出征类叙事并带赞美包装。",
+      "code": "def lf_fake_expert_return(text):\n    import re\n    if not text:\n        return -1\n    t = text\n    if len(t) > 160:\n        return -1\n    if not re.search(r'(?:[0-9一二三四五六七八九十]{1,3}岁|高龄).{0,12}(?:院士|专家|教授).{0,20}(?:再次|亲自|空降|出征|奔赴|出山|逆行)', t):\n        return -1\n    if re.search(r'点赞|致敬|耀眼|英雄|最亮|星|感动|泪目|止疫情|难关|出山', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fake_sensational_rumor",
+      "paradigm": "lexicon_balance",
+      "rationale": "耸动/阴谋/复发词压过官方通报词，且无来源时判假。",
+      "code": "def lf_fake_sensational_rumor(text):\n    import re\n    if not text:\n        return -1\n    t = text.strip()\n    fake_words = ['细思极恐','细思恐极','不寒而栗','阴谋','背后','警惕','第二波','反弹','复发','再次爆发','求你了','要哭了','别再来了','完了','失控','大爆发','空降','出征','再次出征','耀眼','点赞','致敬','英雄','泪目','感动']\n    real_words = ['截至','通报','发布','介绍','记者','主任','委员','确诊','病例','新增','累计','检测','排查','观察','隔离','卫健委','疾控','指挥部','发布会','人民日报','新华社']\n    f = sum(1 for w in fake_words if w in t)\n    r = sum(1 for w in real_words if w in t)\n    if r == 0 and f >= 2 and len(t) <= 100:\n        return 1\n    if f >= 3 and f - r >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_real_daily_cumulative",
+      "paradigm": "structural",
+      "rationale": "日期时段+新增/累计病例数+在院观察，判官方日通报。",
+      "code": "def lf_real_daily_cumulative(text):\n    import re\n    if not text:\n        return -1\n    t = text\n    if not re.search(r'\\d{1,2}月\\d{1,2}日\\s*(?:0时至24时|0—24时|0-24时|以来|截至)', t):\n        if not re.search(r'截至.{0,16}\\d{1,2}月\\d{1,2}日', t):\n            return -1\n    if not re.search(r'(?:新增|累计|报告).{0,24}(?:确诊|病例|无症状|疑似).{0,24}\\d+\\s*例', t):\n        return -1\n    if re.search(r'在院|观察|隔离|检测|排查|防控|疫情|确诊|无症状', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_real_briefing_speaker",
+      "paradigm": "structural",
+      "rationale": "防控机构/发言人+介绍通报+具体数字或检测动作。",
+      "code": "def lf_real_briefing_speaker(text):\n    import re\n    if not text:\n        return -1\n    t = text\n    if not re.search(r'(?:疫情防控工作领导小组|社区防控组|市委组织部|卫健委|疾控中心|疫情防控指挥部|新闻发言人|办公室成员)', t):\n        return -1\n    if not re.search(r'(?:介绍|通报|表示|指出|回应|发布|说明)', t):\n        return -1\n    if not re.search(r'\\d{1,2}月\\d{1,2}日|\\d+\\s*(?:例|人|个|万|次)|核酸检测|排查|观察', t):\n        return -1\n    return 0\n"
+    }
+  ]
+}

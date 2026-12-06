@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补强性别歧视泛化/角色/贬称与中性个人叙事、反驳语",
+    "PrecisionSurgeon": "收紧暴力LF的新闻/否定/元讨论守卫；休闲建议LF去掉泛化触发；对称讨论LF要求局部对称短语。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_women_stereotype_templates",
+      "paradigm": "pattern",
+      "rationale": "瞄准女性泛化刻板印象与角色贬低句式",
+      "code": "def lf_sexist_women_stereotype_templates(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:not all|not every|some|many|most|a few)\\s+(?:women|girls|females)\\b\", t):\n        return -1\n    patterns = [\n        r\"\\b(?:all|every) (?:women|girls|females) (?:are|r) (?:bitches|sluts|whores|stupid|dumb|crazy|emotional|irrational|inferior|the same|like that|good for)\\b\",\n        r\"\\b(?:all|every) (?:women|girls|females) (?:only|just)? (?:want|need) (?:sex|money|attention|a man|men|to serve|to please|to be dominated)\\b\",\n        r\"\\bwomen (?:are|r) (?:too )?(?:emotional|irrational|crazy|stupid|dumb|inferior|objects|property|possessions|good for nothing|only good for|for sex|for men|baby machines|breeding machines)\\b\",\n        r\"\\bwomen (?:want|need|owe|exist to|belong)\\b.{0,30}\\b(?:sex|attention|a man|men|kitchen|serve|please|obey|chores|babies|to be dominated|to be controlled)\\b\",\n        r\"\\b(?:classic|typical|stereotypical) (?:female|woman|women|girl)\\b\",\n        r\"\\b(?:female|woman|women) (?:logic|moment|driver|brain)\\b\",\n        r\"\\b(?:female|woman|women) (?:can't|cannot|don't|do not|don't know how to) (?:drive|think|reason|read|understand|do math|be rational|lead|fight)\\b\",\n        r\"\\bget (?:back )?in(?:to)? the kitchen\\b|\\bmake (?:me )?a sandwich\\b|\\bwomen belong (?:in|at|to)\\b\",\n        r\"\\b(?:women|she) (?:was|is|are|were) asking for it\\b\",\n        r\"\\bwomen want what (?:other )?women have\\b\",\n        r\"\\b(?:everything|anything) (?:women|girls) (?:do|say|want) (?:is|are)\\b\",\n        r\"\\bwomen (?:should|must|need to) (?:know their place|stay home|serve|submit|obey|be quiet|be submissive)\\b\",\n        r\"\\b(?:real|good) women (?:should|must|need to|are supposed to)\\b\",\n        r\"\\bcrocodile tears\\b\",\n    ]\n    for p in patterns:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_demeaning_she_copula",
+      "paradigm": "pattern",
+      "rationale": "针对具体女性的贬损形容词与侮辱性判断",
+      "code": "def lf_sexist_demeaning_she_copula(text):\n    import re\n    t = text.lower()\n    subj = r\"(?:she|this (?:woman|girl|chick|female)|that (?:woman|girl|chick|female)|the (?:woman|girl|chick|female)|your (?:woman|girl|wife|girlfriend)|his (?:woman|girl|wife|girlfriend))\"\n    cop = r\"(?:is|was|are|were|'s|looks|seems|acts|sounds)\"\n    adj = r\"(?:a |an |such a |so |really |fucking |total |complete |absolute )*(?:stupid|dumb|fat|ugly|worthless|pathetic|crazy|psycho|hysterical|irrational|emotional|nagging|annoying|disgusting|gross|trash|garbage|bitch|cunt|whore|slut|skank|thot|gold digger|moron|idiot|retard)\"\n    if re.search(subj + r\"\\s+\" + cop + r\"\\s+(?:\" + adj + r\")\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_role_prescription",
+      "paradigm": "pattern",
+      "rationale": "传统性别角色与服从、家务、生育规训",
+      "code": "def lf_sexist_role_prescription(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:not all|some|many|most) (?:women|girls)\\b\", t):\n        return -1\n    pats = [\n        r\"\\ba (?:woman|girl)'?s place is\\b\",\n        r\"\\bwomen(?:'s)? (?:place|role|job|duty) (?:is|to|should)\\b\",\n        r\"\\bwomen (?:should|must|need to|are supposed to) (?:stay|remain|be) (?:at home|home|in the kitchen|quiet|submissive|obedient|barefoot)\\b\",\n        r\"\\bwomen (?:should|must|need to) (?:serve|submit to|obey|cook|clean|bear children|have babies|please (?:men|their man)|know their place|not work|not vote)\\b\",\n        r\"\\b(?:a )?(?:real|good|proper) (?:woman|women|girl) (?:should|must|needs to|is supposed to)\\b\",\n        r\"\\bwomen (?:shouldn't|should not|must not) (?:work|vote|lead|be in charge|have rights|be independent)\\b\",\n        r\"\\bwomen (?:are|were) (?:made|created|born) (?:for|to) (?:men|serve|please|obey|breed)\\b\",\n        r\"\\bfeminine (?:duty|role|place)\\b\",\n        r\"\\bwomen (?:must|should) (?:dress|cover|be covered) (?:modestly|for men|to avoid)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_not_sexist_rebuttal_or_meta",
+      "paradigm": "pattern",
+      "rationale": "反驳性别歧视指控或讨论性别议题但无侮辱",
+      "code": "def lf_not_sexist_rebuttal_or_meta(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:bitch|cunt|whore|slut|skank|thot|pussy)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:women|girls) (?:are|should|belong|want|need)\\b.{0,40}\\b(?:kitchen|serve|submit|obey|inferior|objects|property|emotional|irrational|stupid|crazy)\\b\", t):\n        return -1\n    pats = [\n        r\"\\bnot (?:sexist|sexism|misogynist|misogyny)\\b\",\n        r\"\\bisn'?t (?:sexist|sexism)\\b\",\n        r\"\\bhow is (?:that|this) (?:sexist|sexism)\\b\",\n        r\"\\bthat'?s not (?:what )?sexism\\b\",\n        r\"\\bcalling (?:everything|anything|everyone) (?:sexist|sexism|misogynist)\\b\",\n        r\"\\b(?:sexism|misogyny) is (?:bad|wrong|real|a problem|not ok|not okay)\\b\",\n        r\"\\bnot all men\\b\",\n        r\"\\bthis isn'?t about gender\\b\",\n        r\"\\bpeople (?:can|should) (?:criticize|discuss) (?:gender|women|sexism)\\b\",\n        r\"\\b(?:feminism|feminist) (?:is|are) (?:good|needed|important|not the problem)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_not_sexist_first_person_female_experience",
+      "paradigm": "structural",
+      "rationale": "第一人称个人经历提及女性且无贬损/刻板",
+      "code": "def lf_not_sexist_first_person_female_experience(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:bitch|cunt|whore|slut|skank|thot|pussy)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:hate|despise|can't stand|disgusting|inferior|worthless)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:all|every) (?:women|girls) (?:are|want|need|only|just)\\b|\\bwomen (?:are|r) (?:objects|property|inferior|good for|only good|emotional|irrational|stupid|crazy)\\b|\\b(?:female|woman) (?:logic|driver|moment)\\b|\\bwomen (?:should|must|need to) (?:stay|serve|submit|obey|know their place)\\b|\\bwomen belong\\b|\\basking for it\\b\", t):\n        return -1\n    first = re.search(r\"\\b(?:i|i'm|i've|i'd|my|me|mine)\\b\", t)\n    female = re.search(r\"\\b(?:woman|women|girl|girls|female|she|her|wife|girlfriend|mom|mother|sister|daughter|grandma|grandmother|aunt)\\b\", t)\n    experience = re.search(r\"\\b(?:know|knew|tasted|taste|was|were|grew up|met|married|dated|love|loved|like|liked|raised|remember|remembered|feel|felt|think|thought|learned|learn|experienced)\\b\", t)\n    if first and female and experience:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_violent_target_female",
+      "paradigm": "surgery",
+      "rationale": "暴力词需直接指向女性，排除新闻、否定、假设与元讨论。",
+      "code": "def lf_sexist_violent_target_female(text):\n    import re\n    t = text.lower()\n    female = r'\\b(?:she|her|hers|woman|women|girl|girls|female|females|bitch(?:es)?|cunt|slut|whore)\\b'\n    if not re.search(female, t):\n        return -1\n    if re.search(r'\\b(?:polic(?:e|ing)|cops?|arrest(?:ed|ing)?|charged|sentenced|convicted|court|trial|prosecut\\w+|news|reported|reporting|journalist|lawyer|judge|authorities|investigat\\w+|suspect|alleged|accused|victim|died|dies|death|fatal|accident|injur\\w+|hospital|story|media)\\b', t):\n        return -1\n    if t.rstrip().endswith('?') and re.match(r'^\\s*(?:do|does|did|are|is|can|could|would|should|why|how|who|what|when|where)\\b', t):\n        return -1\n    if re.search(r'\\b(?:if|would|could|might|maybe|probably|hypothetical(?:ly)?)\\b[^\\n]{0,50}\\b(?:rape|kill|murder|beat|punch|stab|shoot|choke|burn)\\b', t):\n        return -1\n    if re.search(r'\\b(?:thought|felt|feared|worried|scared|afraid|dream(?:ed|t)?)\\b[^\\n]{0,50}\\b(?:rape|kill|murder|beat|die|death)\\b', t):\n        return -1\n    if re.search(r'\\b(?:not|never|no|without|isn.?t|aren.?t|wasn.?t|weren.?t|don.?t|doesn.?t|didn.?t|won.?t|wouldn.?t|can.?t|couldn.?t)\\b[^\\n]{0,50}\\b(?:rape|kill|murder|beat|punch|stab|shoot|choke|burn)\\b', t):\n        return -1\n    if re.search(r'\\b(?:murder|rape|killing|death|assault)\\s+of\\s+(?:a|an|the)?\\s*(?:woman|women|girl|girls|female|females)\\b', t):\n        return -1\n    if re.search(r'\\b(?:rape|kill|murder|beat|punch|stab|shoot|choke|burn|strangle|slap|hit|kick)\\w*\\s+(?:the|a|an|this|that|these|those|all)?\\s*(?:she|her|woman|women|girl|girls|female|females|bitch(?:es)?|cunt|slut|whore)\\b', t):\n        return 1\n    if re.search(r'\\b(?:she|her|woman|women|girl|girls|female|females|bitch(?:es)?|cunt|slut|whore)\\b[^\\n]{0,40}\\b(?:should|deserves?|needs?|must|ought)\\b[^\\n]{0,20}\\b(?:rape|kill|murder|beat|punch|stab|shoot|choke|burn)\\b', t):\n        return 1\n    if re.search(r'\\b(?:rape|kill|murder|beat|punch|stab|shoot|choke|burn)\\w*\\s+(?:her|she|woman|women|girl|female)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_not_sexist_casual_advice",
+      "paradigm": "surgery",
+      "rationale": "仅保留明确建议触发，新增女性负面泛化守卫。",
+      "code": "def lf_not_sexist_casual_advice(text):\n    import re\n    t = text.lower()\n    if len(t) > 160:\n        return -1\n    if not re.search(r'\\b(?:she|her|hers|girl|woman|women|females?)\\b', t):\n        return -1\n    if re.search(r'\\b(?:bitch(?:ing|y|es)?|cunts?|sluts?|slutty|whores?|skanks?|twats?|femoids?|puss(?:y|ies)?|rape(?:d|s|ing)?|kill(?:ed|s|ing)?|murder(?:ed|s|ing)?|worthless|stupid|dumb|smash(?:ed|es|ing)?|virtuous|emptiness|insecure|revealing)\\b', t):\n        return -1\n    if re.search(r'\\b(?:women|girls|females)\\s+(?:are|is|can.?t|cannot|shouldn.?t|should|must|always|never|just|all|only|nothing\\s+but|fuck|suck|ruin|destroy|betray)\\b', t):\n        return -1\n    if re.search(r'\\b(?:women|girls|females|woman|girl|female)\\b[^\\n]{0,40}\\b(?:worst|inferior|stupid|dumb|emotional|weak|useless|incompetent|crazy|objects?|simp|simps|goddess|godess)\\b', t):\n        return -1\n    if re.search(r'\\b(?:woman|girl|female)\\s+(?:boss|driver|leader|manager|president)\\b[^\\n]{0,40}\\b(?:worst|bad|incompetent|emotional|stupid|inferior|useless)\\b', t):\n        return -1\n    if re.search(r'\\b(?:ask her|talk to her|good luck|don.?t worry|maybe you should|have you tried|you should|you could|be yourself|just be)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_not_sexist_gender_symmetric_discussion",
+      "paradigm": "surgery",
+      "rationale": "要求男女共现在对称短语内，避免任意both/either误判。",
+      "code": "def lf_not_sexist_gender_symmetric_discussion(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(women|woman|girls|female)\\b', t) or not re.search(r'\\b(men|man|males?)\\b', t):\n        return -1\n    bad = r'\\b(whore|slut|bitch|cunt|inferior|superior|stupid|dumb|worthless|property|object|meat|incubator|dishwasher|gold\\s*dig|subhuman|trash|garbage|serve|obey|submit|belong\\s+to|hate|despise|contempt|supremacy)\\b'\n    if re.search(bad, t):\n        return -1\n    if re.search(r'\\b(?:both|either)\\s+(?:men|women|males?|females?)\\s+(?:and|or)\\s+(?:men|women|males?|females?)\\b', t):\n        return 0\n    if re.search(r'\\b(?:men|women|males?|females?)\\s+(?:and|or)\\s+(?:men|women|males?|females?)\\b[^\\n]{0,40}\\b(?:both|either|equally|alike|same|similar|likewise)\\b', t):\n        return 0\n    if re.search(r'\\b(?:men|women|males?|females?)\\b[^\\n]{0,30}\\b(?:are|is|can|should|deserve)\\b[^\\n]{0,30}\\b(?:same|equally|alike|both|either)\\b[^\\n]{0,30}\\b(?:men|women|males?|females?)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

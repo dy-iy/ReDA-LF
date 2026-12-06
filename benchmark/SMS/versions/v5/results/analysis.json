@@ -1,0 +1,21 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 聚焦ham残差：问候祝福、闲聊表情、个人提问与got叙事，辅以广告披露spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_personal_question_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "个人化疑问句且无促销/号码，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_got_ham",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第一人称got/guess叙事，补状态类漏召回，投ham。"
+    }
+  ]
+}

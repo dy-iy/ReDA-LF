@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 3条瞄准class0行情/频道闲聊净极性，2条瞄准class1私聊引流与代词见证链；PrecisionSurgeon: 收紧加密行情LF的0票边界：有推广/见证/引流/求助则弃权。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_market_vs_solicitation_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "长篇行情词净分高且零引流词判0，尾段加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_pronoun_mentor_chain",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "多名发言者用代词称颂同一导师并涉资金收益判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_dm_channel_promo_with_testimony",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "营销式昵称或私信引流语叠加获利见证判1"
+    },
+    {
+      "action": "modify",
+      "target": "lf_crypto_market_banter",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "出现推广、见证、引流或求助时不再投0，改为弃权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_channel_meta_critique",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "围绕频道视频标题内容的多发言批评且无引流判0"
+    }
+  ]
+}

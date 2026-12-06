@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补Sports计分战报/联盟语境、Business贸易政策/公司业绩，兼Tech游戏主机。",
+    "PrecisionSurgeon": "三LF的delete_delta_q均为负(删除会掉分)，因此保留并做边界外科收紧：移除HTML标记的过宽触发、改子串匹配为正则词边界、增加商业与科技语义互斥守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_scoreline_recap",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sports计分战报子簇：比分、得分点、lead/win短语联合判定",
+      "code": "def lf_sports_scoreline_recap(text):\n    import re\n    t = text.lower()\n    score = re.search(r'\\b\\d{1,3}\\s*-\\s*\\d{1,3}\\b', t)\n    pts = re.search(r'\\b(scored|had|added|finished with)\\s+\\d{1,3}\\s+(points|rebounds|assists)\\b', t)\n    lead = re.search(r'\\b(points? to lead|to lead the|win over|beat|defeated|routed)\\b', t)\n    recap = re.search(r'\\b(recap|first round|second round|season high|career high|double-double)\\b', t)\n    hits = sum(bool(x) for x in (score, pts, lead, recap))\n    if pts and (score or lead):\n        return 1\n    if hits >= 3:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_league_context",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Sports赛季/阵容语境子簇：多词联盟术语≥2或单词+运动关键词",
+      "code": "def lf_sports_league_context(text):\n    import re\n    t = text.lower()\n    terms = ['opening day','regular season','postseason','playoff','franchise','roster','lineup','innings','touchdown','quarterback','pitcher','goaltender','free agent','draft pick','batting','goalkeeper','midfielder','penalty kick','power play','three-pointer','rebound','assist','at-bat','pitching','coaching staff']\n    hits = [w for w in terms if w in t]\n    if len(hits) >= 2:\n        return 1\n    if len(hits) == 1 and re.search(r'\\b(season|game|team|coach|player)\\b', t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_trade_policy",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business贸易协定/政策子簇：free trade/tariff/export等+金额",
+      "code": "def lf_business_trade_policy(text):\n    import re\n    t = text.lower()\n    terms = ['free trade','trade agreement','trade talks','trade pact','tariff','import duty','export','customs','wto','world trade','trade barrier','quota','doha round','trade deal','subsidy','trade mission']\n    hits = sum(1 for w in terms if w in t)\n    money = re.search(r'\\b(billion|million|percent|dollars?)\\b', t)\n    if hits >= 2:\n        return 2\n    if hits >= 1 and money:\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_company_results",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business公司业绩子簇：季度利润/营收/利润率+数字组合",
+      "code": "def lf_business_company_results(text):\n    import re\n    t = text.lower()\n    terms = ['quarterly','profit','revenue','earnings per share','net income','operating income','same-store','fiscal year','shareholders','market share','sales rose','sales fell','margin','balance sheet','bankruptcy','restructuring']\n    hits = [w for w in terms if w in t]\n    money = re.search(r'\\b\\d+(\\.\\d+)?\\s*(billion|million|percent)\\b', t)\n    if len(hits) >= 2:\n        return 2\n    if len(hits) == 1 and money:\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_gaming_console",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sci/Tech游戏与主机子簇：video game/console品牌/多人在线术语",
+      "code": "def lf_tech_gaming_console(text):\n    import re\n    t = text.lower()\n    strong = ['video game','video-game','game console','playstation','xbox','nintendo','gamecube','first-person shooter','first person shooter','multiplayer','gameplay','gamer','joystick','arcade','game developer','gaming','console maker']\n    hits = sum(1 for w in strong if w in t)\n    if hits >= 1:\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_tech_web_portal_services",
+      "paradigm": "surgery",
+      "rationale": "删除HTML标签即判科技的路由(Reuters业务稿误伤)，拆核心/辅助词并要求无商业信号",
+      "code": "def lf_tech_web_portal_services(text):\n    import re\n    t = text.lower()\n    core = ['search engine', 'web site', 'website', 'portal', 'browser', 'blog', 'streaming', 'multimedia', 'instant messaging', 'social network', 'online service', 'web service', 'rss', 'podcast', 'peer-to-peer', 'user-generated', 'e-commerce', 'voip']\n    aux = ['server', 'domain', 'hosting', 'download', 'email', 'e-mail', 'beta', 'wireless', 'cellphone', 'handset', 'broadband', 'gadget', 'digital camera', 'video game', 'google', 'yahoo', 'msn', 'aol']\n    biz = r'\\b(?:earnings|revenue|revenues|profit|profits|dividend|dividends|quarterly|analyst|analysts|acquisition|merger|takeover|buyout|shares|stock|investors|deal)\\b'\n    c = sum(1 for w in core if w in t)\n    a = sum(1 for w in aux if w in t)\n    has_biz = re.search(biz, t)\n    if c >= 1 and not has_biz:\n        return 3\n    if c + a >= 3 and not has_biz:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_action",
+      "paradigm": "surgery",
+      "rationale": "营收/销售单词过宽；拆分强财务信号，并要求公司/市场情境，产品科技稿弃权",
+      "code": "def lf_business_corporate_action(text):\n    import re\n    t = text.lower()\n    fin_strong = r'\\b(?:earnings|profit|profits|dividend|dividends|quarterly|ipo|chief executive|board of directors)\\b'\n    fin_weak = r'\\b(?:revenue|revenues|analyst|analysts)\\b'\n    mna = r'\\b(?:acquisition|merger|buyout|takeover|stake)\\b'\n    generic = r'\\b(?:shares|stock|stocks|sales|company|firm|bid|deal|investors|market|markets|nasdaq|nyse)\\b'\n    if re.search(r'\\b(?:game|coach|team|season|quarterback|touchdown|innings|wicket|offensive|defensive|snap)\\b', t) and not re.search(fin_strong, t) and not re.search(mna, t):\n        return -1\n    tech = r'\\b(?:software|computer|computers|internet|semiconductor|microchip|chip|operating system|search engine|digital music|video game|console|ipod|online|browser|website)\\b'\n    dispute = r'\\b(?:sued|lawsuit|copyright|unauthorized|patent)\\b'\n    g = re.findall(generic, t)\n    if re.search(dispute, t) and not re.search(mna, t) and not re.search(fin_strong, t):\n        return -1\n    if re.search(fin_strong, t) and len(g) >= 1:\n        return 2\n    if re.search(fin_weak, t) and len(set(g)) >= 2 and re.search(r'\\b(?:company|corp|inc|ltd|firm|shares|stock|markets)\\b', t):\n        return 2\n    if re.search(mna, t) and len(g) >= 1:\n        return 2\n    if len(set(g)) >= 3 and re.search(r'\\b(?:shares|stock|stocks|sales|market|markets|investors)\\b', t) and not re.search(tech, t):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_corporate_legal",
+      "paradigm": "surgery",
+      "rationale": "子串匹配把identified判为fined等误伤；改正则词边界并加科技/纯科学守卫",
+      "code": "def lf_business_corporate_legal(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(?:fraud|lawsuit|litigation|bankruptcy|antitrust|subpoena|indictment|verdict|settlement|fined|fine|penalty|penalties|damages|complaint|securities|creditors)\\b'\n    soft = r'\\b(?:regulators|regulator|probe|investigation|allegations|auditors|pension fund|tender offer|insurer|insurance)\\b'\n    biz = r'\\b(?:company|corp|corporation|inc|ltd|firm|business|bank|financial|executive|shares|stock|investors|merger|acquisition|takeover|buyout|deal|ceo|chief executive)\\b'\n    tech = r'\\b(?:software|computer|internet|semiconductor|chip|operating system|search engine|digital music|video game|online|browser|website)\\b'\n    s = re.findall(strong, t)\n    f = re.findall(soft, t)\n    if not s and not f:\n        return -1\n    if not re.search(biz, t) and len(s) < 2:\n        return -1\n    if re.search(tech, t) and not re.search(r'\\b(?:antitrust|lawsuit|fined|penalty|penalties|settlement|bankruptcy)\\b', t):\n        return -1\n    if s or (f and re.search(biz, t)):\n        return 2\n    return -1\n"
+    }
+  ]
+}

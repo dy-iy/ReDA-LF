@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.849484,
+  "compiled_q": 0.877007,
+  "delta_q": 0.027523,
+  "parent_obj": 0.842334,
+  "compiled_obj": 0.866458,
+  "delta_obj": 0.024124,
+  "fold_mean": 0.876806,
+  "fold_std": 0.040655,
+  "train_conflict": 0.00569,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_discourse_balance_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "话语标记多且无促销/URL/长数字，净判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_complimentary_prize_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "complimentary/congrats+现金/假期+紧急+号码，投spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_closure_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短句含道谢/收尾/宽慰语且无推广词，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ya_opinion_ham",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含ya/yeah/dude/sux等口语观点词，无推广词投ham。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_discourse_balance_ham:2",
+      "action": "add",
+      "target": "lf_discourse_balance_ham",
+      "marginal_delta_obj": 0.010907,
+      "marginal_delta_q": 0.01283,
+      "cumulative_delta_q": 0.01283
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_complimentary_prize_spam:4",
+      "action": "add",
+      "target": "lf_complimentary_prize_spam",
+      "marginal_delta_obj": 0.005996,
+      "marginal_delta_q": 0.007812,
+      "cumulative_delta_q": 0.020642
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_casual_closure_ham:0",
+      "action": "add",
+      "target": "lf_casual_closure_ham",
+      "marginal_delta_obj": 0.003725,
+      "marginal_delta_q": 0.00344,
+      "cumulative_delta_q": 0.024083
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ya_opinion_ham:1",
+      "action": "add",
+      "target": "lf_ya_opinion_ham",
+      "marginal_delta_obj": 0.003494,
+      "marginal_delta_q": 0.00344,
+      "cumulative_delta_q": 0.027523
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_casual_closure_ham:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_closure_ham",
+      "paradigm": "pattern",
+      "rationale": "短句含道谢/收尾/宽慰语且无推广词，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.005734,
+      "atomic_delta_obj": 0.006548,
+      "valid_hits": 35,
+      "valid_correct": 35,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 350,
+      "train_new_cov_hits": 93,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ya_opinion_ham:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ya_opinion_ham",
+      "paradigm": "pattern",
+      "rationale": "含ya/yeah/dude/sux等口语观点词，无推广词投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.008028,
+      "atomic_delta_obj": 0.007563,
+      "valid_hits": 41,
+      "valid_correct": 41,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 240,
+      "train_new_cov_hits": 44,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_discourse_balance_ham:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_discourse_balance_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "话语标记多且无促销/URL/长数字，净判ham。",
+      "selected": true,
+      "atomic_delta_q": 0.01283,
+      "atomic_delta_obj": 0.010907,
+      "valid_hits": 117,
+      "valid_correct": 116,
+      "valid_wrong": 1,
+      "valid_precision": 0.9915,
+      "train_hits": 1010,
+      "train_new_cov_hits": 219,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_informal_orthography_ham:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_informal_orthography_ham",
+      "paradigm": "structural",
+      "rationale": "两条以上非正式拼写且无推广结构，投ham。",
+      "selected": false,
+      "atomic_delta_q": 0.002294,
+      "atomic_delta_obj": 0.002702,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 44,
+      "train_new_cov_hits": 8,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_complimentary_prize_spam:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_complimentary_prize_spam",
+      "paradigm": "pattern",
+      "rationale": "complimentary/congrats+现金/假期+紧急+号码，投spam。",
+      "selected": true,
+      "atomic_delta_q": 0.007812,
+      "atomic_delta_obj": 0.006142,
+      "valid_hits": 16,
+      "valid_correct": 15,
+      "valid_wrong": 1,
+      "valid_precision": 0.9375,
+      "train_hits": 128,
+      "train_new_cov_hits": 3,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

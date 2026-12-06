@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻spam：社交链接刷屏、check out占有式引流、订阅+互动簇；ham补歌曲情感正负反应。",
+    "PrecisionSurgeon": "短好评LF需排除推广CTA、联系方式与评论诱饵，保留短句真赞美。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_social_url_dump_spam",
+      "paradigm": "structural",
+      "rationale": "无正文的社交主页链接刷屏，瞄准spam链接簇。",
+      "code": "def lf_social_url_dump_spam(text):\n    import re\n    t = text.lower()\n    urls = re.findall(r'(?:https?://|www\\.)\\S+', t)\n    if not urls:\n        return -1\n    non_url = re.sub(r'(?:https?://|www\\.)\\S+', ' ', t).strip()\n    if re.search(r'(?:facebook|fb|instagram|twitter|tiktok|snapchat|tumblr|pinterest)\\.(?:com|me|co)/', t):\n        if len(non_url) <= 15 or len(urls[0]) >= 20:\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_checkout_possessive_content",
+      "paradigm": "pattern",
+      "rationale": "check out+占有词+视频/频道/翻唱等，精准抓引流。",
+      "code": "def lf_checkout_possessive_content(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:check|look|search)\\s+out\\s+(?:my|our|this|his|her|the)\\s+(?:new\\s+)?(?:video|channel|chanel|cover|song|music|page|remix|parody|content|playlist|mix)(?:s)?\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_engagement_cluster_no_opinion",
+      "paradigm": "structural",
+      "rationale": "订阅/频道+点赞评论分享等互动簇，且无多重个人感受。",
+      "code": "def lf_engagement_cluster_no_opinion(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(?:subscribe|suscribe|subscribed|channel|chanel)\\b', t):\n        return -1\n    eng = 0\n    for w in ['like', 'comment', 'share', 'thumbs', 'follow', 'click', 'watch']:\n        if re.search(r'\\b' + w + r'\\b', t):\n            eng += 1\n    if eng < 1:\n        return -1\n    opinion = len(re.findall(r'\\b(?:love|amazing|beautiful|sad|memories|remember|voice|lyrics|great|awesome|best|favorite|favourite|miss|feel|heart|happy|cry)\\b', t))\n    if opinion >= 2:\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_song_emotion_lexicon_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "歌曲情感/回忆词净多且无推广词与链接，补ham长评。",
+      "code": "def lf_song_emotion_lexicon_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'(?:https?://|www\\.)', t):\n        return -1\n    emo = ['love','loved','amazing','beautiful','sad','memories','remember','miss','voice','lyrics','feel','heart','happy','smile','cry','best','favorite','favourite','vibe','melody','tune','listen','hear','nostalgic','childhood']\n    promo = ['check','subscribe','suscribe','channel','chanel','link','download','click','follow','share','comment','thumbs','win','free','money','page','cover','remix','parody','content','playlist','search']\n    ec = 0\n    for w in emo:\n        ec += len(re.findall(r'\\b' + w + r'\\b', t))\n    pc = 0\n    for w in promo:\n        pc += len(re.findall(r'\\b' + w + r'\\b', t))\n    if ec >= 2 and pc == 0 and len(t) >= 20:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_negative_song_reaction_ham",
+      "paradigm": "pattern",
+      "rationale": "短句对歌曲/视频的负面个人反应，无推广与链接。",
+      "code": "def lf_negative_song_reaction_ham(text):\n    import re\n    t = text.lower()\n    if len(t) > 120:\n        return -1\n    if not re.search(r'\\b(?:song|video|music|track|tune)\\b', t):\n        return -1\n    if not re.search(r'\\b(?:sad|bad|terrible|worst|hate|boring|weird|awful|horrible|rubbish|trash|overrated|disappointed|disappointing)\\b', t):\n        return -1\n    if re.search(r'\\b(?:check|subscribe|suscribe|channel|chanel|link|download|click|follow|share|comment|thumbs|win|free|money|page|cover|remix|parody|content|playlist|search)\\b', t):\n        return -1\n    if re.search(r'(?:https?://|www\\.)', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_short_positive_praise_ham",
+      "paradigm": "surgery",
+      "rationale": "增加通用推广、联系方式与评论诱饵守卫，避免误把引流当好评。",
+      "code": "def lf_short_positive_praise_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'https?://|www\\.|\\b(?:subscribe|channel|check|mixtape|promo|price|buy|purchase|follow|sub4sub|link|download)\\b', t):\n        return -1\n    if re.search(r'\\blike\\s+for\\s+like\\b|\\bsub\\s+for\\s+sub\\b', t):\n        return -1\n    if re.search(r'\\b(?:visit|website|web\\s*site|make\\s+money|earn\\s+money|contact|call|whatsapp|telegram|order|shop|business|promotion)\\b', t):\n        return -1\n    if re.search(r'\\b\\d{7,}\\b', t):\n        return -1\n    if re.search(r'\\blike\\s+this\\s+comment\\b|\\b(?:comment|like)\\s+(?:if|for)\\b', t):\n        return -1\n    words = re.findall(r'[a-z]+', t)\n    if len(words) > 18:\n        return -1\n    pos = {'love','like','best','beautiful','amazing','awesome','great','nice','perfect','wonderful','fantastic','lovely','cute','brilliant','cool','favorite','fave','adore','incredible','stunning','gorgeous','sweet','good','enjoy','enjoyed'}\n    neg = {'bad','worst','hate','boring','terrible','awful','stupid','trash','garbage','disappointing','crap','sucks','annoying','overrated'}\n    p = 0\n    n = 0\n    for w in words:\n        if w in pos:\n            p += 1\n        elif w in neg:\n            n += 1\n    if p >= 1 and p > n:\n        return 0\n    if re.search(r'\\bis\\s+(?:so\\s+|very\\s+|really\\s+)?(?:the\\s+)?(?:best|beautiful|amazing|great|awesome|perfect|nice|good|cool)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_short_positive_praise_ham",
+      "paradigm": "surgery",
+      "rationale": "删除收益为正且规则易与评论诱饵冲突，提供删除候选。",
+      "code": ""
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准real国际统计/流调/检测长文与fake社媒视频质问、高速封路短通知，用结构加词典尾加权互补覆盖。",
+    "PrecisionSurgeon": "收紧英雄短讯LF：加媒体署名、一线职业与战疫加油语境守卫，避免误伤真实正能量报道"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_real_epidemic_bulletin_stats",
+      "paradigm": "structural",
+      "rationale": "长文含疫情统计数字与发布来源，覆盖国际国内通报。",
+      "code": "def lf_real_epidemic_bulletin_stats(text):\n    import re\n    t = text or ''\n    if len(t) < 80:\n        return -1\n    if not re.search(r'(新冠|肺炎|冠状病毒|病毒)', t):\n        return -1\n    if not re.search(r'[0-9]+[ ]*(例|人|名|万|个)', t):\n        return -1\n    if not re.search(r'(新增|累计|确诊|死亡|治愈|现有|报告)', t):\n        return -1\n    if not re.search(r'(据.{0,8}(消息|通报|报道)|通报|发布|记者|日报|卫生部|卫健委|疾控|新闻发布会|防控工作|领导小组|社区防控)', t):\n        return -1\n    if re.search(r'(听说|据说|网传|转发|扩散|紧急|速看|出大事|求扩散|赶紧|不要再)', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_real_case_epidemiology_detail",
+      "paradigm": "structural",
+      "rationale": "含年龄性别与隔离流调细节，覆盖病例通报。",
+      "code": "def lf_real_case_epidemiology_detail(text):\n    import re\n    t = text or ''\n    if len(t) < 80:\n        return -1\n    if not re.search(r'(病例|确诊|阳性|无症状)', t):\n        return -1\n    if not re.search(r'[0-9]+[ ]*岁', t):\n        return -1\n    if not re.search(r'(男|女)', t):\n        return -1\n    if not re.search(r'(隔离|治疗|就诊|检测|接触|居住|工作|医学观察|转运|流调)', t):\n        return -1\n    if not re.search(r'(新冠|肺炎|核酸|病毒)', t):\n        return -1\n    if re.search(r'(听说|据说|网传|转发|扩散|紧急|速看|出大事|求扩散)', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_real_news_lexicon_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面新闻词净分且尾段加权，覆盖长文真实报道。",
+      "code": "def lf_real_news_lexicon_tail(text):\n    t = text or ''\n    if len(t) < 80:\n        return -1\n    pos_words = ['消息','通报','发布','记者','日报','卫健委','卫生部','疾控','新闻发布会','确诊病例','新增','累计','治愈','隔离','检测','防控','社区','治疗','医学观察','排查','确诊','病例','核酸','人民日报']\n    neg_words = ['听说','据说','网传','转发','扩散','紧急','速看','出大事','不要再','赶紧','愤怒','质问','为什么','不晓得','求扩散','注意了','内部消息','炸了','真相了','气死']\n    pos = 0\n    neg = 0\n    for w in pos_words:\n        if w in t:\n            pos += 1\n    for w in neg_words:\n        if w in t:\n            neg += 1\n    cut = int(len(t) * 0.65)\n    tail = t[cut:]\n    tail_pos = 0\n    tail_neg = 0\n    for w in pos_words:\n        if w in tail:\n            tail_pos += 1\n    for w in neg_words:\n        if w in tail:\n            tail_neg += 1\n    score = (pos + 2 * tail_pos) - (neg + 2 * tail_neg)\n    if pos >= 3 and neg <= 1 and score >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fake_social_video_callout",
+      "paradigm": "structural",
+      "rationale": "短社媒@机构加视频加质问，缺官方来源判传谣。",
+      "code": "def lf_fake_social_video_callout(text):\n    import re\n    t = text or ''\n    if len(t) > 160:\n        return -1\n    if '@' not in t:\n        return -1\n    if '视频' not in t and '微博视频' not in t:\n        return -1\n    if not re.search(r'(为什么|哪里|不晓得|了吗|注意|赶紧|愤怒|质问|来源|检疫|吃出|明目张胆|！|？)', t):\n        return -1\n    if re.search(r'(据.{0,8}(消息|通报|报道)|新闻发布会|记者|卫健委|卫生部|防控工作|领导小组)', t):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_fake_unverified_traffic_notice",
+      "paradigm": "structural",
+      "rationale": "短高速封路通知无交警交通委来源，判不实。",
+      "code": "def lf_fake_unverified_traffic_notice(text):\n    import re\n    t = text or ''\n    if len(t) > 120:\n        return -1\n    if '高速' not in t:\n        return -1\n    if not re.search(r'(封闭|封路|封了|管控|进京|出京|绕行)', t):\n        return -1\n    if not re.search(r'(注意|绕行|出行|目前|大家)', t):\n        return -1\n    if re.search(r'(交警|公安|交通委|交通运输|通告|公告|发布|记者|据.{0,8}(消息|通报))', t):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_fake_heroic_short",
+      "paradigm": "surgery",
+      "rationale": "补媒体署名、一线职业与加油语境否定守卫，降误伤",
+      "code": "def lf_fake_heroic_short(text):\n    import re\n    if not text:\n        return -1\n    t = text.strip()\n    if len(t) > 140:\n        return -1\n    praise = ['点赞','致敬','英雄','耀眼','感动','泪目','最美','了不起','辛苦了','伟大','榜样','骄傲']\n    if not any(w in t for w in praise):\n        return -1\n    if not (('！' in t) or ('!' in t) or ('👍' in t)):\n        return -1\n    if re.search(r'\\d{1,2}月\\d{1,2}日|\\d+\\s*例|\\d+\\s*人|新增|累计|截至|通报|确诊', t):\n        return -1\n    if re.search(r'[（(][^）)]{2,14}(?:社|报|台|网|视点|新闻|日报|央视|新华|人民|通讯)[^）)]{0,8}[）)]', t):\n        return -1\n    if re.search(r'记者|报道|来源[:：]|新华社|央视新闻|人民日报|通讯社|电视台|日电', t):\n        return -1\n    if re.search(r'医护|护士|医生|社区工作者|志愿者|民警|消防|救援人员|一线人员|工作人员', t) and re.search(r'抗疫|防疫|救援|防汛|救灾|战疫|一线', t):\n        return -1\n    if re.search(r'加油|共同|一起|同心', t) and re.search(r'战疫|抗疫|防疫', t):\n        return -1\n    if ('视频' in t) or ('微博' in t) or ('#' in t) or ('转发' in t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

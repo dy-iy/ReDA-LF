@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖spam多语种CTA/搜索引流/社交链接与ham短赞/第一人称乐评。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_multilingual_promo_cta",
+      "paradigm": "pattern",
+      "rationale": "西/法/葡语促销引导与订阅分享，补多语种spam。",
+      "code": "def lf_multilingual_promo_cta(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(echa un vistazo|suscr[ií]bete|suscr[ií]base|suscribete|suscribase|haz clic|enlace|comparte|comenta|mira mi|visita mi|abonnez|abónate|regardez|ma cha[iî]ne|lien|canal)\\b', t):\n        return -1\n    if re.search(r'\\b(mi|mis|nuestro|nuestra|este|esta|estos|estas|video|vídeo|canal|remezcla|parodia|cover|remix|cha[iî]ne|page|link|enlace)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_search_directive_promo",
+      "paradigm": "structural",
+      "rationale": "要求搜索/谷歌特定内容，典型引流spam。",
+      "code": "def lf_search_directive_promo(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(just search|search for|search on|look up|google|type in)\\b', t):\n        return -1\n    if re.search(r'\\b(my|our|this|these|his|her|their|cover|covers|remix|parody|song|video|channel|guys|girl|worth a listen|subscribe|please)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_social_profile_link_spam",
+      "paradigm": "structural",
+      "rationale": "外站社交链接加关注/订阅或裸链接，spam引流。",
+      "code": "def lf_social_profile_link_spam(text):\n    import re\n    t = text.lower()\n    if re.search(r'(youtube\\.com|youtu\\.be)', t):\n        return -1\n    if not re.search(r'(https?://)?(www\\.)?(facebook\\.com|fb\\.com|instagram\\.com|twitter\\.com|x\\.com|tiktok\\.com|t\\.me|telegram\\.me|snapchat\\.com)/', t):\n        return -1\n    if re.search(r'\\b(follow|follower|followers|like|add me|friend|join|subscribe|page|profile|please|contact|dm|pm)\\b', t):\n        return 1\n    if len(re.sub(r'\\s+', ' ', t).strip()) <= 90:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_appreciation_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "短句正面感叹或昵称式好评，排除推广线索。",
+      "code": "def lf_short_appreciation_ham(text):\n    import re\n    t = text.strip().lower()\n    if not t or len(t) > 45:\n        return -1\n    if re.search(r'(https?://|www\\.|@\\w+|#\\w+)', t):\n        return -1\n    if re.search(r'\\b(check|subscribe|suscrib|follow|channel|visit|click|link|promo|download|buy|sale|free|win|prize|money|search|watch my|my channel|my video|please)\\b', t):\n        return -1\n    if re.search(r'\\b(love|luv|like|wow|nice|good|great|amazing|awesome|beautiful|cool|best|enjoy|happy|fun|favorite|favourite|perfect|incredible|adore|dope|lit)\\b', t):\n        return 0\n    words = re.findall(r'[a-z]+', t)\n    if 1 <= len(words) <= 2 and len(t) <= 18 and not re.search(r'\\b(bad|hate|worst|stupid|fake|scam|spam)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_first_person_music_reflection_ham",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称对歌曲/声音真实情感，排除频道推广。",
+      "code": "def lf_first_person_music_reflection_ham(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(check|subscribe|suscrib|follow|channel|click|link|download|promo|buy|sale|free|win|prize|money|search|my video|my channel|please (come|visit|watch))\\b', t):\n        return -1\n    if not re.search(r'\\b(i|im|me|my|we|our)\\b', t):\n        return -1\n    if not re.search(r'\\b(song|music|video|voice|performance|melody|lyrics|album|track|concert|cover)\\b', t):\n        return -1\n    if re.search(r'\\b(love|loved|like|liked|enjoy|miss|remember|feel|felt|happy|nostalgia|nostalgic|amazing|beautiful|great|awesome|best|favorite|favourite|touching|emotional)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}
