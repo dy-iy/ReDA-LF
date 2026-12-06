@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻0类残差：冒充警告、价格闲聊、揭穿机器人；1类补财富转变见证与获利净极性；PrecisionSurgeon: 删除低覆盖且即时增益的独立风险讨论判负规则",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_profit_testimony_polarity",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "长文后段获利/导师好评净分高于质疑，判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_impersonation_scam_warning",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "单账号广播防冒充警告(无WhatsApp/假账号)，判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_price_target_speculation_thread",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "多名发言者只谈价位/周期/币种，无招揽与获利自述，判0"
+    },
+    {
+      "action": "delete",
+      "target": "lf_independent_risk_discussion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q为正且覆盖极低，边界修复收益不足"
+    },
+    {
+      "action": "add",
+      "target": "lf_wealth_transformation_testimonial",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第一人称脱贫/翻身叙事配金额或交易词，判1"
+    }
+  ]
+}

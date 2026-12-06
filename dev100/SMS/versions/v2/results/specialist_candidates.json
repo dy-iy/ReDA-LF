@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补足ham日常私聊与确认短句，并用premium-rate、长促销数字结构覆盖spam"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_chat",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称/聊天词多且无促销词和数字，判ham",
+      "code": "def lf_ham_personal_chat(text):\n    import re\n    t = text.lower()\n    words = re.findall(r\"[a-z']+\", t)\n    personal = {\"i\",\"i'm\",\"im\",\"you\",\"u\",\"my\",\"me\",\"we\",\"just\",\"like\",\"know\",\"sorry\",\"wait\",\"good\",\"love\",\"ok\",\"day\",\"doing\",\"really\",\"can't\",\"don't\",\"didn't\",\"ill\",\"i'll\",\"gonna\",\"wanna\",\"lol\",\"haha\",\"thanks\",\"thank\"}\n    promo = {\"free\",\"prize\",\"cash\",\"winner\",\"won\",\"awarded\",\"claim\",\"claiming\",\"collect\",\"ringtone\",\"urgent\",\"subscribe\",\"unsubscribe\",\"optout\",\"landline\",\"shortcode\",\"ppm\"}\n    pc = sum(1 for w in words if w in personal)\n    pr = sum(1 for w in words if w in promo)\n    digits = sum(1 for ch in text if ch.isdigit())\n    if pc >= 2 and pr == 0 and digits <= 2 and len(text) <= 220:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_short_ack",
+      "paradigm": "pattern",
+      "rationale": "极短确认、附和或道谢，判ham",
+      "code": "def lf_ham_short_ack(text):\n    import re\n    t = text.strip().lower()\n    if re.fullmatch(r\"(ok|okay|k|alright|cool|fine|yeah|yep|yes|no|nope|sure|lol|haha|ha ha|ok lor|ok can|okay lor)(\\s+(thanks|thank you))?[\\s.!?]*\", t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_sorry_personal",
+      "paradigm": "pattern",
+      "rationale": "道歉且含人称、无促销和多数数字，判ham",
+      "code": "def lf_ham_sorry_personal(text):\n    import re\n    t = text.lower()\n    if \"sorry\" in t and re.search(r\"\\b(i|i'm|im|my|me|you|ur|your|we)\\b\", t):\n        promo = (\"free\",\"prize\",\"cash\",\"winner\",\"won\",\"awarded\",\"claim\",\"collect\",\"ringtone\",\"urgent\",\"subscribe\",\"unsubscribe\",\"opt out\",\"ppm\")\n        if not any(p in t for p in promo):\n            digits = sum(1 for ch in text if ch.isdigit())\n            if digits <= 2 and len(text) <= 180:\n                return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_premium_rate",
+      "paradigm": "pattern",
+      "rationale": "高费率号段、按周计费、退订短码等，判spam",
+      "code": "def lf_spam_premium_rate(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b0(?:90|87|84|70)\\d{6,}\", t):\n        return SPAM\n    markers = (\"p/wk\", \"p/msg\", \"ppm\", \"per msg\", \"per minute\", \"po box\", \"opt out\", \"opt-out\", \"unsubscribe\", \"18+\", \"150p\", \"txt to\", \"text stop\", \"shortcode\", \"landline\")\n    if any(m in t for m in markers):\n        return SPAM\n    if re.search(r\"\\bstop\\s+\\d{4,}\", t):\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_long_promo_digits",
+      "paradigm": "structural",
+      "rationale": "长文本多数字且多促销词，判spam",
+      "code": "def lf_spam_long_promo_digits(text):\n    import re\n    t = text.lower()\n    digits = sum(1 for ch in text if ch.isdigit())\n    promo = (\"free\",\"prize\",\"cash\",\"award\",\"awarded\",\"won\",\"winner\",\"urgent\",\"collect\",\"complimentary\",\"holiday\",\"pounds\",\"£\",\"$\",\"ringtone\",\"call\",\"reply\")\n    if len(text) >= 100 and digits >= 4:\n        cnt = sum(1 for p in promo if p in t)\n        if cnt >= 2:\n            return SPAM\n    return ABSTAIN\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻负面遗漏：不满、转折终判、业主冲突，辅以强推荐正面；PrecisionSurgeon: 收紧正负平衡与否定判定的边界，抑制混合评论和引述他人导致的误触发。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_contrast_resolution",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "抓 but/however 后负面收尾，互补整体净极性"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_final_verdict_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "显式最终否定裁决短语，覆盖 never return 类"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_dissatisfaction_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "覆盖整体不满情绪，后段加权，避免褒贬混合误判"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_owner_dispute_structural",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "业主/员工冲突与拒绝服务结构，补服务投诉"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_endorse_balance",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "在推荐词前加入最终负面意图与强负守卫，避免差评尾句被误判。"
+    }
+  ]
+}

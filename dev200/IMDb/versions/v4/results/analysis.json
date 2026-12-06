@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖负类制作/叙事缺陷与低分评分，正类表演赞美与最佳/经典短语；PrecisionSurgeon: 收紧净极性尾部：需尾部正向且无负面定论；推荐式排除否定、他片推荐与怀旧语境",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_craft_defect_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类工艺缺陷净分，尾部转折加权，覆盖差评长文"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_narrative_flaws_tail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类叙事/节奏缺陷净分，尾部加权，覆盖无聊拖沓"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除后续负面定论、他片推荐、怀旧滤镜与but not this"
+    }
+  ]
+}

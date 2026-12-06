@@ -1,0 +1,155 @@
+"""AGnews 冷启动文本规则；不读取任何金标或已有弱标签，未命中时弃权。"""
+
+ABSTAIN = -1
+
+
+def lf_world_politics(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:president|prime minister|parliament|elections?|diplomats?|united nations)\\b', text):
+        return 0
+    return ABSTAIN
+
+
+def lf_world_conflict(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:troops|insurgents|ceasefire|peace talks|suicide bomb|militants|hostages)\\b', text):
+        return 0
+    return ABSTAIN
+
+
+def lf_sports_competition(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:olympic|olympics|grand slam|world cup|championship|tournament|playoffs)\\b', text):
+        return 1
+    return ABSTAIN
+
+
+def lf_sports_results(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:soccer|baseball|basketball|tennis|touchdown|quarterback|striker|home run)\\b', text):
+        return 1
+    return ABSTAIN
+
+
+
+
+
+def lf_business_economy(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:interest rates?|federal reserve|inflation|trade deficit|crude oil|unemployment|merger|acquisition)\\b', text):
+        return 2
+    return ABSTAIN
+
+
+def lf_technology_computing(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b', text):
+        return 3
+    return ABSTAIN
+
+
+def lf_technology_science(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:nasa|spacecraft|satellite|astronomers|scientists|genome|mars rover|stem cells)\\b', text):
+        return 3
+    return ABSTAIN
+
+
+
+
+def lf_sports_league_role(text):
+    import re
+    t = text.lower()
+    league = r'\b(nfl|nba|mlb|nhl|ncaa|pga|nascar|fifa|uefa)\b'
+    team = r'\b(mets|yankees|steelers|dolphins|jaguars|titans|patriots|cowboys|packers|raiders|bears|lakers|celtics|red sox|cubs|dodgers|braves|rangers|knicks|heat|spurs|bulls)\b'
+    strong = r'\b(touchdown|quarterback|running back|wide receiver|innings|home run|playoffs|pitcher|batter|goalkeeper|midfielder|rebounds|free agent)\b'
+    role = r'\b(coach|roster|season|game|team|player|players|victory|match|tournament|championship|score|scored|points|assists|defender|forward|catcher)\b'
+    league_hit = re.search(league, t) is not None
+    team_hit = re.search(team, t) is not None
+    strong_hits = len(re.findall(strong, t))
+    role_hits = len(re.findall(role, t))
+    if strong_hits >= 1:
+        return 1
+    if league_hit and role_hits >= 1:
+        return 1
+    if team_hit and role_hits >= 2:
+        return 1
+    return -1
+
+def lf_business_market_lexicon(text):
+    import re
+    t = text.lower()
+    biz = ["company","companies","sales","profit","profits","earnings","revenue","shares","stock","stocks","market","markets","economy","economic","retail","retailer","cost","costs","jobs","work force","workforce","merger","acquisition","acquired","investor","investors","ceo","quarterly","fiscal","billion","million","percent","prices","price","tariff","inflation","deal","buy","sell","consumer","consumers","bank","banks","fund","funding","investment","bond","bonds","dollar","dollars","airline","airlines"]
+    other = ["game","games","team","teams","season","coach","player","players","quarterback","touchdown","victory","match","playoffs","tournament","championship","sports","researchers","study","scientists","technology","software","computer","internet","online","digital","device","science","satellite","nasa","robot","gene","dna","virus","brain","laboratory","government","minister","president","election","nuclear","troops"]
+    b = 0
+    o = 0
+    for w in biz:
+        b += len(re.findall(r'\b' + re.escape(w) + r'\b', t))
+    for w in other:
+        o += len(re.findall(r'\b' + re.escape(w) + r'\b', t))
+    tail = t[int(len(t) * 0.65):]
+    bt = 0
+    for w in biz:
+        bt += len(re.findall(r'\b' + re.escape(w) + r'\b', tail))
+    if b >= 3 and b > o and b + bt >= 4:
+        return 2
+    return -1
+
+def lf_sci_research_lexicon(text):
+    import re
+    t = text.lower()
+    sci = ["researchers","research","scientists","scientist","study","studies","experiment","experiments","laboratory","university","professor","discovery","discovered","technology","software","computer","computers","internet","online","digital","device","devices","network","networks","data","satellite","space","nasa","robot","robots","chip","chips","semiconductor","gene","genes","dna","brain","cells","virus","cancer","biology","physics","chemistry","engineering","artificial intelligence","wireless","broadband","web","website","email","e-mail"]
+    biz = ["company","companies","shares","stock","profit","earnings","sales","revenue","investor","ceo","merger","acquisition","percent","billion","million","market","retail","tariff","inflation","bank","airline","jobs","deal"]
+    sport = ["game","team","season","coach","player","match","touchdown","playoffs","nfl","nba","mlb","nhl","tournament","championship"]
+    s = 0
+    b = 0
+    p = 0
+    for w in sci:
+        s += len(re.findall(r'\b' + re.escape(w) + r'\b', t))
+    for w in biz:
+        b += len(re.findall(r'\b' + re.escape(w) + r'\b', t))
+    for w in sport:
+        p += len(re.findall(r'\b' + re.escape(w) + r'\b', t))
+    tail = t[int(len(t) * 0.65):]
+    st = 0
+    for w in sci:
+        st += len(re.findall(r'\b' + re.escape(w) + r'\b', tail))
+    if s >= 2 and s > b and s > p and s + st >= 3:
+        return 3
+    return -1
+
+def lf_world_diplomacy_lexicon(text):
+    import re
+    t = text.lower()
+    world = ["government","governments","minister","ministers","president","prime minister","official","officials","foreign","diplomat","diplomatic","summit","talks","negotiations","nuclear","sanctions","treaty","resolution","united nations","security council","election","elections","parliament","coalition","political","politics","iran","iraq","israel","palestinian","afghanistan","pakistan","lebanon","saudi","russia","china","france","germany","britain","troops","militants","military","war","peace","conflict","border","province","embassy"]
+    biz = ["company","companies","shares","stock","profit","earnings","sales","revenue","investor","ceo","merger","acquisition","percent","billion","million","market","retail","tariff","inflation","bank","airline","jobs","deal"]
+    sport = ["game","team","season","coach","player","match","touchdown","playoffs","nfl","nba","mlb","nhl","tournament","championship"]
+    tech = ["software","computer","internet","online","researchers","scientists","technology","device","network","digital","satellite","robot","semiconductor"]
+    w = 0
+    b = 0
+    s = 0
+    c = 0
+    for x in world:
+        w += len(re.findall(r'\b' + re.escape(x) + r'\b', t))
+    for x in biz:
+        b += len(re.findall(r'\b' + re.escape(x) + r'\b', t))
+    for x in sport:
+        s += len(re.findall(r'\b' + re.escape(x) + r'\b', t))
+    for x in tech:
+        c += len(re.findall(r'\b' + re.escape(x) + r'\b', t))
+    tail = t[int(len(t) * 0.65):]
+    wt = 0
+    for x in world:
+        wt += len(re.findall(r'\b' + re.escape(x) + r'\b', tail))
+    if w >= 2 and w > b and w > s and w > c and w + wt >= 3:
+        return 0
+    return -1
+
+LFS = [lf_world_politics, lf_world_conflict, lf_sports_competition, lf_sports_results, lf_business_economy, lf_technology_computing, lf_technology_science, lf_sports_league_role, lf_business_market_lexicon, lf_sci_research_lexicon, lf_world_diplomacy_lexicon]

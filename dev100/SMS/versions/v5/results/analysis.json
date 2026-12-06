@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 瞄准ham残差：HTML占位符聊天、方言语气词、第一人称观点、道德语录与短确认，全部投ham。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_ack_agreement",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短确认词(ok/sure/alright等)且无促销无数字，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_moral_quote_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "含life/people/friend等正向词且无促销词的语录式文本，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_html_placeholder",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含&lt;/&gt;/&amp;占位符的多为转贴或聊天文本，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_colloquial_particle",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "lor/lah/leh等东南亚语气词属私人闲聊，投ham。"
+    }
+  ]
+}

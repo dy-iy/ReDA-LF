@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补Sci/Tech数字政策、生物医学、航天航空，兼顾World地缘与Business宏观监管。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sci_tech_digital_policy_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "数字网络政策与消费电子线索，补Sci/Tech召回。",
+      "code": "def lf_sci_tech_digital_policy_lexicon(text):\n    t = text.lower()\n    cues = ['copyright', 'file-sharing', 'file sharing', 'peer-to-peer', 'peer to peer', 'broadband', 'wireless', 'internet', 'online', 'website', 'web site', 'software', 'hardware', 'semiconductor', 'chip', 'digital', 'cyber', 'encryption', 'privacy', 'patent', 'consumer electronics', 'gadget', 'mobile data', 'e-commerce', 'electronic', 'open source', 'download', 'database', 'algorithm', 'server', 'network']\n    hits = sum(1 for w in cues if w in t)\n    if hits >= 2:\n        return 3\n    if hits == 1 and ('technology' in t or 'computer' in t or 'software' in t or 'internet' in t or 'digital' in t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sci_tech_biomed_research_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "医学、生物、脑科学及研究动词，区分非技术类新闻。",
+      "code": "def lf_sci_tech_biomed_research_lexicon(text):\n    t = text.lower()\n    bio = ['researchers', 'scientists', 'study', 'experiment', 'laboratory', 'brain', 'brains', 'cells', 'dna', 'gene', 'genes', 'species', 'virus', 'bacteria', 'disease', 'medical', 'alcoholics', 'mental capacity', 'clinical', 'patients', 'immune', 'protein', 'molecule', 'chronic drinking']\n    verbs = ['discovered', 'found', 'shows', 'suggests', 'indicates', 'developed', 'tested', 'measured', 'observed', 'repair', 'understand', 'research', 'study']\n    n = sum(1 for w in bio if w in t)\n    v = sum(1 for w in verbs if w in t)\n    if n >= 2:\n        return 3\n    if n >= 1 and v >= 1 and ('university' in t or 'institute' in t or 'researchers' in t or 'scientists' in t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sci_tech_space_aviation_structural",
+      "paradigm": "structural",
+      "rationale": "航天、卫星、航空及试飞记录结构线索，补应用科技。",
+      "code": "def lf_sci_tech_space_aviation_structural(text):\n    t = text.lower()\n    space = ['spacecraft', 'satellite', 'orbit', 'nasa', 'rocket', 'launch', 'space station', 'astronaut']\n    aviation = ['aviation', 'aircraft', 'flight', 'runway', 'airport', 'pilot', 'record attempt']\n    n = sum(1 for w in space if w in t)\n    a = sum(1 for w in aviation if w in t)\n    if n >= 2:\n        return 3\n    if a >= 2:\n        return 3\n    if n >= 1 and ('space' in t or 'orbit' in t or 'test' in t):\n        return 3\n    if a >= 1 and ('weather' in t or 'location' in t or 'attempt' in t or 'record' in t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_geopolitical_security_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "政府、军事、选举、边境等组合线索，提升World覆盖。",
+      "code": "def lf_world_geopolitical_security_lexicon(text):\n    t = text.lower()\n    terms = ['government', 'officials', 'minister', 'president', 'prime minister', 'election', 'parliament', 'military', 'troops', 'soldiers', 'killed', 'wounded', 'separatists', 'rebels', 'border', 'treaty', 'summit', 'united nations', 'nato', 'european union', 'sanctions', 'protest', 'violence', 'police', 'authorities', 'security', 'defense', 'foreign', 'diplomatic', 'embassy', 'region', 'province', 'insurgent', 'ceasefire', 'peace']\n    hits = [w for w in terms if w in t]\n    score = len(hits)\n    if ('reuters' in t or ' ap ' in t or t.startswith('ap ')) and ('said' in t or 'official' in t):\n        score += 1\n    if score >= 3:\n        return 0\n    if score >= 2 and any(w in t for w in ['government', 'military', 'election', 'border', 'security', 'diplomatic', 'sanctions']):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_macro_central_bank_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "宏观经济、央行利率与证券监管组合，补Business。",
+      "code": "def lf_business_macro_central_bank_lexicon(text):\n    t = text.lower()\n    terms = ['economy', 'economic', 'growth', 'inflation', 'interest rate', 'interest rates', 'central bank', 'federal reserve', 'bank of england', 'monetary', 'fiscal', 'gdp', 'quarter', 'recession', 'unemployment', 'trade deficit', 'budget', 'regulator', 'sec', 'securities', 'capital adequacy', 'brokers', 'standards', 'compliance', 'rate hike', 'raise rates', 'policy makers', 'finance ministry', 'treasury', 'debt', 'deficit', 'consumer prices', 'retail sales', 'manufacturing']\n    hits = sum(1 for w in terms if w in t)\n    strong = ['central bank', 'federal reserve', 'bank of england', 'interest rate', 'inflation', 'gdp', 'recession', 'monetary', 'capital adequacy', 'sec', 'securities']\n    if hits >= 2:\n        return 2\n    if hits >= 1 and any(w in t for w in strong):\n        return 2\n    if 'economy' in t and ('grew' in t or 'growth' in t or 'quarter' in t):\n        return 2\n    return -1\n"
+    }
+  ]
+}

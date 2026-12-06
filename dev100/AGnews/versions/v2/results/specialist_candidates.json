@@ -1,0 +1,89 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦Business/World残差，用词表净分与结构规则互补覆盖。",
+    "PrecisionSurgeon": "收紧财报与科技触发词，删除高收益低精度LF，保留并守卫计算LF"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_finance_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "金融强词加权、体育词扣分，覆盖商业财报与市场类残差",
+      "code": "def lf_business_finance_lexicon(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(profits?|sales|revenues?|earnings|merger|acquisition|shareholders?|investors?|retailers?|retail|inflation|dividend|ipo|fiscal|stake|buyout|bankruptcy)\\b'\n    weak = r'\\b(shares?|stocks?|markets?|banks?|deals?|percent|currency|dollar|euro|quarter|economy|economic|spending|consumers?|debt|loans?|costs?|prices?|trading|exports?|imports?|tariffs?|unemployment|budget|tax(?:es)?|growth|losses?|funding|funds?)\\b'\n    sports = r'\\b(goal|goals|match|league|team|coach|player|points|season|victory|defeat|stadium|tournament|championship|cup)\\b'\n    score = 2 * len(re.findall(strong, t)) + len(re.findall(weak, t)) - 2 * len(re.findall(sports, t))\n    if score >= 3:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_match_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "体育强词加权、商业词扣分，覆盖联赛/赛事报道残差",
+      "code": "def lf_sports_match_lexicon(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(league|match|matches|goal|goals|coach|coaches|player|players|season|championship|championships|tournament|victory|defeated|defeat|stadium|football|basketball|baseball|tennis|cricket|rugby|hockey|soccer|nba|nfl|mlb|olympic|olympics|cup|wicket|wickets|innings|playoff|playoffs|semifinal|semifinals|quarterfinal|quarterfinals)\\b'\n    weak = r'\\b(team|teams|score|scored|scores|fans|game|games|points|final|finals)\\b'\n    biz = r'\\b(profit|profits|sales|revenue|revenues|earnings|shares?|stocks?|market|markets|percent|company|companies|bank|banks|economy|economic|investor|investors)\\b'\n    score = 2 * len(re.findall(strong, t)) + len(re.findall(weak, t)) - 2 * len(re.findall(biz, t))\n    if score >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_consumer_digital",
+      "paradigm": "lexicon_balance",
+      "rationale": "数字消费词+科技实体组合，覆盖消费电子与互联网科技残差",
+      "code": "def lf_tech_consumer_digital(text):\n    import re\n    t = text.lower()\n    gadgets = r'\\b(mobile|phones?|smartphone|wireless|broadband|internet|online|digital|gadget|gadgets|device|devices|apps?|application|software|hardware|download|downloads|website|websites|web|email|browser|browsers|search engine|social network|video game|video games|console|consoles|chip|chips|semiconductor|processor|computer|computers|network|networks|server|servers|database|databases)\\b'\n    context = r'\\b(consumer|consumers|users?|technology|tech|researchers?|scientists?|develop|develops|developed|launch|launches|unveil|unveils|release|releases|update|updates|version|features?|digital|electronic)\\b'\n    strong_biz = r'\\b(profit|profits|sales|revenue|revenues|earnings|merger|acquisition|shares?|stocks?|dividend|retailer|inflation|unemployment|tariffs?)\\b'\n    hits_g = len(re.findall(gadgets, t))\n    hits_c = len(re.findall(context, t))\n    if hits_g >= 2 and hits_c >= 1:\n        return 3\n    if re.search(r'\\b(ibm|microsoft|oracle|peoplesoft|intel|amd|dell|hewlett|packard|sun microsystems|google|yahoo|apple|sony|nokia|motorola|samsung|cisco|aol|amazon)\\b', t) and hits_g >= 1:\n        return 3\n    if hits_g >= 3 and len(re.findall(strong_biz, t)) == 0:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_security_diplomacy",
+      "paradigm": "structural",
+      "rationale": "安全/政府/国家词组合并扣体育词，覆盖国际政治残差",
+      "code": "def lf_world_security_diplomacy(text):\n    import re\n    t = text.lower()\n    security = r'\\b(nuclear|weapons?|missiles?|troops?|army|navy|military|defen[cs]e|security|terroris[mt]?|insurgents?|militants?|bombing|bomb|attack|attacks|war|conflict|ceasefire|sanctions?|treaty|summit|diplomat|diplomacy|embassy|border|borders|resolution)\\b'\n    gov = r'\\b(officials?|minister|ministers|president|prime minister|government|leaders?|parliament|election|elections|talks|negotiations|united nations|nato|european union|u\\.n\\.)\\b'\n    countries = r'\\b(iran|iraq|pakistan|israel|palestine|afghanistan|korea|china|russia|france|germany|britain|india|indonesia|philippines|thailand|turkey|egypt|saudi|syria|lebanon|sudan|somalia|haiti|venezuela|colombia)\\b'\n    sports = r'\\b(match|league|team|coach|player|points|season|victory|defeat|stadium|tournament|championship|cup|goal)\\b'\n    score = len(re.findall(security, t)) + len(re.findall(gov, t)) + len(re.findall(countries, t)) - len(re.findall(sports, t))\n    if score >= 2 and (re.search(security, t) or re.search(gov, t)):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_retail_consumer",
+      "paradigm": "pattern",
+      "rationale": "零售消费词共现且排除体育，覆盖商业零售销售残差",
+      "code": "def lf_business_retail_consumer(text):\n    import re\n    t = text.lower()\n    retail = r'\\b(retail|retailer|retailers|sales|consumer|consumers|shoppers?|merchandise|stores?|chain|chains|discounts?|discounted|holiday|thanksgiving|christmas|spending|purchases?|buyers?)\\b'\n    business = r'\\b(profit|profits|revenue|revenues|earnings|percent|company|companies|shares?|stocks?|market|markets|economy|economic|quarter|fiscal|forecast|outlook)\\b'\n    sports = r'\\b(match|league|team|coach|player|points|season|victory|defeat|stadium|tournament|championship|cup|goal)\\b'\n    r_hits = len(re.findall(retail, t))\n    b_hits = len(re.findall(business, t))\n    s_hits = len(re.findall(sports, t))\n    if r_hits >= 2 and s_hits == 0 and b_hits >= 1:\n        return 2\n    if r_hits >= 3 and s_hits == 0:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_earnings",
+      "paradigm": "surgery",
+      "rationale": "去掉宽泛市场词，仅保留明确财报词，避免油价/华尔街误判",
+      "code": "def lf_business_earnings(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:quarterly (?:profit|earnings|revenue)|net (?:profit|income)|earnings report|profit forecast|revenue outlook)\\b', text):\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_business_earnings",
+      "paradigm": "surgery",
+      "rationale": "收益为正且精度仅0.5，覆盖低，简单修复价值有限",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "排除通信卫星与政治/计算机语境scientists，保留航天基因强词",
+      "code": "def lf_technology_science(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:nasa|spacecraft|astronomers|genome|mars rover|stem cells|space telescope|particle accelerator)\\b', text):\n        return 3\n    if re.search(r'\\b(?:satellite (?:radio|tv|television|channel|broadcast|network|communications?)|(?:radio|television|news|broadcast) satellite)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\bscientists\\b', text):\n        if re.search(r'\\b(?:computer|political|social|software|voting|election|policy)\\b', text):\n            return ABSTAIN\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "收益为正且验证精度0，卫星/scientists宽泛误伤",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "加入商业/法律/政治/劳工语境守卫，避免互联网等宽词误判",
+      "code": "def lf_technology_computing(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(?:cybersecurity|operating system|microchip|semiconductor|computer virus|computer network|computer system|software (?:bug|code|program|platform|development)|internet protocol|cloud computing)\\b', text):\n        return 3\n    if not re.search(r'\\b(?:software|computer|computers|internet|search engine)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:stock|shares?|ipo|earnings|revenue|profit|market|investors?|deal|acquisition|merger|sanctions?|appeal|lawsuit|antitrust|campaign|election|president|minister|hostage|militants?|war|attack|policy|debate|workers|employees|benefits?|compensation|pay|pays|hiring|layoffs?)\\b', text):\n        return ABSTAIN\n    return 3\n"
+    }
+  ]
+}

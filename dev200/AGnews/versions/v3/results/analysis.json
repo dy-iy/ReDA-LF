@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖World核外交与商科/科技残差簇，采用共现模式与主题词平衡。；PrecisionSurgeon: 收紧政治与体育词表边界，排除体育/商业/科技语境误触发。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_world_nuclear_diplomacy",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准伊朗核问题、IAEA与安全理事会外交报道。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_market_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "用销售、市场、财报词净分覆盖商业经济残差。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_world_politics",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "总统仅处体育/商业/环保语境时弃权，UN经济语境弃权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_corporate_legal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准SEC、欺诈诉讼、公司高管等商业法治残差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_scitech_research_discovery",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "瞄准科研发现、太空环境与生命科学报道。"
+    }
+  ]
+}

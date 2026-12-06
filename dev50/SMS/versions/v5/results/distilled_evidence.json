@@ -1,0 +1,460 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": false,
+  "is_long_text": false,
+  "avg_chars": 80.5,
+  "parent_q": 0.9318181818181818,
+  "priority_target_classes": [
+    "0:ham"
+  ],
+  "trigger_surgeon": false,
+  "surgeon_targets": [],
+  "synthesizer_payload": {
+    "version": "v4",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": false,
+      "avg_chars": 80.5,
+      "n_valid": 50,
+      "n_train": 4571,
+      "train_uncovered_count": 1460,
+      "valid_abstained_count": 6
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.93182,
+      "valid_coverage": 0.88,
+      "valid_covered_acc": 1.0,
+      "train_lf_coverage": 0.6806,
+      "train_conflict_rate": 0.0072
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "ham",
+        "support": 44,
+        "correct": 38,
+        "wrong": 0,
+        "abstain": 6,
+        "recall": 0.8636,
+        "net_q": 0.8636,
+        "per_sample_q_gain": 0.01136
+      },
+      {
+        "class_id": 1,
+        "class_title": "spam",
+        "support": 6,
+        "correct": 6,
+        "wrong": 0,
+        "abstain": 0,
+        "recall": 1.0,
+        "net_q": 1.0,
+        "per_sample_q_gain": 0.08333
+      }
+    ],
+    "priority_target_classes": [
+      "0:ham"
+    ],
+    "shared_module_header": "ABSTAIN = -1\nHAM = 0\nSPAM = 1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_prize",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0081,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {},
+        "note": "出现奖品和领取动作，投 spam。"
+      },
+      {
+        "name": "lf_free_offer",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0276,
+        "train_conflict": 0.0018,
+        "valid_vote_classes": {
+          "1:spam": 2
+        },
+        "note": "免费宣传，同时要求拨打或发短信，投 spam。"
+      },
+      {
+        "name": "lf_stop",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.007,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {},
+        "note": "出现发送 STOP 退订的指令，投 spam。"
+      },
+      {
+        "name": "lf_short_reply",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0013,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {},
+        "note": "简短确认或感谢，投 ham。"
+      },
+      {
+        "name": "lf_family",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0055,
+        "train_conflict": 0.0002,
+        "valid_vote_classes": {},
+        "note": "提到自己的家人，投 ham。"
+      },
+      {
+        "name": "lf_meeting",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0116,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 1
+        },
+        "note": "个人见面或出行安排，投 ham。"
+      },
+      {
+        "name": "lf_promo_cta",
+        "valid_votes": 6,
+        "valid_acc": 1.0,
+        "train_cov": 0.0792,
+        "train_conflict": 0.0063,
+        "valid_vote_classes": {
+          "1:spam": 6
+        }
+      },
+      {
+        "name": "lf_casual_net",
+        "valid_votes": 17,
+        "valid_acc": 1.0,
+        "train_cov": 0.3367,
+        "train_conflict": 0.0018,
+        "valid_vote_classes": {
+          "0:ham": 17
+        }
+      },
+      {
+        "name": "lf_personal_feedback",
+        "valid_votes": 15,
+        "valid_acc": 1.0,
+        "train_cov": 0.2056,
+        "train_conflict": 0.0009,
+        "valid_vote_classes": {
+          "0:ham": 15
+        }
+      },
+      {
+        "name": "lf_ham_short_informal",
+        "valid_votes": 9,
+        "valid_acc": 1.0,
+        "train_cov": 0.128,
+        "train_conflict": 0.0002,
+        "valid_vote_classes": {
+          "0:ham": 9
+        }
+      },
+      {
+        "name": "lf_ham_first_person_plan",
+        "valid_votes": 5,
+        "valid_acc": 1.0,
+        "train_cov": 0.023,
+        "train_conflict": 0.0004,
+        "valid_vote_classes": {
+          "0:ham": 5
+        }
+      },
+      {
+        "name": "lf_ham_daily_narrative",
+        "valid_votes": 24,
+        "valid_acc": 1.0,
+        "train_cov": 0.3861,
+        "train_conflict": 0.0055,
+        "valid_vote_classes": {
+          "0:ham": 24
+        }
+      },
+      {
+        "name": "lf_ham_reflective_tone",
+        "valid_votes": 5,
+        "valid_acc": 1.0,
+        "train_cov": 0.0413,
+        "train_conflict": 0.0002,
+        "valid_vote_classes": {
+          "0:ham": 5
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:ham": [
+        {
+          "cluster_id": 0,
+          "size": 6,
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "sms_valid_479",
+              "text": "and stop being an old man. you get to build snowman snow angels and snowball fights.",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_112",
+              "text": "alright took the morphine. back in yo.",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_310",
+              "text": "reading gud habit.. nan bari hudgi yorge pataistha ertini kano:-)",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_421",
+              "text": "joy's father is john. then john is the name of joy's father. mandan",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_449",
+              "text": ":-) :-)",
+              "gold": 0
+            },
+            {
+              "id": "sms_valid_69",
+              "text": "loosu go to hospital. de dont let it careless.",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:spam": []
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 1,
+        "size": 1459,
+        "top_terms": [
+          "gt",
+          "lt",
+          "lt gt",
+          "time",
+          "good",
+          "just"
+        ],
+        "examples": [
+          {
+            "id": "sms_train_612",
+            "text": "just got to &lt;#&gt;"
+          },
+          {
+            "id": "sms_train_679",
+            "text": "dai &lt;#&gt; naal eruku."
+          }
+        ]
+      },
+      {
+        "cluster_id": 0,
+        "size": 1,
+        "top_terms": [
+          "cancel",
+          "money"
+        ],
+        "examples": [
+          {
+            "id": "sms_train_4345",
+            "text": "cancel cheyyamo?and get some money back?"
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:ham": [
+        {
+          "term": "dont",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 20,
+          "train_uncov_rate": 0.0137
+        }
+      ],
+      "1:spam": []
+    },
+    "overfit_warning_terms": {
+      "0:ham": [],
+      "1:spam": []
+    },
+    "structural_profile_by_class": {
+      "0:ham": {
+        "n_samples": 6,
+        "avg_chars": 51.2,
+        "p90_chars": 75,
+        "rate_exclaim": 0.0,
+        "rate_question": 0.0,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.0,
+        "rate_quotes": 0.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.0
+      },
+      "1:spam": {}
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v4",
+    "parent_valid_q": 0.93182,
+    "shared_module_header": "ABSTAIN = -1\nHAM = 0\nSPAM = 1",
+    "n_existing_lfs": 13,
+    "existing_lf_names": [
+      "lf_prize",
+      "lf_free_offer",
+      "lf_stop",
+      "lf_short_reply",
+      "lf_family",
+      "lf_meeting",
+      "lf_promo_cta",
+      "lf_casual_net",
+      "lf_personal_feedback",
+      "lf_ham_short_informal",
+      "lf_ham_first_person_plan",
+      "lf_ham_daily_narrative",
+      "lf_ham_reflective_tone"
+    ],
+    "problematic_lfs": [],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_prize",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0081,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_free_offer",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0276,
+      "train_conflict_rate": 0.0018,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_stop",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.007,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_short_reply",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0013,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_family",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0055,
+      "train_conflict_rate": 0.0002,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_meeting",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0116,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_promo_cta",
+      "valid_votes": 6,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0792,
+      "train_conflict_rate": 0.0063,
+      "delete_delta_q": -0.333333,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_casual_net",
+      "valid_votes": 17,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.3367,
+      "train_conflict_rate": 0.0018,
+      "delete_delta_q": -0.022727,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_personal_feedback",
+      "valid_votes": 15,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.2056,
+      "train_conflict_rate": 0.0009,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_ham_short_informal",
+      "valid_votes": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.128,
+      "train_conflict_rate": 0.0002,
+      "delete_delta_q": -0.056818,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_ham_first_person_plan",
+      "valid_votes": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.023,
+      "train_conflict_rate": 0.0004,
+      "delete_delta_q": -0.011364,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_ham_daily_narrative",
+      "valid_votes": 24,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.3861,
+      "train_conflict_rate": 0.0055,
+      "delete_delta_q": -0.079545,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_ham_reflective_tone",
+      "valid_votes": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0413,
+      "train_conflict_rate": 0.0002,
+      "delete_delta_q": -0.011364,
+      "severity": 0.0
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补 ham 对话/情绪/占位符子簇，并用高费率与紧急兑奖规则抓 spam 残差。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_conversational_short",
+      "paradigm": "structural",
+      "rationale": "短对话含多枚口语/人称线索且无推广词，投 ham",
+      "code": "def lf_ham_conversational_short(text):\n    import re\n    t = text.lower()\n    if len(t) > 170:\n        return -1\n    if re.search(r'\\b(free|prize|win|winner|award|cash|claim|urgent|guaranteed|voucher|ringtone|quiz|subscribe|unsubscribe|opt out|stop|p/min|p/msg|ppm|po box|090|087)\\b', t):\n        return -1\n    cues = re.findall(r'\\b(ok|okay|k|yeah|yep|nope|no|yes|sure|fine|alright|lol|haha|hey|hi|hello|thanks|thank|sorry|please|pls|u|ur|you|i|im|ill|got|come|going|know|like|day|good|love|chat)\\b', t)\n    if len(cues) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_emotion",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称情绪或意图词密集且无推广/费率线索，投 ham",
+      "code": "def lf_ham_personal_emotion(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|prize|win|winner|award|cash|claim|urgent|guaranteed|voucher|ringtone|quiz|subscribe|unsubscribe|opt out|stop|p/min|p/msg|ppm|po box|090|087|shortcode)\\b', t):\n        return -1\n    first = re.findall(r'\\b(i|me|my|we|our)\\b', t)\n    feel = re.findall(r'\\b(sorry|feel|feeling|love|miss|hope|tired|happy|sad|angry|upset|excited|bored|lonely|gutted|pissed|great|good|bad|ok|alright|fine|gonna|wanna|gotta|just|actually|really|maybe|probably|wish|need)\\b', t)\n    if len(first) >= 1 and len(feel) >= 1 and len(t) <= 190:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_placeholder_chat",
+      "paradigm": "structural",
+      "rationale": "含 &lt;#&gt; 占位符且无推广/兑奖 CTA 的私聊，投 ham",
+      "code": "def lf_ham_placeholder_chat(text):\n    import re\n    t = text.lower()\n    if '&lt;' not in t or '&gt;' not in t:\n        return -1\n    if re.search(r'\\b(free|prize|win|winner|award|claim|urgent|guaranteed|voucher|ringtone|quiz|subscribe|opt out|stop|p/min|p/msg|ppm|090|087|call now|text to|reply to)\\b', t):\n        return -1\n    cues = re.findall(r'\\b(ok|we|u|ur|you|i|im|got|going|gonna|still|on|for|bus|ish|sent|bucks|nvm|actually|know|day|good|like|just)\\b', t)\n    if len(cues) >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_premium_rate",
+      "paradigm": "pattern",
+      "rationale": "命中按分钟/条计费、090/087 号段或短码回复并带费用词，投 spam",
+      "code": "def lf_spam_premium_rate(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b\\d+\\s*p\\s*/\\s*(min|msg|message|text|wk|week)\\b', t):\n        return 1\n    if re.search(r'\\b(p\\s*/\\s*(min|msg|message|text|wk|week)|ppm|premium rate|po box|pobox)\\b', t):\n        return 1\n    if re.search(r'\\b(090|087|084|070)\\d{6,}\\b', t) and re.search(r'\\b(call|ring|text|reply|send|now|cost|charge|collect)\\b', t):\n        return 1\n    if re.search(r'\\b(text|reply|send|sms)\\b[^.]{0,25}\\b(to|now)\\b[^.]{0,20}\\d{4,}\\b', t) and re.search(r'\\b(cost|charge|p/|prize|free|win|offer|ringtone|quiz|collect)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_claim_urgency",
+      "paradigm": "lexicon_balance",
+      "rationale": "兑奖/金额词叠加紧急或未领取语气并要求立即联系，投 spam",
+      "code": "def lf_spam_claim_urgency(text):\n    import re\n    t = text.lower()\n    claim = re.findall(r'\\b(claim|collect|award|awarded|prize|cash|money|holiday|voucher|gift|reward|win|winner)\\b', t)\n    urgent = re.findall(r'\\b(urgent|now|immediately|today|tonight|closing|deadline|lose out|last chance|unclaimed|guaranteed)\\b', t)\n    contact = re.search(r'\\b(call|ring|text|reply|send|visit|click|go to|collect|claim)\\b', t)\n    strong = re.search(r'\\b(still unclaimed|guaranteed award|claim code|closing date|needs? your urgent|urgent collection|awarded)\\b', t)\n    if (len(claim) >= 2 or strong) and len(urgent) >= 1 and contact:\n        return 1\n    return -1\n"
+    }
+  ]
+}

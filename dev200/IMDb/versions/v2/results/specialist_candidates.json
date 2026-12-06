@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "双类均衡：长文尾部加权净极性、末段转折裁定、判词短语互补覆盖",
+    "PrecisionSurgeon": "两LF删后均降分，改为补否定/转折与他片语境守卫收紧边界"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_netpolarity_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面簇：正文+后38%尾部加权净负分，覆盖长评",
+      "code": "def lf_neg_netpolarity_tail(text):\n    import re\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    neg = [\"worst\", \"terrible\", \"awful\", \"horrible\", \"dreadful\", \"atrocious\", \"lousy\", \"garbage\", \"trash\", \"boring\", \"dull\", \"tedious\", \"bland\", \"predictable\", \"ridiculous\", \"laughable\", \"pathetic\", \"annoying\", \"disappointing\", \"disappointment\", \"poorly\", \"badly\", \"pointless\", \"mess\", \"crap\", \"stupid\", \"dumb\", \"lame\", \"unwatchable\", \"painful\", \"cheesy\", \"weak\", \"fails\", \"failed\", \"worse\", \"wasted\", \"nonsense\", \"cliched\"]\n    pos = [\"best\", \"great\", \"excellent\", \"wonderful\", \"brilliant\", \"superb\", \"fantastic\", \"amazing\", \"outstanding\", \"delightful\", \"enjoyable\", \"loved\", \"love\", \"charming\", \"impressive\", \"remarkable\", \"masterpiece\", \"classic\", \"recommend\", \"worth\", \"clever\", \"moving\", \"touching\", \"powerful\", \"memorable\", \"fun\", \"entertaining\", \"favorite\", \"beautifully\", \"perfect\", \"enjoyed\", \"enjoy\"]\n    cut = int(len(t) * 0.62)\n    head = t[:cut]\n    tail = t[cut:]\n    cn_h = 0\n    cn_t = 0\n    cp_h = 0\n    cp_t = 0\n    for w in neg:\n        p = r'\\b' + w + r'\\b'\n        cn_h += len(re.findall(p, head))\n        cn_t += len(re.findall(p, tail))\n    for w in pos:\n        p = r'\\b' + w + r'\\b'\n        cp_h += len(re.findall(p, head))\n        cp_t += len(re.findall(p, tail))\n    score = (cn_h + 2 * cn_t) - (cp_h + 2 * cp_t)\n    if cn_h + cn_t >= 3 and score >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_netpolarity_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面簇：尾部加权净正分，抓结尾褒扬型长评",
+      "code": "def lf_pos_netpolarity_tail(text):\n    import re\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    pos = [\"best\", \"great\", \"excellent\", \"wonderful\", \"brilliant\", \"superb\", \"fantastic\", \"amazing\", \"outstanding\", \"delightful\", \"enjoyable\", \"loved\", \"love\", \"charming\", \"impressive\", \"remarkable\", \"masterpiece\", \"gem\", \"recommend\", \"worth\", \"clever\", \"moving\", \"touching\", \"powerful\", \"memorable\", \"fun\", \"entertaining\", \"favorite\", \"beautifully\", \"perfect\", \"enjoyed\", \"enjoy\", \"satisfying\", \"refreshing\", \"gripping\"]\n    neg = [\"worst\", \"terrible\", \"awful\", \"horrible\", \"dreadful\", \"atrocious\", \"lousy\", \"garbage\", \"trash\", \"boring\", \"dull\", \"tedious\", \"bland\", \"predictable\", \"ridiculous\", \"laughable\", \"pathetic\", \"annoying\", \"disappointing\", \"disappointment\", \"poorly\", \"badly\", \"pointless\", \"mess\", \"crap\", \"stupid\", \"dumb\", \"lame\", \"unwatchable\", \"painful\", \"cheesy\", \"weak\", \"fails\", \"failed\", \"worse\", \"wasted\", \"nonsense\"]\n    cut = int(len(t) * 0.62)\n    head = t[:cut]\n    tail = t[cut:]\n    cp_h = 0\n    cp_t = 0\n    cn_h = 0\n    cn_t = 0\n    for w in pos:\n        p = r'\\b' + w + r'\\b'\n        cp_h += len(re.findall(p, head))\n        cp_t += len(re.findall(p, tail))\n    for w in neg:\n        p = r'\\b' + w + r'\\b'\n        cn_h += len(re.findall(p, head))\n        cn_t += len(re.findall(p, tail))\n    score = (cp_h + 2 * cp_t) - (cn_h + 2 * cn_t)\n    if cp_h + cp_t >= 3 and score >= 4:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_skip_verdict",
+      "paradigm": "pattern",
+      "rationale": "负面簇：劝阻/放弃类终结判词短语，高精度",
+      "code": "def lf_neg_skip_verdict(text):\n    import re\n    t = text.lower()\n    pats = [r\"don'?t bother\", r\"do not bother\", r\"stay away from\", r\"give (?:this|it) a miss\", r\"skip (?:this|it)\\b\", r\"save your (?:money|time)\", r\"not worth (?:watching|seeing|your|the)\\b\", r\"wouldn'?t recommend\", r\"would not recommend\", r\"can'?t recommend\", r\"you'?d be better off\", r\"avoid (?:this|it)\\b\", r\"could not wait for it to end\", r\"couldn'?t wait for it to end\"]\n    hits = 0\n    for p in pats:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 1 and not re.search(r\"must[- ]see|lived up to|a joy to watch\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_strong_endorse",
+      "paradigm": "pattern",
+      "rationale": "正面簇：值得看/必看/多年最佳等推荐判词",
+      "code": "def lf_pos_strong_endorse(text):\n    import re\n    t = text.lower()\n    if re.search(r\"not worth|isn'?t worth|wasn'?t worth\", t):\n        return -1\n    pats = [r\"must[- ]see\", r\"well worth (?:watching|seeing|a look)\", r\"worth watching\", r\"one of the best\", r\"one of my favou?rites\", r\"two thumbs up\", r\"definitely worth\", r\"a joy to watch\", r\"lived up to (?:the|my|all)\", r\"had a (?:really )?(?:good|great) time\", r\"check (?:this|it) out\", r\"(?:really|truly|absolutely) (?:loved|enjoyed) (?:this|it|every minute)\"]\n    hits = 0\n    for p in pats:\n        if re.search(p, t):\n            hits += 1\n    if hits >= 1 and not re.search(r\"\\b(worst|terrible|awful|horrible|dreadful)\\b\", t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_contrast_last_clause",
+      "paradigm": "lexicon_balance",
+      "rationale": "混合评：转折/总结词后末段极性裁定最终态度",
+      "code": "def lf_contrast_last_clause(text):\n    import re\n    t = text.lower()\n    if len(t) < 200:\n        return -1\n    idx = -1\n    for m in [\"but\", \"however\", \"overall\", \"all in all\", \"in the end\", \"bottom line\", \"to sum up\", \"in conclusion\", \"nevertheless\"]:\n        p = r'\\b' + m + r'\\b'\n        for mo in re.finditer(p, t):\n            if mo.start() > idx:\n                idx = mo.start()\n    if idx < 0:\n        idx = int(len(t) * 0.7)\n    seg = t[idx:]\n    pos = [\"good\", \"great\", \"best\", \"excellent\", \"wonderful\", \"brilliant\", \"beautiful\", \"moving\", \"charming\", \"fun\", \"entertaining\", \"impressive\", \"recommend\", \"worth\", \"favorite\", \"powerful\", \"nice\", \"enjoyed\", \"enjoy\", \"loved\", \"love\", \"solid\"]\n    neg = [\"bad\", \"worst\", \"terrible\", \"awful\", \"boring\", \"dull\", \"poor\", \"weak\", \"disappointing\", \"pointless\", \"mess\", \"waste\", \"ridiculous\", \"lame\", \"annoying\", \"predictable\", \"flat\", \"worse\", \"forgettable\", \"fails\", \"stupid\"]\n    cp = 0\n    cn = 0\n    for w in pos:\n        cp += len(re.findall(r'\\b' + w + r'\\b', seg))\n    for w in neg:\n        cn += len(re.findall(r'\\b' + w + r'\\b', seg))\n    if cp + cn >= 3 and cp - cn >= 2:\n        return 1\n    if cp + cn >= 3 and cn - cp >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_enjoyment",
+      "paradigm": "surgery",
+      "rationale": "加转折与前置否定守卫，避免混合评论误判",
+      "code": "def lf_positive_enjoyment(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pat = (\n        r\"\\bi (?:really |absolutely |thoroughly )?(?:loved|enjoyed) (?:this|the) (?:movie|film)\\b\"\n        r\"|\\bi (?:really |absolutely )?loved (?:every minute|every moment) of (?:it|this film)\\b\"\n    )\n    for m in re.finditer(pat, text):\n        after = text[m.end():m.end() + 80]\n        before = text[max(0, m.start() - 60):m.start()]\n        if re.search(r\"\\b(but|however|though|although|unfortunately|yet|except)\\b\", after):\n            continue\n        if re.search(r\"\\b(didn't|did not|don't|do not|hardly|barely|not really)\\b\", before):\n            continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "剔除推荐他片及转折/否定语境，保留对本片推荐",
+      "code": "def lf_positive_recommendation(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pat = (\n        r\"\\b((?:not|never|hardly|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b\"\n    )\n    for m in re.finditer(pat, text):\n        if m.group(1) is not None:\n            continue\n        before = text[max(0, m.start() - 120):m.start()]\n        after = text[m.end():m.end() + 80]\n        if re.search(r\"\\b(those|these|the others|instead)\\b\", before[-40:]):\n            continue\n        if re.search(r\"\\b(but|however|though|although|unfortunately|yet)\\b\", after):\n            continue\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

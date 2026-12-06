@@ -1,0 +1,137 @@
+"""每个 LF 只看一条短信：命中规则就投票，否则弃权。"""
+
+ABSTAIN = -1  # 弃权
+HAM = 0       # 正常短信
+SPAM = 1      # 垃圾短信
+
+
+def lf_prize(text):
+    """出现奖品和领取动作，投 spam。"""
+    text = text.lower()
+    if "prize" in text and "claim" in text:
+        return SPAM
+    return ABSTAIN
+
+
+def lf_free_offer(text):
+    """免费宣传，同时要求拨打或发短信，投 spam。"""
+    text = text.lower()
+    if "free" in text and ("call" in text or "txt" in text):
+        return SPAM
+    return ABSTAIN
+
+
+def lf_stop(text):
+    """出现发送 STOP 退订的指令，投 spam。"""
+    text = text.lower()
+    if "reply stop" in text or "text stop" in text or "txt stop" in text:
+        return SPAM
+    return ABSTAIN
+
+
+def lf_short_reply(text):
+    """简短确认或感谢，投 ham。"""
+    text = text.strip().lower()
+    if text in {"ok", "okay", "yup", "yes", "no", "thanks"}:
+        return HAM
+    return ABSTAIN
+
+
+def lf_family(text):
+    """提到自己的家人，投 ham。"""
+    text = text.lower()
+    if "my mum" in text or "my dad" in text or "my brother" in text or "my sister" in text:
+        return HAM
+    return ABSTAIN
+
+
+def lf_meeting(text):
+    """个人见面或出行安排，投 ham。"""
+    text = text.lower()
+    if "see you" in text or "see u" in text or "on my way" in text:
+        return HAM
+    return ABSTAIN
+
+
+# 列表顺序就是投票矩阵 L 的列顺序。
+
+
+def lf_spam_long_promo_digits(text):
+    import re
+    t = text.lower()
+    digits = sum(1 for ch in text if ch.isdigit())
+    promo = ("free","prize","cash","award","awarded","won","winner","urgent","collect","complimentary","holiday","pounds","£","$","ringtone","call","reply")
+    if len(text) >= 100 and digits >= 4:
+        cnt = sum(1 for p in promo if p in t)
+        if cnt >= 2:
+            return SPAM
+    return ABSTAIN
+
+def lf_ham_personal_chat(text):
+    import re
+    t = text.lower()
+    words = re.findall(r"[a-z']+", t)
+    personal = {"i","i'm","im","you","u","my","me","we","just","like","know","sorry","wait","good","love","ok","day","doing","really","can't","don't","didn't","ill","i'll","gonna","wanna","lol","haha","thanks","thank"}
+    promo = {"free","prize","cash","winner","won","awarded","claim","claiming","collect","ringtone","urgent","subscribe","unsubscribe","optout","landline","shortcode","ppm"}
+    pc = sum(1 for w in words if w in personal)
+    pr = sum(1 for w in words if w in promo)
+    digits = sum(1 for ch in text if ch.isdigit())
+    if pc >= 2 and pr == 0 and digits <= 2 and len(text) <= 220:
+        return HAM
+    return ABSTAIN
+
+def lf_ham_short_ack(text):
+    import re
+    t = text.strip().lower()
+    if re.fullmatch(r"(ok|okay|k|alright|cool|fine|yeah|yep|yes|no|nope|sure|lol|haha|ha ha|ok lor|ok can|okay lor)(\s+(thanks|thank you))?[\s.!?]*", t):
+        return HAM
+    return ABSTAIN
+
+
+
+def lf_spam_cost_action(text):
+    import re
+    t = text.lower()
+    cost = re.search(r"(?:cost|costs|p/min|per\s*min|£\s*\d+|\d+\s*p\b|\d+p/min)", t)
+    action = re.search(r"\b(?:text|txt|call|ring|dial|reply|send|sms)\b", t)
+    if cost and action and re.search(r"\d", t):
+        return 1
+    return -1
+
+def lf_ham_apology_soft(text):
+    import re
+    t = text.lower()
+    if re.search(r"\b(?:free|win|prize|ringtone|txt|text|call|cost|reply|subscribe|stop|msg|offer|claim|urgent|promo|discount|cash|voucher|code|p/min|per min)\b", t):
+        return -1
+    if re.search(r"\b\d{5,}\b", t):
+        return -1
+    if re.search(r"\b(?:sorry|apolog\w*|my bad|oops|nvm|never mind|no worries|its ok|it's ok)\b", t):
+        return 0
+    return -1
+
+def lf_ham_typo_chat(text):
+    import re
+    t = text.lower()
+    if re.search(r"\b(?:free|win|prize|ringtone|txt|text|call|cost|reply|subscribe|stop|msg|offer|claim|urgent|promo|discount|cash|voucher|code|p/min|per min)\b", t):
+        return -1
+    if re.search(r"\b\d{5,}\b", t):
+        return -1
+    markers = re.findall(r"\b(?:gud|mah|lol|haha|hehe|gonna|wanna|kinda|sorta|pls|plz|thanx|thx|u|ur|im|ive|dont|cant|wont|ya|yea|yep|nope|okie|oki)\b", t)
+    if len(markers) >= 2:
+        return 0
+    return -1
+
+def lf_ham_plan_question(text):
+    import re
+    t = text.lower()
+    if re.search(r"\b(?:free|win|prize|ringtone|txt|text|call|cost|p/min|per min|subscribe|claim|voucher|discount|urgent|promo|msg)\b", t):
+        return -1
+    if re.search(r"\b\d{5,}\b", t):
+        return -1
+    pron = re.search(r"\b(?:i|i'm|i'll|we|we're|you|u|ur|your)\b", t)
+    plan = re.search(r"\b(?:going|gonna|come|coming|meet|pick|bring|wait|ready|around|home|work|tonight|tomorrow|later|now|up|back)\b", t)
+    if pron and plan and ('?' in t or re.search(r"\b(?:can|could|do|are|will|shall|should|want)\b", t)):
+        return 0
+    return -1
+
+LFS = [lf_prize, lf_free_offer, lf_stop, lf_short_reply, lf_family, lf_meeting, lf_spam_long_promo_digits, lf_ham_personal_chat, lf_ham_short_ack, lf_spam_cost_action, lf_ham_apology_soft, lf_ham_typo_chat, lf_ham_plan_question]

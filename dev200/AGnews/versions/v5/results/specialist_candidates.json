@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补 Sci/Tech 游戏与网络服务、World 伤亡/政治压制、Business 企业运营、Sports 合同交易，模式与词典阈值互补。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_casualty_repression",
+      "paradigm": "pattern",
+      "rationale": "覆盖 World 伤亡冲突与政治压制子簇，双重线索降误报",
+      "code": "def lf_world_casualty_repression(text):\n    import re\n    t = text.lower()\n    violence = ['killed','wounded','injured','dead','casualt','bomb','bombing','blast','explosion','attack','gunmen','militant','insurgent','kidnap','terror','shooting','raid']\n    repression = ['junta','house arrest','exiled','exile','democracy','opposition','protest','crackdown','immigration','denounc','human rights','regime','coup','sanction','treaty','summit','parliament','election','referendum','dictator','politic']\n    actors = ['police','troops','soldiers','military','government','official','leader','party','council','security','forces','president','minister','politician','prince','royal','palace']\n    v = sum(1 for w in violence if w in t)\n    r = sum(1 for w in repression if w in t)\n    a = sum(1 for w in actors if re.search(r'\\\\b' + re.escape(w), t))\n    if v >= 1 and a >= 1:\n        return 0\n    if r >= 3 and a >= 1:\n        return 0\n    if r >= 2 and v >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_gaming_consumer",
+      "paradigm": "pattern",
+      "rationale": "覆盖 Sci/Tech 电子游戏与消费娱乐子簇，强标记直接投票",
+      "code": "def lf_scitech_gaming_consumer(text):\n    import re\n    t = text.lower()\n    strong = ['video game','video-game','videogame','gaming','game console','gameplay','multiplayer','action-packed game','game industry','games industry','game publishers','electronic arts','playstation','xbox','nintendo','gamers','computer game','pc game','virtual world','role-playing game']\n    hits = sum(1 for w in strong if w in t)\n    if hits >= 1:\n        return 3\n    if 'players' in t and re.search(r'\\\\b(wreak|villain|game shifts|rise through the ranks|gameplay|virtual|level up)\\\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scitech_web_online_service",
+      "paradigm": "pattern",
+      "rationale": "覆盖 Sci/Tech 网络搜索、在线服务与软件子簇，多强线索投票",
+      "code": "def lf_scitech_web_online_service(text):\n    import re\n    t = text.lower()\n    core = ['web search','search engine','search service','internet service','online service','web site','website','browser','software','log-on','logon','password','e-commerce','dot-com','broadband','server','download','msn','yahoo','google','aol','wireless']\n    generic = ['web','online','internet']\n    c = sum(1 for w in core if w in t)\n    g = sum(1 for w in generic if re.search(r'\\\\b' + re.escape(w), t))\n    if c >= 2:\n        return 3\n    if c >= 1 and g >= 1:\n        return 3\n    if c >= 1 and re.search(r'\\\\b(launch|access|users?|security|customers?|service)\\\\b', t):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_ops",
+      "paradigm": "pattern",
+      "rationale": "瞄准 Business 企业运营、并购、停产与供应链子簇",
+      "code": "def lf_business_corporate_ops(text):\n    import re\n    t = text.lower()\n    strong = ['private equity','equity fund','joint venture','merger','acquisition','acquire','buyout','subsidiary','divest','restructur','halt operations','halt production','layoff','shortage','supplier','assembly plant','factory','manufacturing','logistics','shipping','asset sale','stake in','sell-off','spin-off','steel sheet','production line']\n    generic = ['operations','plant','production','company','firm','group','unit','division','business','industry','profit','revenue','quarter','earnings','sale','deal','customer','store','retail']\n    s = sum(1 for w in strong if w in t)\n    g = sum(1 for w in generic if re.search(r'\\\\b' + re.escape(w) + r'\\\\b', t))\n    if s >= 2:\n        return 2\n    if s >= 1 and g >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_contract_trade",
+      "paradigm": "pattern",
+      "rationale": "覆盖 Sports 合同谈判、转会交易与队内处罚子簇",
+      "code": "def lf_sports_contract_trade(text):\n    import re\n    t = text.lower()\n    deal = ['contract','signed','signs','free agent','traded','trade','multi-year','three-year','two-year','four-year','five-year','extension','negotiat','agree','deal']\n    team = ['team','player','club','coach','manager','season','league','franchise','roster','game','nba','nfl','nhl','mlb','general manager','head coach','million','draft','playoff','championship','match']\n    injury = ['suspend','injur','arrest','fired','resign','police','stun gun','roster','coach','manager','suspension']\n    d = sum(1 for w in deal if w in t)\n    tm = sum(1 for w in team if re.search(r'\\\\b' + re.escape(w), t))\n    inj = sum(1 for w in injury if w in t)\n    if d >= 2 and tm >= 1:\n        return 1\n    if inj >= 2 and tm >= 1:\n        return 1\n    if 'general manager' in t or 'head coach' in t:\n        return 1\n    return -1\n"
+    }
+  ]
+}

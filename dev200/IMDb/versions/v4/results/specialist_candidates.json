@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖负类制作/叙事缺陷与低分评分，正类表演赞美与最佳/经典短语",
+    "PrecisionSurgeon": "收紧净极性尾部：需尾部正向且无负面定论；推荐式排除否定、他片推荐与怀旧语境"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_craft_defect_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类工艺缺陷净分，尾部转折加权，覆盖差评长文",
+      "code": "def lf_neg_craft_defect_net(text):\n    t = text.lower()\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    neg_terms = ['bad', 'poor', 'terrible', 'awful', 'atrocious', 'amateurish', 'wooden', 'cheap', 'mess', 'failure', 'fail', 'fails', 'disappointing', 'laughable', 'unconvincing', 'weak', 'worst', 'stupid', 'ridiculous', 'dull', 'boring', 'not great', 'not good', 'not worth', 'not funny', 'not interesting', 'not recommended', 'no good', 'nothing special', 'falls flat', 'fall flat', 'fell flat', 'don t bother']\n    pos_terms = ['excellent', 'brilliant', 'superb', 'outstanding', 'wonderful', 'memorable', 'impressive', 'remarkable', 'terrific', 'magnificent', 'masterpiece', 'finest', 'not bad']\n    neg_score = 0\n    pos_score = 0\n    for w in neg_terms:\n        neg_score += head.count(w) + 2 * tail.count(w)\n    for w in pos_terms:\n        pos_score += head.count(w) + 2 * tail.count(w)\n    if neg_score + pos_score < 3:\n        return -1\n    if neg_score - pos_score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_performance_praise_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类表演/选角赞美净分，尾部加权，覆盖演技好评",
+      "code": "def lf_pos_performance_praise_net(text):\n    t = text.lower()\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    pos_phrases = ['great acting', 'excellent acting', 'superb acting', 'brilliant acting', 'wonderful acting', 'great performance', 'excellent performance', 'superb performance', 'brilliant performance', 'wonderful performance', 'memorable performance', 'outstanding performance', 'well acted', 'great cast', 'excellent cast', 'perfect cast', 'charismatic', 'scene stealer', 'steals the show', 'stole the show', 'finest performance', 'best performance', 'best actor', 'best actress', 'great character', 'memorable character', 'strong performance']\n    neg_phrases = ['bad acting', 'poor acting', 'terrible acting', 'wooden acting', 'bad performance', 'poor performance', 'terrible performance', 'wooden performance', 'unconvincing', 'laughable acting', 'stiff', 'overact', 'overacting', 'bad cast', 'poor cast', 'miscast', 'not believable', 'not convincing']\n    pos_score = 0\n    neg_score = 0\n    for w in pos_phrases:\n        pos_score += head.count(w) + 2 * tail.count(w)\n    for w in neg_phrases:\n        neg_score += head.count(w) + 2 * tail.count(w)\n    if pos_score + neg_score < 2:\n        return -1\n    if pos_score - neg_score >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_low_rating_pattern",
+      "paradigm": "pattern",
+      "rationale": "低分制评分模式，精准覆盖明确差评",
+      "code": "def lf_neg_low_rating_pattern(text):\n    import re\n    t = text.lower()\n    m = re.search(r'(?<!\\d)([0-4])\\s*(?:/|out of)\\s*10(?!\\d)', t)\n    if m:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_narrative_flaws_tail",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类叙事/节奏缺陷净分，尾部加权，覆盖无聊拖沓",
+      "code": "def lf_neg_narrative_flaws_tail(text):\n    t = text.lower()\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    neg_terms = ['slow', 'dragged', 'dragging', 'boring', 'pointless', 'predictable', 'messy', 'confusing', 'contrived', 'thin plot', 'weak plot', 'underdeveloped', 'uninteresting', 'dull', 'tedious', 'no story', 'lack of story', 'falls apart', 'fall apart', 'fell apart', 'doesn t make sense', 'didn t make sense', 'makes no sense', 'plot holes', 'bad writing', 'poor writing', 'weak script', 'bad script', 'predictable plot', 'confusing plot', 'messy plot']\n    pos_terms = ['well written', 'great story', 'good story', 'engaging', 'compelling', 'fascinating', 'intriguing', 'well paced', 'tight script', 'clever', 'smart', 'original', 'unpredictable', 'suspenseful', 'gripping']\n    neg_score = 0\n    pos_score = 0\n    for w in neg_terms:\n        neg_score += head.count(w) + 2 * tail.count(w)\n    for w in pos_terms:\n        pos_score += head.count(w) + 2 * tail.count(w)\n    if neg_score + pos_score < 3:\n        return -1\n    if neg_score - pos_score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_best_favorite_pattern",
+      "paradigm": "pattern",
+      "rationale": "正类最佳/最爱/经典短语，带否定排除，覆盖强烈好评",
+      "code": "def lf_pos_best_favorite_pattern(text):\n    t = text.lower()\n    neg_context = ['not the best', 'isn t the best', 'not my favorite', 'not my favourite', 'not a masterpiece', 'not a classic', 'far from the best', 'hardly the best', 'not one of the best']\n    for w in neg_context:\n        if w in t:\n            return -1\n    phrases = ['one of the best', 'best movie', 'best film', 'best picture', 'my favorite', 'my favourite', 'all time favorite', 'all time favourite', 'favorite movie', 'favourite movie', 'favorite film', 'favourite film', 'a classic', 'an instant classic', 'masterpiece', 'one of my favorites', 'one of my favourites']\n    for w in phrases:\n        if w in t:\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_netpolarity_tail",
+      "paradigm": "surgery",
+      "rationale": "全局负面定论弃权；尾部需正向证据、提高阈值并拦截转折后负面",
+      "code": "def lf_pos_netpolarity_tail(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if len(t) < 250:\n        return -1\n    neg_verdict = r\"\\b(?:don'?t|do not|never)\\s+(?:waste|bother|see|watch|rent|buy)\\b|\\bwaste of (?:time|money)\\b|\\bnot worth\\b|\\bstay away\\b|\\bsave (?:your|the)\\b|\\bgo elsewhere\\b|\\bavoid (?:this|it)\\b|\\bskip (?:it|this)\\b|\\bproceed with caution\\b|\\brent\\b.{0,30}\\binstead\\b|\\bbut not (?:this|it)\\b|\\bnot this one\\b|\\bcheated out of\\b|\\bfelt cheated\\b\"\n    if re.search(neg_verdict, t):\n        return -1\n    pos = ['best', 'great', 'excellent', 'wonderful', 'brilliant', 'superb', 'fantastic', 'amazing', 'outstanding', 'delightful', 'enjoyable', 'loved', 'love', 'charming', 'impressive', 'remarkable', 'masterpiece', 'gem', 'recommend', 'worth', 'clever', 'moving', 'touching', 'powerful', 'memorable', 'fun', 'entertaining', 'favorite', 'beautifully', 'perfect', 'enjoyed', 'enjoy', 'satisfying', 'refreshing', 'gripping']\n    neg = ['worst', 'terrible', 'awful', 'horrible', 'dreadful', 'atrocious', 'lousy', 'garbage', 'trash', 'boring', 'dull', 'tedious', 'bland', 'predictable', 'ridiculous', 'laughable', 'pathetic', 'annoying', 'disappointing', 'disappointment', 'poorly', 'badly', 'pointless', 'mess', 'crap', 'stupid', 'dumb', 'lame', 'unwatchable', 'painful', 'cheesy', 'weak', 'fails', 'failed', 'worse', 'wasted', 'nonsense']\n    cut = int(len(t) * 0.62)\n    head = t[:cut]\n    tail = t[cut:]\n    negp = r\"(?:not|isn'?t|wasn'?t|aren'?t|don'?t|didn'?t|doesn'?t|never|hardly|barely|cannot|can'?t)\\s+(?:\\w+\\s+){0,3}$\"\n    cp_h = 0\n    cp_t = 0\n    cn_h = 0\n    cn_t = 0\n    for w in pos:\n        for mo in re.finditer(r'\\b' + w + r'\\b', head):\n            if not re.search(negp, head[:mo.start()]):\n                cp_h += 1\n        for mo in re.finditer(r'\\b' + w + r'\\b', tail):\n            if not re.search(negp, tail[:mo.start()]):\n                cp_t += 1\n    for w in neg:\n        cn_h += len(re.findall(r'\\b' + w + r'\\b', head))\n        cn_t += len(re.findall(r'\\b' + w + r'\\b', tail))\n    score = (cp_h + 2 * cp_t) - (cn_h + 2 * cn_t)\n    if cp_t < 1:\n        return -1\n    if re.search(r\"\\b(?:but|however|though|although)\\b[^.!?]{0,80}\\b(?:boring|dull|disappointing|terrible|awful|worst|waste|avoid|skip|mess)\\b\", t[-260:]):\n        return -1\n    if cp_h + cp_t >= 3 and score >= 5:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "排除后续负面定论、他片推荐、怀旧滤镜与but not this",
+      "code": "def lf_positive_recommendation(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    neg_verdict = r\"\\b(?:don'?t|do not|never)\\s+(?:waste|bother)\\b|\\bwaste of (?:time|money)\\b|\\bnot worth\\b|\\bstay away\\b|\\bavoid (?:this|it)\\b|\\bsave (?:your|the)\\b|\\bgo elsewhere\\b|\\brent\\b.{0,30}\\binstead\\b|\\bskip (?:it|this)\\b|\\bnot this one\\b|\\bproceed with caution\\b|\\bblew (?:the|his|their|its) chance\\b|\\bwasted (?:the|an|his|her|their) (?:chance|opportunity)\\b|\\bmissed (?:the|an) opportunity\\b\"\n    pattern = (r\"\\b((?:not|never|hardly|wouldn'?t|don'?t)(?:\\s+\\w+){0,2}\\s+)?(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b\")\n    for m in re.finditer(pattern, t):\n        if m.group(1) is not None:\n            continue\n        after = t[m.end():]\n        if re.search(neg_verdict, after):\n            continue\n        if re.search(r\"\\b(?:those|these|them|others|instead|elsewhere)\\b\", after[:45]):\n            continue\n        if re.search(r\"\\bbut not (?:this|it)\\b\", t[max(0, m.start() - 70):m.end() + 40]):\n            continue\n        before = t[max(0, m.start() - 55):m.start()]\n        if re.search(r\"\\b(?:thought|believed|used to|when i was|as a (?:kid|teen|child)|back then|at the time)\\b\", before):\n            continue\n        if re.search(r\"\\b(?:also|another|other)\\s+(?:check out|see|recommend|watch|try)\\b\", before):\n            continue\n        if re.search(r\"\\b(?:another|other|different)\\s+(?:film|movie|one|title)\\b\", before):\n            continue\n        return 1\n    return -1\n"
+    }
+  ]
+}

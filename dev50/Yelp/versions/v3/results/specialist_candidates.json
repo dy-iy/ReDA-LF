@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "负类：长评尾段贬义净分、服务态度邻近、价值失望短语；正类：混合好评净正与推荐/最爱短语。",
+    "PrecisionSurgeon": "收紧感叹号正类：加入否定/转折守卫，混合情感一律弃权"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lb_neg_tail_verdict",
+      "paradigm": "lexicon_balance",
+      "rationale": "长评后段加权贬义词净分，覆盖服务/食物混合差评",
+      "code": "def lf_lb_neg_tail_verdict(text):\n    import re\n    if len(text) < 220:\n        return -1\n    t = text.lower()\n    negs = ['rude','worst','terrible','horrible','disappointing','disappointed','overpriced','dirty','bland','mediocre','unfriendly','unprofessional','ignored','waited','never again','not worth','awful','nasty','sucked','crap','annoying','refund','complaint','not coming back','will not be back','never coming back','do not bother','waste of','poor service','bad service','horrible service','slow service','cold food','no flavor','never going back','never go back']\n    poss = ['great','amazing','delicious','friendly','awesome','love','best','perfect','recommend','fresh','tasty','excellent','wonderful','helpful','nice','fantastic','pleasant','enjoy','favorite','reasonable','cozy','clean','good','yum']\n    split = int(len(t) * 0.6)\n    head = t[:split]\n    tail = t[split:]\n    nh = 0\n    for w in negs:\n        nh += len(re.findall(r'\\b' + re.escape(w) + r'\\b', head))\n    nt = 0\n    for w in negs:\n        nt += len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail))\n    ph = 0\n    for w in poss:\n        ph += len(re.findall(r'\\b' + re.escape(w) + r'\\b', head))\n    pt = 0\n    for w in poss:\n        pt += len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail))\n    neg = nh + 2 * nt\n    pos = ph + 2 * pt\n    if neg >= 3 and neg >= pos + 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lb_pos_mixed_recovery",
+      "paradigm": "lexicon_balance",
+      "rationale": "尾段加权褒义净分，捕捉先贬后褒的总体好评",
+      "code": "def lf_lb_pos_mixed_recovery(text):\n    import re\n    if len(text) < 150:\n        return -1\n    t = text.lower()\n    poss = ['great','amazing','delicious','friendly','awesome','love','best','perfect','recommend','fresh','tasty','excellent','wonderful','helpful','nice','fantastic','pleasant','enjoy','favorite','reasonable','cozy','clean','good','impeccable','attentive','generous','affordable','worth','gem','superb','outstanding','lovely','happy','yum']\n    negs = ['rude','worst','terrible','horrible','disappointing','disappointed','overpriced','dirty','bland','mediocre','unfriendly','unprofessional','ignored','never again','not worth','awful','nasty','sucked','crap','annoying','refund','complaint','slow','cold','expensive','poor','waited']\n    split = int(len(t) * 0.6)\n    head = t[:split]\n    tail = t[split:]\n    ph = 0\n    for w in poss:\n        ph += len(re.findall(r'\\b' + re.escape(w) + r'\\b', head))\n    pt = 0\n    for w in poss:\n        pt += len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail))\n    nh = 0\n    for w in negs:\n        nh += len(re.findall(r'\\b' + re.escape(w) + r'\\b', head))\n    nt = 0\n    for w in negs:\n        nt += len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail))\n    pos = ph + 2 * pt\n    neg = nh + 2 * nt\n    back = re.search(r'\\b(would go back|will be back|would come back|will come back|definitely recommend|highly recommend|worth it)\\b', t)\n    if back and pos >= 3 and pos >= neg + 1:\n        return 1\n    if pos >= 6 and pos >= neg + 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_service_attitude_near",
+      "paradigm": "pattern",
+      "rationale": "服务人员词邻近粗暴/态度差描述，补负类服务簇",
+      "code": "def lf_neg_service_attitude_near(text):\n    import re\n    t = text.lower()\n    who = r'(service|server|staff|waitress|waiter|manager|cashier|hostess|host|bartender|employee|owner|barista)'\n    bad = r'(rude|unfriendly|unprofessional|ignored|attitude|condescending|inattentive|incompetent|disrespectful|snotty|arrogant|nasty|careless|hostile|rolled (his|her|their) eyes|did not care|didn.?t care)'\n    if re.search(r'\\b' + who + r'\\b[^.!?\\n]{0,70}\\b' + bad, t):\n        return 0\n    if re.search(r'\\b' + bad + r'[^.!?\\n]{0,45}\\b' + who + r'\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_value_disappoint",
+      "paradigm": "pattern",
+      "rationale": "性价比与失望短语，补负类价值/期望落差",
+      "code": "def lf_neg_value_disappoint(text):\n    import re\n    t = text.lower()\n    pats = [r'\\bnot worth\\b', r'\\boverpriced\\b', r'\\bover[ -]priced\\b', r'\\brip[ -]?off\\b', r'\\bwaste of (money|time)\\b', r'\\btoo expensive\\b', r'\\bnot impressed\\b', r'\\bfell short\\b', r'\\bexpected (much )?more\\b', r'\\bwouldn.?t recommend\\b', r'\\bwould not recommend\\b', r'\\bdon.?t recommend\\b', r'\\bdo not recommend\\b', r'\\bvery disappointed\\b', r'\\bhighly disappointed\\b', r'\\bdisappointed with\\b', r'\\bdisappointing experience\\b', r'\\bso disappointed\\b', r'\\bshould have (gone|went) elsewhere\\b', r'\\bwish i had (gone|went) elsewhere\\b', r'\\bnot coming back\\b', r'\\bnever coming back\\b']\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_gem_favorite",
+      "paradigm": "pattern",
+      "rationale": "推荐、隐藏宝藏、最爱等短语，补正类推荐簇",
+      "code": "def lf_pos_gem_favorite(text):\n    import re\n    t = text.lower()\n    pats = [r'\\bhidden gem\\b', r'\\bnew favorite\\b', r'\\bfavorite place\\b', r'\\bblown away\\b', r'\\bhighly recommend\\b', r'\\bdefinitely recommend\\b', r'\\bstrongly recommend\\b', r'\\bwould recommend\\b', r'\\bcan.?t wait to (go back|come back|return)\\b', r'\\bbest (i.?ve|i have) ever\\b', r'\\bworth every penny\\b', r'\\bdid not disappoint\\b', r'\\bdidn.?t disappoint\\b', r'\\bhit the spot\\b', r'\\bon point\\b', r'\\babsolutely love\\b', r'\\blove this place\\b', r'\\bwill be back\\b', r'\\bwould go back\\b', r'\\bwill definitely be back\\b']\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_exclaim_enthusiasm",
+      "paradigm": "surgery",
+      "rationale": "删除收益为负；短评单正面词+感叹号过宽，加入通用否定转折守卫",
+      "code": "def lf_pos_exclaim_enthusiasm(text):\n    import re\n    t = text.lower()\n    ex = text.count(\"!\")\n    if ex == 0:\n        return -1\n    if re.search(r\"\\b(?:not|never|no|hardly|but|however|although|though)\\b|n't\\b\", t):\n        return -1\n    pos = [\"delicious\", \"great\", \"love\", \"amazing\", \"best\", \"awesome\", \"perfect\", \"favorite\", \"yum\", \"nice\", \"recommend\", \"fresh\", \"friendly\", \"happy\", \"good\"]\n    neg = [\"disappoint\", \"rude\", \"worst\", \"terrible\", \"horrible\", \"bland\", \"overpriced\", \"poor\", \"bad\", \"awful\", \"dirty\", \"slow\", \"cold\", \"mediocre\", \"sick\", \"wrong\", \"unfriendly\"]\n    p = 0\n    n = 0\n    for w in pos:\n        if w in t:\n            p += 1\n    for w in neg:\n        if w in t:\n            n += 1\n    if ex >= 2 and p >= 2 and n == 0:\n        return 1\n    if len(text) < 140 and p >= 1 and n == 0:\n        return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主打落后类0：持仓闲聊、论点反驳、质疑骗号；类1补DM交接与感恩见证",
+    "PrecisionSurgeon": "负票收窄为推广即弃权；正票补通用否定守卫；赞商需独立引流呼应。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_holder_cycle_banter_no_pitch",
+      "paradigm": "lexicon_balance",
+      "rationale": "多说话者持仓/周期闲聊且无引流，判0",
+      "code": "def lf_holder_cycle_banter_no_pitch(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    turns = []\n    for line in t.splitlines():\n        s, sep, b = line.strip().partition(\": \")\n        if sep and 0 < len(s) <= 120:\n            turns.append(b)\n        elif turns and line.strip():\n            turns[-1] = turns[-1] + \" \" + line.strip()\n    if len(turns) < 2:\n        return -1\n    hold = re.compile(r\"\\b(?:hodl|holding|holders?|dca|dollar[- ]cost|long[- ]term|bear market|bull run|cycle|drawdown|buy the dip|paper hands|bags?|portfolio|sold too early|down \\d{2} ?%)\\b\")\n    banter = re.compile(r\"\\b(?:lol|lmao|haha+|mate|dude|bro|brother|same here|been there|my man|cheers|fair enough)\\b\")\n    pitch = re.compile(r\"\\b(?:whats ?app|telegram|inbox|dm me|mentor|coach|advis[eo]r|signal group|invest with|private (?:group|channel)|helpline)\\b\")\n    if pitch.search(t):\n        return -1\n    hold_turns = 0\n    banter_turns = 0\n    for b in turns:\n        if hold.search(b):\n            hold_turns += 1\n        if banter.search(b):\n            banter_turns += 1\n    if hold_turns >= 2 and banter_turns >= 1 and len(turns) >= 2:\n        return 0\n    if hold_turns >= 3 and len(turns) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_coin_argument_rebuttal_no_pitch",
+      "paradigm": "structural",
+      "rationale": "多轮技术性争论与反驳，无推销，判0",
+      "code": "def lf_coin_argument_rebuttal_no_pitch(text):\n    import re\n    t = text.lower()\n    turns = []\n    for line in t.splitlines():\n        s, sep, b = line.strip().partition(\": \")\n        if sep and 0 < len(s) <= 120:\n            turns.append(b)\n        elif turns and line.strip():\n            turns[-1] = turns[-1] + \" \" + line.strip()\n    if len(turns) < 3:\n        return -1\n    tech = re.compile(r\"\\b(?:ta\\b|technical analysis|support|resistance|blockchain|whitepaper|tokenomics|fundamentals?|market cap|halving|supply|adoption|layer ?2|defi|mining|hash ?rate|roadmap)\\b\")\n    rebut = re.compile(r\"\\b(?:you(?:'re| are) wrong|that'?s (?:not|false|incorrect)|not true|nonsense|prove it|where did you|i disagree|nope|misinformation|fud|source)\\b\")\n    pitch = re.compile(r\"\\b(?:whats ?app|telegram|inbox|dm\\b|mentor|coach|advis[eo]r|invest with|private group)\\b\")\n    if pitch.search(t):\n        return -1\n    tech_turns = 0\n    rebut_turns = 0\n    for b in turns:\n        if tech.search(b):\n            tech_turns += 1\n        if rebut.search(b):\n            rebut_turns += 1\n    if tech_turns >= 2 and rebut_turns >= 2:\n        return 0\n    if tech_turns >= 3 and rebut_turns >= 1 and len(turns) >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_scam_skeptic_without_endorsement",
+      "paradigm": "pattern",
+      "rationale": "揭发骗号/水军但全串无背书与引流，判0",
+      "code": "def lf_scam_skeptic_without_endorsement(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    skep = re.compile(r\"(?:scam(?:mer|s|my)? account|\\bbots?\\b[^.\\n]{0,40}\\bcomment|\\b(?:all|these) (?:the )?(?:comments|replies) (?:are|look)\\b|\\bbeware\\b|\\bfake (?:account|profile|testimonials?)s?\\b|\\bpaid (?:actors?|shills?)\\b|\\bshill(?:s|ing)?\\b|\\bscam account)\\b\")\n    promo = re.compile(r\"\\b(?:whats ?app|telegram|inbox|dm me|mentor|coach|advis[eo]r|invest with|message (?:him|her|them)|guaranteed|made \\$)\\b\")\n    if not skep.search(t):\n        return -1\n    t2 = re.sub(r\"\\b(?:don'?t|do not|never)\\s+(?:contact|message|dm|send|pay|trust|invest)\\b\", \" \", t)\n    if promo.search(t2):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_private_handoff_dm_cluster",
+      "paradigm": "pattern",
+      "rationale": "场景内不同账号互推私聊交接导师信息，判1",
+      "code": "def lf_private_handoff_dm_cluster(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    turns = []\n    for line in t.splitlines():\n        s, sep, b = line.strip().partition(\": \")\n        if sep and 0 < len(s) <= 120:\n            turns.append(b)\n        elif turns and line.strip():\n            turns[-1] = turns[-1] + \" \" + line.strip()\n    if len(turns) < 2:\n        return -1\n    handoff = re.compile(r\"\\b(?:i(?:'ll| will| can)? (?:send|share|forward) (?:you )?(?:the |his |her )?(?:info|details|link|contact)|dm me|message me|text me|check your (?:dm|inbox|messages)|sent you a (?:dm|message)|inbox me|hit me up|reach out to (?:him|her)|(?:she|he)(?:'s| is) on (?:whats ?app|telegram))\\b\")\n    coachy = re.compile(r\"\\b(?:mentor|coach|advis[eo]r|expert|professional|trader|broker|signal)\\b\")\n    hits = 0\n    coach_turns = 0\n    for b in turns:\n        if handoff.search(b):\n            hits += 1\n        if coachy.search(b):\n            coach_turns += 1\n    if hits >= 2:\n        return 1\n    if hits >= 1 and coach_turns >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_gratitude_transformation_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "感恩+人生转变见证净分高且金融语境，判1",
+      "code": "def lf_gratitude_transformation_lexicon(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    pos = re.compile(r\"\\b(?:life[- ]chang(?:ing|ed)|financial freedom|changed my life|forever grateful|so grateful|thank you (?:so much|sir|ma'?am)|god bless|best decision|i was (?:skeptical|doubtful|scared) at first|now i can|paid off my (?:debt|debts|bills|loan)|withdrawal (?:went through|was successful|processed)|(?:he|she)(?:'s| is) (?:real|legit|genuine|honest|trustworthy)|(?:really|truly) (?:helped|helping) me|helped me (?:a lot|so much|greatly|to)|i (?:highly )?recommend (?:him|her|them)|honest (?:man|woman|lady|person)|amazing (?:trader|mentor|coach|person)|profits? (?:every|daily|weekly)|blessed|kind hearted)\\b\")\n    neg = re.compile(r\"\\b(?:scam(?:mer)?s?|fake|rug ?pull|lost (?:everything|it all|my money)|don'?t trust|bullshit|bots?|lol|haha+|ponzi|stay away)\\b\")\n    ctx = re.compile(r\"\\b(?:trad(?:e|er|ing)|invest(?:ed|ing|ment)?|profit|withdraw|broker|signal|crypto|bitcoin|account|money)\\b\")\n    if not ctx.search(t):\n        return -1\n    p = len(pos.findall(t))\n    n = len(neg.findall(t))\n    if p >= 3 and n <= 1:\n        return 1\n    if p >= 2 and n == 0:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_price_target_debate_no_pitch",
+      "paradigm": "surgery",
+      "rationale": "收窄负票，遇推广/见证/顾问/联系方式即弃权",
+      "code": "def lf_price_target_debate_no_pitch(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    cash = re.compile(r'(?:\\$\\s?\\d|\\d[\\d,.]*\\s*(?:k\\b|dollars|usd|btc|eth)|market ?cap|target price|price target|market cycle|all[- ]time high|\\bath\\b)')\n    speakers = set()\n    hits = 0\n    for speaker, body in turns:\n        if cash.search(body):\n            hits += 1\n            speakers.add(speaker)\n    if hits < 2 or len(speakers) < 2:\n        return -1\n    if (_promotion_present(turns)\n            or _speakers_matching(turns, _REFERRAL)\n            or _speakers_matching(turns, _CONTACT_CHANNEL)\n            or _speakers_matching(turns, _ENDORSEMENT)\n            or _speakers_matching(turns, _PERSONAL_RETURN)\n            or _speakers_matching(turns, _ADVISER)\n            or _speakers_matching(turns, _SEEK_HELP)):\n        return -1\n    if not _MARKET_TOPIC.search(text.lower()):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_testimonial_net_lexicon",
+      "paradigm": "surgery",
+      "rationale": "补通用否定守卫，保留原有正票词表",
+      "code": "def lf_testimonial_net_lexicon(text):\n    import re\n    low = text.lower().replace('’', \"'\")\n    pos = ['made profit', 'earned', 'withdrew', 'payout', 'thanks to', 'grateful', 'god sent', 'god bless', 'recommend', 'legit', 'trustworthy', 'genuine', 'changed my life', 'financial freedom', 'mentor', 'my coach', 'my broker', 'account manager', 'expert trader', 'guided me', 'step by step', 'i have been trading', 'i started with', 'profits']\n    neg = ['scam', 'scammer', 'fake', 'beware', 'avoid', 'bot', 'shill', 'ponzi', 'lost my money', 'lost money', 'do not trust', 'not financial advice', 'lies', 'stole', 'fraud', 'no such thing', 'never send']\n    extra_neg = re.compile(r'\\b(?:not|never|no|did not|have not|has not|is not|was not)\\b[^.!?\\n]{0,25}\\b(?:legit|genuine|trustworthy|real|profit|payout|withdraw|made|earned|received)\\b')\n    cut = int(len(low) * 0.65)\n    p = 0.0\n    n = 0.0\n    for w in pos:\n        c = low.count(w)\n        if c:\n            p += c * (2.0 if low.find(w) >= cut else 1.0)\n    for w in neg:\n        c = low.count(w)\n        if c:\n            n += c * (2.0 if low.find(w) >= cut else 1.0)\n    n += len(extra_neg.findall(low))\n    if p >= 3 and p - n >= 2.5:\n        return 1\n    if n >= 3 and p <= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_thirdparty_trader_help_praise",
+      "paradigm": "surgery",
+      "rationale": "加入共享见证与独立引流呼应，剔除单发言自证",
+      "code": "def lf_thirdparty_trader_help_praise(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return ABSTAIN\n    praise = re.compile(\n        r'\\b(?:with|through) the help of (?:a |an |the |my )?'\n        r'(?:good |great |professional |licensed |trusted |amazing |reliable |top )*'\n        r'(?:trader|mentor|coach|analyst|advis[eo]r|broker|expert)\\b'\n        r'|\\b(?:thanks to|grateful to|recommend(?:ed)?|introduced me to)\\s+'\n        r'(?:@?\\w+\\s+)?(?:a |an )?(?:good |great |professional |licensed |trusted |amazing )*'\n        r'(?:trader|mentor|coach|analyst|advis[eo]r|broker)\\b'\n        r'|\\b(?:his|her) (?:strateg(?:y|ies)|signals?|trades|guidance|mentorship)\\b'\n        r'|\\b(?:he|she) (?:helped|helps|is helping|has helped) me (?:a lot|so much|to (?:trade|invest|earn|recover))\\b'\n    )\n    profit = re.compile(\n        r'\\b(?:profit(?:s|ed|ing)?|earn(?:s|ed|ing)?|made \\$|withdrew|payouts?|returns?|gains?)\\b'\n    )\n    skeptics = _speakers_matching(turns, _SKEPTICISM)\n    praise_speakers = (_speakers_matching(turns, praise) | _speakers_matching(turns, _ENDORSEMENT)) - skeptics\n    if not praise_speakers:\n        return ABSTAIN\n    profit_speakers = _speakers_matching(turns, profit) - skeptics\n    referral_speakers = (_speakers_matching(turns, _REFERRAL) | _speakers_matching(turns, _CONTACT_CHANNEL)) - skeptics\n    if len(praise_speakers) >= 2:\n        return COLLUSION_SCAM\n    if (profit_speakers - praise_speakers) or (referral_speakers - praise_speakers):\n        return COLLUSION_SCAM\n    return ABSTAIN\n"
+    }
+  ]
+}

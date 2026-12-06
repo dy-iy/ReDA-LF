@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻Sci/Tech的三个语义子集（科学发现、数码消费、问答式科普），并补充World外交王室与Business零售就业；PrecisionSurgeon: 科技科学LF删或收紧；体育队名LF用词边界计分并加语境守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_scitech_discovery_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "科研主体、方法词和领域术语共同覆盖研究、医学与太空发现类新闻"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sports_team_lexicon",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "用词边界计分并加游戏/法律/人物特稿守卫，降低球员泛词误触"
+    },
+    {
+      "action": "delete",
+      "target": "lf_technology_science",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除收益为正且精度0.5，边界修复仍难覆盖冲突"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_retail_labor",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "零售门店、雇员用工与并购股息三路词群的净覆盖，瞄准消费与劳工子簇"
+    }
+  ]
+}

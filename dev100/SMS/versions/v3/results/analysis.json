@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 针对ham残差簇：口语填充、计划问句、拼写变体、道歉软化；另补spam费用诱导。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_cost_action",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "spam费用诱导：费用表述+text/call动作+数字"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_apology_soft",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "ham道歉软化：sorry/my bad等，排除促销"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_typo_chat",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "ham拼写变体：gud/lol/u等≥2个，排除推广"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_plan_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "ham计划/问句：人称+计划动词+疑问，排除促销"
+    }
+  ]
+}

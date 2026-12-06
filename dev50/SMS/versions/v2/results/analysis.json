@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补召回ham为主，兼顾spam：3条ham语用/情感/闲聊，2条spam付费与促销CTA。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_promo_cta",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "促销词与行动指令共现，覆盖spam中奖引流。"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "闲聊口语词多且无促销词，覆盖ham残差。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_feedback",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一二人称加反馈/时间词且无促销，补ham。"
+    }
+  ]
+}

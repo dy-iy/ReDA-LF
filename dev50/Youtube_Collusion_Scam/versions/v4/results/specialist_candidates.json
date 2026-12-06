@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻0类调侃寒暄、短应答链、价格玩笑残差；辅以1类多 speaker 盈利回声与感激式推销。",
+    "PrecisionSurgeon": "仅修复价格辩论LF：加协同推广/引流/见证守卫防误判0；另两个精度1.0且删除掉分，保持。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_banter_thread_no_solicitation",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：调侃/表情/共鸣话术多轮出现且全串无导师、私聊或获利引流",
+      "code": "def lf_banter_thread_no_solicitation(text):\n    import re\n    turns = _turns(text)\n    if not turns:\n        return -1\n    joined = \" \".join(body for _, body in turns)\n    if _promotion_present(turns) or _REFERRAL.search(joined) or _CONTACT_CHANNEL.search(joined):\n        return -1\n    solicit = re.compile(r\"\\b(?:mentor|mentorship|coach|advis[eo]r|whats\\s*app|telegram|inbox|dm|signal group|pump group|private group|invest with|trading with|recovery expert)\\b\")\n    if solicit.search(joined):\n        return -1\n    banter = re.compile(r\"\\b(?:lol|lmao|rofl|haha+|hehe+|joking|kidding|sarcas\\w*|meme|trolling|funny|classic|typical|i know that feeling|been there|story of my life)\\b|[😂🤣😆😅]\")\n    hits = 0\n    for _, body in turns:\n        hits += min(3, len(banter.findall(body)))\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_agreement_chain_no_pitch",
+      "paradigm": "structural",
+      "rationale": "0类：三 speaker 以上短评互认同，无导师、联系方式或见证推销",
+      "code": "def lf_short_agreement_chain_no_pitch(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3 or len({s for s, _ in turns}) < 3:\n        return -1\n    joined = \" \".join(body for _, body in turns)\n    if _promotion_present(turns) or _CONTACT_CHANNEL.search(joined) or _ADVISER.search(joined) or _REFERRAL.search(joined):\n        return -1\n    agree = re.compile(r\"\\b(?:exactly|agreed?|same here|word up|facts|yep|yeah+|true that|for real|no doubt|100%|right on)\\b\")\n    short = 0\n    agree_speakers = set()\n    for speaker, body in turns:\n        if len(body.strip()) <= 150:\n            short += 1\n        if agree.search(body):\n            agree_speakers.add(speaker)\n    if short >= max(3, int(0.7 * len(turns))) and len(agree_speakers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_jest_price_hype_no_solicit",
+      "paradigm": "lexicon_balance",
+      "rationale": "0类：多 speaker 用玩笑夸张口吻谈币价市值且无任何引流或导师",
+      "code": "def lf_jest_price_hype_no_solicit(text):\n    import re\n    turns = _turns(text)\n    if not turns or len({s for s, _ in turns}) < 2:\n        return -1\n    joined = \" \".join(body for _, body in turns)\n    if _promotion_present(turns) or _REFERRAL.search(joined) or _CONTACT_CHANNEL.search(joined) or _ADVISER.search(joined):\n        return -1\n    if re.search(r\"\\b(?:mentor|coach|whats\\s*app|telegram|inbox|dm me|message me|invest with|invested with)\\b\", joined):\n        return -1\n    jest = re.compile(r\"\\b(?:lol|lmao|haha+|jk|joking|kidding|sarcas\\w*|all hail|dethrone|dethroned|to the moon|flippening|bitcorn)\\b\")\n    market = re.compile(r\"\\$\\s?\\d[\\d,.]*\\s*(?:k|m|b|trillion|billion|million)?\\b|\\bmarket cap\\b|\\b(?:bitcoin|btc|eth|ethereum|cardano|ada|xrp|doge(?:coin)?|solana|sol)\\b\")\n    j = len(jest.findall(joined))\n    m = len(market.findall(joined))\n    if j >= 2 and m >= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_multispeaker_profit_echo",
+      "paradigm": "structural",
+      "rationale": "1类：两个以上不同 speaker 各自声称提现/获利，且无质疑发言",
+      "code": "def lf_multispeaker_profit_echo(text):\n    import re\n    turns = _turns(text)\n    if len({s for s, _ in turns}) < 2:\n        return -1\n    claim = set()\n    for speaker, body in turns:\n        if _SKEPTICISM.search(body):\n            continue\n        if _PERSONAL_RETURN.search(body) and re.search(r\"\\b(?:withdr[ae]w\\w*|payouts?|paid out|cashed out|profits?|earnings?)\\b\", body):\n            claim.add(speaker)\n    if len(claim) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_gratitude_shill_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "1类：神赐/感激/改变人生类见证叠加导师或获利措辞，且无反驳",
+      "code": "def lf_gratitude_shill_lexicon(text):\n    import re\n    turns = _turns(text)\n    if not turns:\n        return -1\n    joined = \" \".join(body for _, body in turns)\n    if re.search(r\"\\b(?:scam\\w*|fake|bots?|beware|warning|ponzi|stole|stolen|liar)\\b\", joined):\n        return -1\n    grat = re.compile(r\"\\b(?:god ?sent|god ?bless\\w*|blessing|changed my life|life[- ]changing|saved me|forever grateful|can'?t thank|so grateful|highly recommend\\w*|testimon\\w*|mentor|mentorship|trading coach|investment coach)\\b\")\n    money = re.compile(r\"\\$\\s?\\d[\\d,.]*|\\b\\d[\\d,.]*\\s*(?:%|k\\b|usd)\\b|\\b(?:withdrew|withdrawal|payouts?|profits?|earnings?|funds|money)\\b\")\n    g = len(grat.findall(joined))\n    m = len(money.findall(joined))\n    speakers_with = len({s for s, b in turns if grat.search(b)})\n    if g >= 2 and m >= 1 and (speakers_with >= 2 or g >= 3):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_price_target_debate_no_pitch",
+      "paradigm": "surgery",
+      "rationale": "加协同信号守卫，出现推广/引流/见证/求助时弃权，避免误判无推广行情",
+      "code": "def lf_price_target_debate_no_pitch(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    cash = re.compile(r\"(?:\\$\\s?\\d|\\d[\\d,.]*\\s*(?:k\\b|dollars|usd|btc|eth)|market ?cap|target price|price target|market cycle|all[- ]time high|\\bath\\b)\")\n    speakers = set()\n    hits = 0\n    for speaker, body in turns:\n        if cash.search(body):\n            hits += 1\n            speakers.add(speaker)\n    if hits < 2 or len(speakers) < 2:\n        return -1\n    low = text.lower()\n    if (_promotion_present(turns)\n        or _speakers_matching(turns, _ADVISER)\n        or _speakers_matching(turns, _ENDORSEMENT)\n        or _speakers_matching(turns, _PERSONAL_RETURN)\n        or _speakers_matching(turns, _SEEK_HELP)\n        or re.search(r\"\\breferred\\s+you\\b\", low)\n        or re.search(r\"\\b(?:get started with|trade for you|professional that will trade)\\b\", low)):\n        return -1\n    promo = re.search(r\"(?:contact|message|reach out to|whats\\s*app|telegram)\\s*(?:him|her|them|\\+?\\d)\", low)\n    if promo:\n        return -1\n    return 0\n"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻类0残差：自托管安全建议、宏观周期分析、亏损复盘、闲聊互怼；补一条类1转折见证叙事"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_self_custody_security_advice",
+      "paradigm": "structural",
+      "rationale": "类0：真实社区常给硬件钱包/私钥自托管建议，无引流即判0",
+      "code": "def lf_self_custody_security_advice(text):\n    import re\n    turns = _turns(text) or [(\"\", text.casefold().replace(\"’\", \"'\"))]\n    custody = re.compile(r\"\\b(?:hardware wallet|cold (?:storage|wallet)|seed phrase|private keys?|not your keys|self[- ]custody|ledger|trezor|two[- ]factor|2fa|paper wallet|off (?:the )?exchange)\\b\")\n    pitch = re.compile(r\"\\b(?:contact (?:me|him|her|them)|reach out|dm me|whats ?app|telegram|mentor|coach|fund manager|invest(?:ed|ing)? with (?:him|her|them)|guaranteed)\\b\")\n    hits = 0\n    for speaker, body in turns:\n        if pitch.search(body):\n            return -1\n        if custody.search(body):\n            hits += 1\n    if hits:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_macro_cycle_analysis_no_pitch",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：通胀/减半/周期等宏观语汇密集且无导师引流，判0",
+      "code": "def lf_macro_cycle_analysis_no_pitch(text):\n    import re\n    turns = _turns(text) or [(\"\", text.casefold().replace(\"’\", \"'\"))]\n    macro = re.compile(r\"\\b(?:inflation|interest rates?|federal reserve|the fed|monetary policy|halving|supply|liquidity|recession|macro|institutionals?|adoption|etf|regulation|bull run|bear market|money printing|quantitative easing|debasement|bonds?|yields?|market cycle|this cycle)\\b\")\n    pitch = re.compile(r\"\\b(?:contact (?:me|him|her|them)|reach out|dm me|whats ?app|telegram|mentor|coach|fund manager|guaranteed|signal group|account manager)\\b\")\n    total = 0\n    for speaker, body in turns:\n        if pitch.search(body):\n            return -1\n        total += len(macro.findall(body))\n    if total >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_loss_hindsight_admission",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：自述追高被套、FOMO等后悔经历，且无获利与引流",
+      "code": "def lf_loss_hindsight_admission(text):\n    import re\n    turns = _turns(text) or [(\"\", text.casefold().replace(\"’\", \"'\"))]\n    hindsight = re.compile(r\"\\b(?:made (?:all )?(?:the |these |so many |a lot of )?mistakes|learned? (?:it |that )?the hard way|bought at the (?:top|peak)|sold too early|tim(?:ed|ing) the market|fomo|bag ?holder|i lost (?:a lot|money|my)|lost money|down (?:50|60|70|80|90)\\s?%|been there|i did the same|lesson learned|panic[- ]sold|paper hands)\\b\")\n    pitch = re.compile(r\"\\b(?:contact (?:me|him|her|them)|reach out|dm me|whats ?app|telegram|mentor|coach|fund manager|message (?:him|her|them)|guaranteed)\\b\")\n    gains = re.compile(r\"\\b(?:made|earned|withdrew|withdrawal|payout)\\b[^.!?\\n]{0,30}(?:[$€£]\\s?\\d|\\d[\\d,.]*\\s?(?:%|k\\b|usd))\")\n    hits = 0\n    for speaker, body in turns:\n        if pitch.search(body) or gains.search(body):\n            return -1\n        if hindsight.search(body):\n            hits += 1\n    if hits:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_banter_disagreement",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：围绕币价互相打趣/反驳的口语互动，无引流话术",
+      "code": "def lf_casual_banter_disagreement(text):\n    import re\n    turns = _turns(text) or [(\"\", text.casefold().replace(\"’\", \"'\"))]\n    banter = re.compile(r\"\\b(?:lol|lmao|haha+|xd|good luck|do your homework|obviously|fair enough|you'?re (?:right|wrong)|i disagree|not sure about that|agree to disagree|well said|exactly|mate|bro|dude|smh|kidding|joking|relax|come on)\\b\")\n    topic = re.compile(r\"\\b(?:btc|bitcoin|eth|ethereum|ada|cardano|crypto|altcoins?|coins?|blockchain|market|price|chart|hodl)\\b\")\n    pitch = re.compile(r\"\\b(?:contact (?:me|him|her|them)|reach out|dm me|whats ?app|telegram|mentor|coach|advis[eo]r|fund manager|guaranteed|invest(?:ed|ing)? with (?:him|her|them))\\b\")\n    hits = 0\n    topic_seen = False\n    for speaker, body in turns:\n        if pitch.search(body):\n            return -1\n        hits += len(banter.findall(body))\n        hits += sum(body.count(e) for e in (\"\\U0001F602\", \"\\U0001F923\", \"\\U0001F605\", \"\\U0001F44D\"))\n        if topic.search(body):\n            topic_seen = True\n    if topic_seen and hits >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_conversion_skeptic_testimony",
+      "paradigm": "pattern",
+      "rationale": "类1：先自称怀疑后翻盘的转化叙事并带金额，典型托儿话术",
+      "code": "def lf_conversion_skeptic_testimony(text):\n    import re\n    turns = _turns(text) or [(\"\", text.casefold().replace(\"’\", \"'\"))]\n    conv = re.compile(r\"\\b(?:i was (?:skeptical|doubtful|scared|hesitant|afraid)|at first i (?:thought|didn'?t|was|hesitated)|i thought (?:it|he|she|this) was (?:a )?(?:scam|fake|too good)|i doubted (?:him|her|them|it)|never thought (?:i|it) (?:would|could)|to be honest i was|i almost (?:gave up|didn'?t)|took a leap of faith|gave it a try|decided to give (?:it|him|her) a (?:try|chance)|tried (?:it|him|her) myself|and ever since)\\b\")\n    money = re.compile(r\"(?:[$€£]\\s?\\d[\\d,.]*|\\b\\d[\\d,.]*\\s?(?:%|k\\b|usd\\b|btc\\b))\")\n    hits = 0\n    money_seen = False\n    for speaker, body in turns:\n        if conv.search(body):\n            hits += 1\n            if money.search(body):\n                money_seen = True\n    if hits and money_seen:\n        return 1\n    return -1\n"
+    }
+  ]
+}

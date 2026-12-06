@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补足ham日常私聊与确认短句，并用premium-rate、长促销数字结构覆盖spam",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_long_promo_digits",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "长文本多数字且多促销词，判spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_chat",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "第一人称/聊天词多且无促销词和数字，判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_short_ack",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "极短确认、附和或道谢，判ham"
+    }
+  ]
+}

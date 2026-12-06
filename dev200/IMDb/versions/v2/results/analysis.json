@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 双类均衡：长文尾部加权净极性、末段转折裁定、判词短语互补覆盖；PrecisionSurgeon: 两LF删后均降分，改为补否定/转折与他片语境守卫收紧边界",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_netpolarity_tail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面簇：尾部加权净正分，抓结尾褒扬型长评"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_netpolarity_tail",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面簇：正文+后38%尾部加权净负分，覆盖长评"
+    },
+    {
+      "action": "add",
+      "target": "lf_contrast_last_clause",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "混合评：转折/总结词后末段极性裁定最终态度"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_skip_verdict",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负面簇：劝阻/放弃类终结判词短语，高精度"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_strong_endorse",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "正面簇：值得看/必看/多年最佳等推荐判词"
+    }
+  ]
+}

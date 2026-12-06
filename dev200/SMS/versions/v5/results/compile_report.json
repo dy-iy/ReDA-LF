@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.764147,
+  "compiled_q": 0.794872,
+  "delta_q": 0.030725,
+  "parent_obj": 0.746212,
+  "compiled_obj": 0.781938,
+  "delta_obj": 0.035726,
+  "fold_mean": 0.796695,
+  "fold_std": 0.049593,
+  "train_conflict": 0.01072,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_commercial_disclosure",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "商业披露/订阅/退订/费率提示，补获披露型垃圾"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_logistics_place",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "等待/地点/接送等私人安排，无数字推广则ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_casual_imperative_advice",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "随意祈使/建议句，排除推广词，覆盖个人叮嘱ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_casual_greeting_tc",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "gud/good问候与tc/gn收尾，覆盖寒暄类ham"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_commercial_disclosure:4",
+      "action": "add",
+      "target": "lf_spam_commercial_disclosure",
+      "marginal_delta_obj": 0.023184,
+      "marginal_delta_q": 0.019231,
+      "cumulative_delta_q": 0.019231
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_logistics_place:3",
+      "action": "add",
+      "target": "lf_ham_personal_logistics_place",
+      "marginal_delta_obj": 0.005039,
+      "marginal_delta_q": 0.005747,
+      "cumulative_delta_q": 0.024978
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_imperative_advice:1",
+      "action": "add",
+      "target": "lf_ham_casual_imperative_advice",
+      "marginal_delta_obj": 0.003799,
+      "marginal_delta_q": 0.002874,
+      "cumulative_delta_q": 0.027851
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_greeting_tc:2",
+      "action": "add",
+      "target": "lf_ham_casual_greeting_tc",
+      "marginal_delta_obj": 0.003704,
+      "marginal_delta_q": 0.002874,
+      "cumulative_delta_q": 0.030725
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_self_uncertainty_reflection:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_self_uncertainty_reflection",
+      "paradigm": "lexicon_balance",
+      "rationale": "第一人称+反思/不确定词，覆盖私人长文本ham",
+      "selected": false,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": 0.0,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 54,
+      "train_new_cov_hits": 4,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_imperative_advice:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_casual_imperative_advice",
+      "paradigm": "pattern",
+      "rationale": "随意祈使/建议句，排除推广词，覆盖个人叮嘱ham",
+      "selected": true,
+      "atomic_delta_q": 0.002874,
+      "atomic_delta_obj": 0.003379,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 61,
+      "train_new_cov_hits": 10,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_greeting_tc:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_casual_greeting_tc",
+      "paradigm": "pattern",
+      "rationale": "gud/good问候与tc/gn收尾，覆盖寒暄类ham",
+      "selected": true,
+      "atomic_delta_q": 0.002874,
+      "atomic_delta_obj": 0.003379,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 81,
+      "train_new_cov_hits": 26,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_logistics_place:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_logistics_place",
+      "paradigm": "structural",
+      "rationale": "等待/地点/接送等私人安排，无数字推广则ham",
+      "selected": true,
+      "atomic_delta_q": 0.005747,
+      "atomic_delta_obj": 0.005699,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 96,
+      "train_new_cov_hits": 29,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_commercial_disclosure:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_commercial_disclosure",
+      "paradigm": "structural",
+      "rationale": "商业披露/订阅/退订/费率提示，补获披露型垃圾",
+      "selected": true,
+      "atomic_delta_q": 0.019231,
+      "atomic_delta_obj": 0.023184,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 30,
+      "train_new_cov_hits": 3,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

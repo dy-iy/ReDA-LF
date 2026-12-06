@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham休闲短句、日常采买与号码分享，兼补spam铃声/短码推广。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_short_ack_casual",
+      "paradigm": "pattern",
+      "rationale": "ham极短确认/语气词，排除促销与数字",
+      "code": "def lf_ham_short_ack_casual(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 45:\n        return -1\n    if re.search(r'\\b(free|win|prize|offer|claim|txt|reply|call now|subscribe|ringtone|sony|voucher)\\b', t):\n        return -1\n    if re.search(r'\\d{4,}', t):\n        return -1\n    if re.search(r'\\b(ok|okay|aight|yeah|yep|nope|nah|lol|haha|hehe|lor|lah)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_everyday_logistics",
+      "paradigm": "structural",
+      "rationale": "ham日常食物采买聊天，排除促销词",
+      "code": "def lf_ham_everyday_logistics(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|prize|claim|win|winner|offer|subscribe|ringtone|voucher|txt|reply|call now|unlimited|promo)\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    daily = re.search(r'\\b(pizza|food|hungry|egg|eggs|bowls?|shelf|dinner|lunch|breakfast|cook|cooking|eat|eating|mum|mom|dad|shop|market|buy|bought)\\b', t)\n    chat = re.search(r'\\b(i|me|my|we|you|your|wanna|just|some|bit|there|only|left|check)\\b', t)\n    if daily and chat:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_contact_number_request",
+      "paradigm": "structural",
+      "rationale": "ham互问号码/地址/约联系，排除推广",
+      "code": "def lf_ham_contact_number_request(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if re.search(r'\\b(prize|free|win|winner|claim|offer|subscribe|ringtone|voucher|premium|reply|call now|unlimited|msg)\\b', t):\n        return -1\n    if re.search(r'\\b(my number|this is my number|phone number|new number|send me|text me|drop me a text|ring me|address)\\b', t):\n        if re.search(r'\\b(i|me|my|you|your|we|pls|please|when|bored|working)\\b', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_ringtone_gadget_offer",
+      "paradigm": "pattern",
+      "rationale": "spam铃声/掌上设备/免费促销加回复动作",
+      "code": "def lf_spam_ringtone_gadget_offer(text):\n    import re\n    t = text.lower()\n    strong = re.search(r'\\b(ringtone|ringtones|handset|camcorder|polyphonic|wallpaper|logo|games?|unlimited|prize|win|winner|voucher|subscription)\\b', t)\n    action = re.search(r'\\b(reply|txt|text|call|sms|send|download|order)\\b', t)\n    if strong and action:\n        return 1\n    if re.search(r'\\bfree\\b', t) and action and re.search(r'\\b(msg|sms|txt|ringtone|offer|prize|win|download|subscription|popcorn|ticket)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_shortcode_cta",
+      "paradigm": "structural",
+      "rationale": "spam短码回复、0800或回拨电话的促销结构",
+      "code": "def lf_spam_shortcode_cta(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(text|txt|reply|sms|send)\\s+[a-z0-9]{1,12}\\s+to\\s+\\d{4,}\\b', t):\n        return 1\n    if re.search(r'\\b(call|ring)\\s+(now\\s+)?\\d{5,}\\b', t):\n        if re.search(r'\\b(free|offer|prize|win|ringtone|unlimited|mins|minutes|network|subscription|order|claim)\\b', t):\n            return 1\n    if re.search(r'\\b0800\\d{5,}\\b', t) and re.search(r'\\b(free|call|reply|txt|text|offer|prize|win|ringtone)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

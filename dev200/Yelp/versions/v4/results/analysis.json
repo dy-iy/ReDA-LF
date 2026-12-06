@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 靶向负类服务拒绝/价值后悔与正类热情背书，采用语篇净极性+模式；PrecisionSurgeon: 对低覆盖且删后涨分的正产品LF给删除/收紧；对高覆盖好评LF补最终否定守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_service_denial_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类服务拒绝/等待投诉模式，覆盖结构簇"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_product",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删后delta_q为正，精度低覆盖小，优先删除"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_praise_lexicon",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补不再来/差评收尾/低预期守卫，保留高覆盖"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_enthusiasm_density",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类热情密度+感叹，覆盖短评积极"
+    }
+  ]
+}

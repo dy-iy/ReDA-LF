@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补召回ham为主，兼顾spam：3条ham语用/情感/闲聊，2条spam付费与促销CTA。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "闲聊口语词多且无促销词，覆盖ham残差。",
+      "code": "def lf_casual_net(text):\n    import re\n    t = text.lower()\n    casual = [\"i'm\",\"i'll\",\"i've\",\"im\",\"i am\",\"just\",\"ok\",\"okay\",\"love\",\"babe\",\"baby\",\"hey\",\"lol\",\"haha\",\"ur\",\"u\",\"my\",\"me\",\"we\",\"you\",\"gonna\",\"wanna\",\"cant\",\"can't\",\"dont\",\"don't\",\"thanks\",\"thank you\",\"see you\",\"miss\",\"wait\",\"come\",\"home\",\"today\",\"tomorrow\"]\n    promo = [\"free\",\"prize\",\"award\",\"cash\",\"claim\",\"selected\",\"chosen\",\"urgent\",\"offer\",\"ringtone\",\"subscribe\",\"unsubscribe\",\"stop\",\"mobile\",\"customer\",\"holiday\",\"complimentary\",\"win\",\"won\",\"p/min\",\"pobox\"]\n    c = 0\n    for w in casual:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            c += 1\n    p = 0\n    for w in promo:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            p += 1\n    if c >= 2 and p == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_affection_chat",
+      "paradigm": "pattern",
+      "rationale": "亲密/思念词覆盖ham情感闲聊，边界清晰。",
+      "code": "def lf_affection_chat(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(babe|baby|honey|darling|sweetheart|love you|miss you|miss u|kiss|hug|lonely)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_premium_number",
+      "paradigm": "pattern",
+      "rationale": "高价号/短码/回拨指令，瞄准spam付费引流。",
+      "code": "def lf_premium_number(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b090\\d{7,}\\b', t):\n        return 1\n    if re.search(r'\\bcosts?\\s*\\d{1,3}\\s*p\\s*/?\\s*min\\b', t):\n        return 1\n    if re.search(r'\\bp/min\\b', t):\n        return 1\n    if re.search(r'\\bpobox\\b', t):\n        return 1\n    if re.search(r'\\b(text|reply|send)\\s+\\w+\\s+to\\s+\\d{4,6}\\b', t):\n        return 1\n    if re.search(r'\\b(call|ring)\\s+0\\d{9,}\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_cta",
+      "paradigm": "structural",
+      "rationale": "促销词与行动指令共现，覆盖spam中奖引流。",
+      "code": "def lf_promo_cta(text):\n    import re\n    t = text.lower()\n    promo = r'\\b(free|complimentary|award|cash|prize|win|won|selected|chosen|urgent|offer|holiday|ringtone|sex|explicit|adult|mobile|customer|collection|claim)\\b'\n    cta = r'\\b(call|ring|reply|text|send|claim|collect|go to|now|urgent|download|subscribe)\\b'\n    if re.search(promo, t) and re.search(cta, t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_feedback",
+      "paradigm": "structural",
+      "rationale": "第一二人称加反馈/时间词且无促销，补ham。",
+      "code": "def lf_personal_feedback(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|prize|award|cash|claim|selected|chosen|urgent|offer|ringtone|subscribe|unsubscribe|stop|mobile|customer|holiday|complimentary|sex|explicit|p/min|pobox)\\b', t):\n        return -1\n    if re.search(r'\\b(i|i\\'m|i\\'ll|im|we|you|ur|u)\\b', t) and re.search(r'\\b(said|thought|like|good|come|day|wait|ok|okay|just|today|tomorrow|home)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

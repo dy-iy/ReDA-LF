@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补0类漏召：有机行情辩论、加密怀疑、多人分歧；1类补职业操盘引流与代币合约炒作。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_organic_ticker_debate_zero",
+      "paradigm": "structural",
+      "rationale": "多人围绕BTC/ADA等做行情、基本面辩论且无引流推广时判0。",
+      "code": "def lf_organic_ticker_debate_zero(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    if _testimonial_speakers(turns) or _speakers_matching(turns, _REFERRAL) or _speakers_matching(turns, _CONTACT_CHANNEL):\n        return -1\n    broad_promo = re.compile(r'\\b(?:investment opportunity|dm|inbox|message me|contact me|telegram|whatsapp|mentor|coach|advis[eo]r|account manager|fund manager|help me trade|trade for me|trade on my behalf)\\b')\n    if _speakers_matching(turns, broad_promo):\n        return -1\n    asset = re.compile(r'\\b(?:btc|bitcoin|eth|ethereum|ada|cardano|solana|xrp|ripple|doge|altcoins?|crypto|stocks?)\\b')\n    market = re.compile(r'\\b(?:price|market|bull|bear|cycle|halving|resistance|support|inflation|institutional|adoption|upgrade|fundamentals?|valuation|cap|volume|etf|whale|liquidity)\\b')\n    reasoning = re.compile(r'\\b(?:because|actually|disagree|wrong|not true|think|believe|fundamentals?|valuation|speculative|adoption|price action|long[- ]term|short[- ]term|says?|said|maybe|however|but)\\b')\n    asset_speakers = _speakers_matching(turns, asset)\n    market_speakers = _speakers_matching(turns, market)\n    reason_speakers = _speakers_matching(turns, reasoning)\n    if len(asset_speakers) < 2 or len(market_speakers) < 2 or len(reason_speakers) < 2:\n        return -1\n    total_assets = sum(len(asset.findall(body)) for _, body in turns)\n    total_market = sum(len(market.findall(body)) for _, body in turns)\n    if total_assets >= 4 and total_market >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_crypto_skepticism_debate_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "多人对加密资产内在价值、泡沫、投机性展开怀疑辩论且无引流时判0。",
+      "code": "def lf_crypto_skepticism_debate_zero(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    promo = re.compile(r'\\b(?:contact|message|dm|inbox|telegram|whatsapp|mentor|coach|financial advis[eo]r|account manager|fund manager|trade for me|trade on my behalf|invest with (?:him|her|them)|she helped|he helped|withdrew|made (?:me )?\\$)\\b')\n    if _testimonial_speakers(turns) or _speakers_matching(turns, _REFERRAL) or _speakers_matching(turns, promo):\n        return -1\n    organic = re.compile(r'\\b(?:ponzi|greater fool|imaginary value|intrinsic value|backed by nothing|not backed|speculative|gambling|hype|bubble|tulip|cult|no fundamentals|faith|religion|not real|risky|worthless)\\b')\n    debate = re.compile(r'\\b(?:think|believe|agree|disagree|actually|because|however|but|said|says|maybe|value|asset|market|investment|money)\\b')\n    s1 = _speakers_matching(turns, organic)\n    s2 = _speakers_matching(turns, debate)\n    if len(s1) < 2 or len(s2) < 2:\n        return -1\n    hits = sum(len(organic.findall(body)) for _, body in turns)\n    if hits >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_multi_speaker_disagreement_zero",
+      "paradigm": "structural",
+      "rationale": "至少三人围绕同一资产/市场互相反驳、无引流或背书时判0。",
+      "code": "def lf_multi_speaker_disagreement_zero(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    if _testimonial_speakers(turns) or _speakers_matching(turns, _REFERRAL) or _speakers_matching(turns, _CONTACT_CHANNEL):\n        return -1\n    promo = re.compile(r'\\b(?:mentor|coach|financial advis[eo]r|account manager|fund manager|trade for me|trade on my behalf|dm|inbox|telegram|whatsapp|guaranteed profit|profit guaranteed)\\b')\n    if _speakers_matching(turns, promo):\n        return -1\n    topic = re.compile(r'\\b(?:btc|bitcoin|eth|ethereum|ada|cardano|solana|xrp|crypto|stock|market|price|inflation|dollar|asset|investment|portfolio)\\b')\n    disagree = re.compile(r'\\b(?:i disagree|you.re wrong|that.s (?:wrong|not true|false)|not true|incorrect|nonsense|actually|do your homework|good luck|however|but|lol|xD)\\b')\n    topic_speakers = _speakers_matching(turns, topic)\n    dis_speakers = _speakers_matching(turns, disagree)\n    if len(topic_speakers) >= 3 and len(dis_speakers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_professional_trader_help_chain",
+      "paradigm": "structural",
+      "rationale": "求助找到职业操盘手/基金经理代管账户，并有回复推荐或见证时判1。",
+      "code": "def lf_professional_trader_help_chain(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    help_re = re.compile(r'\\b(?:please (?:someone|how)|i (?:have )?lost|need help|secure online investment platform|live trade|demo trade|trade on my behalf|trade for me|managed account)\\b')\n    service_re = re.compile(r'\\b(?:professional trader|fund manager|account manager|trading services|expert trader|managed (?:my |your )?account|trade (?:on|for) my behalf|assist(?:ing|ed)? me|handle my account)\\b')\n    endorse_re = re.compile(r'\\b(?:i tried|i contacted|she (?:helped|responded|is)|he (?:helped|responded|is)|best strategy|guaranteed|maximum profit|good suggestions|recommend(?:ed)?|benefited from)\\b')\n    help_s = _speakers_matching(turns, help_re)\n    service_s = _speakers_matching(turns, service_re)\n    endorse_s = _speakers_matching(turns, endorse_re)\n    if help_s and service_s and len(help_s | service_s | endorse_s) >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_token_contract_hype_chain",
+      "paradigm": "pattern",
+      "rationale": "多人围绕新代币、合约地址喊百倍/问购买并互相抬轿时判1。",
+      "code": "def lf_token_contract_hype_chain(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    contract = re.compile(r'\\b0x[a-f0-9]{20,}\\b|\\b(?:contract address|token address)\\b')\n    hype = re.compile(r'\\b(?:token|coin|presale|airdrop|gem|moonshot|100x|200x|500x|1000x|next big|best new|long term project|pump)\\b')\n    buy = re.compile(r'\\b(?:how (?:do|can|to) (?:i )?buy|where (?:do|can) i buy|tell me how to buy|send me the link)\\b')\n    endorse = re.compile(r'\\b(?:expecting|impressed by|i bought|i invested|loading up|about to explode|will explode|to the moon|don.t miss|buy now)\\b')\n    warn = re.compile(r'\\b(?:it.s a scam|it is a scam|do not buy|don.t buy|don.t do it|pump and dump|they dump|plunges|worthless)\\b')\n    contract_s = _speakers_matching(turns, contract)\n    hype_s = _speakers_matching(turns, hype)\n    buy_s = _speakers_matching(turns, buy)\n    endorse_s = _speakers_matching(turns, endorse)\n    if contract_s and hype_s:\n        return 1\n    active = hype_s | buy_s | endorse_s\n    if hype_s and (buy_s or endorse_s) and len(active) >= 2:\n        if not warn.search(text) or len(hype_s) >= 2:\n            return 1\n    return -1\n"
+    }
+  ]
+}

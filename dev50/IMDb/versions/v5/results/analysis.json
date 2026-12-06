@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补正类尾部结论与全篇净极性；用浪费/弃看语用模式补负类残差；PrecisionSurgeon: 收紧推荐LF的替代/反事实守卫；修复终句LF否定与强负短语误判",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_struct_final_sentence_verdict",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "否定负词不翻正，加入强负尾句与反事实守卫"
+    },
+    {
+      "action": "add",
+      "target": "lf_pat_neg_waste_time_money",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "浪费钱/时间与后悔短语，精准负类信号"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除他片推荐与反事实语境，避免误报正面"
+    }
+  ]
+}

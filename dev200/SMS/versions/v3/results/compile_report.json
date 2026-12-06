@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.624005,
+  "compiled_q": 0.741158,
+  "delta_q": 0.117153,
+  "parent_obj": 0.612992,
+  "compiled_obj": 0.732534,
+  "delta_obj": 0.119543,
+  "fold_mean": 0.742325,
+  "fold_std": 0.032483,
+  "train_conflict": 0.01006,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_ringtone_gadget_offer",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "spam铃声/掌上设备/免费促销加回复动作"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_short_ack_casual",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "ham极短确认/语气词，排除促销与数字"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_everyday_logistics",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "ham日常食物采买聊天，排除促销词"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_contact_number_request",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "ham互问号码/地址/约联系，排除推广"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_ringtone_gadget_offer:3",
+      "action": "add",
+      "target": "lf_spam_ringtone_gadget_offer",
+      "marginal_delta_obj": 0.074385,
+      "marginal_delta_q": 0.076923,
+      "cumulative_delta_q": 0.076923
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_short_ack_casual:0",
+      "action": "add",
+      "target": "lf_ham_short_ack_casual",
+      "marginal_delta_obj": 0.023481,
+      "marginal_delta_q": 0.020115,
+      "cumulative_delta_q": 0.097038
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_everyday_logistics:1",
+      "action": "add",
+      "target": "lf_ham_everyday_logistics",
+      "marginal_delta_obj": 0.015354,
+      "marginal_delta_q": 0.014368,
+      "cumulative_delta_q": 0.111406
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_contact_number_request:2",
+      "action": "add",
+      "target": "lf_ham_contact_number_request",
+      "marginal_delta_obj": 0.006323,
+      "marginal_delta_q": 0.005747,
+      "cumulative_delta_q": 0.117153
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_short_ack_casual:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_short_ack_casual",
+      "paradigm": "pattern",
+      "rationale": "ham极短确认/语气词，排除促销与数字",
+      "selected": true,
+      "atomic_delta_q": 0.020115,
+      "atomic_delta_obj": 0.022458,
+      "valid_hits": 10,
+      "valid_correct": 10,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 233,
+      "train_new_cov_hits": 108,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_everyday_logistics:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_everyday_logistics",
+      "paradigm": "structural",
+      "rationale": "ham日常食物采买聊天，排除促销词",
+      "selected": true,
+      "atomic_delta_q": 0.014368,
+      "atomic_delta_obj": 0.013743,
+      "valid_hits": 12,
+      "valid_correct": 12,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 179,
+      "train_new_cov_hits": 59,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_contact_number_request:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_contact_number_request",
+      "paradigm": "structural",
+      "rationale": "ham互问号码/地址/约联系，排除推广",
+      "selected": true,
+      "atomic_delta_q": 0.005747,
+      "atomic_delta_obj": 0.005584,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 56,
+      "train_new_cov_hits": 26,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_ringtone_gadget_offer:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_ringtone_gadget_offer",
+      "paradigm": "pattern",
+      "rationale": "spam铃声/掌上设备/免费促销加回复动作",
+      "selected": true,
+      "atomic_delta_q": 0.076923,
+      "atomic_delta_obj": 0.074385,
+      "valid_hits": 16,
+      "valid_correct": 16,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 212,
+      "train_new_cov_hits": 57,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_shortcode_cta:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_shortcode_cta",
+      "paradigm": "structural",
+      "rationale": "spam短码回复、0800或回拨电话的促销结构",
+      "selected": false,
+      "atomic_delta_q": 0.038462,
+      "atomic_delta_obj": 0.032846,
+      "valid_hits": 13,
+      "valid_correct": 13,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 211,
+      "train_new_cov_hits": 39,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

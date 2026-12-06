@@ -1,0 +1,198 @@
+{
+  "parent_q": 0.458198,
+  "compiled_q": 0.564529,
+  "delta_q": 0.106331,
+  "parent_obj": 0.436648,
+  "compiled_obj": 0.551137,
+  "delta_obj": 0.114488,
+  "fold_mean": 0.565694,
+  "fold_std": 0.051341,
+  "train_conflict": 0.01115,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_multi_speaker_disagreement_zero",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "至少三人围绕同一资产/市场互相反驳、无引流或背书时判0。"
+    },
+    {
+      "action": "add",
+      "target": "lf_professional_trader_help_chain",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "求助找到职业操盘手/基金经理代管账户，并有回复推荐或见证时判1。"
+    },
+    {
+      "action": "add",
+      "target": "lf_organic_ticker_debate_zero",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "多人围绕BTC/ADA等做行情、基本面辩论且无引流推广时判0。"
+    },
+    {
+      "action": "add",
+      "target": "lf_token_contract_hype_chain",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "多人围绕新代币、合约地址喊百倍/问购买并互相抬轿时判1。"
+    },
+    {
+      "action": "add",
+      "target": "lf_crypto_skepticism_debate_zero",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "多人对加密资产内在价值、泡沫、投机性展开怀疑辩论且无引流时判0。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_multi_speaker_disagreement_zero:2",
+      "action": "add",
+      "target": "lf_multi_speaker_disagreement_zero",
+      "marginal_delta_obj": 0.063888,
+      "marginal_delta_q": 0.056412,
+      "cumulative_delta_q": 0.056412
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_professional_trader_help_chain:3",
+      "action": "add",
+      "target": "lf_professional_trader_help_chain",
+      "marginal_delta_obj": 0.031268,
+      "marginal_delta_q": 0.034091,
+      "cumulative_delta_q": 0.090503
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_organic_ticker_debate_zero:0",
+      "action": "add",
+      "target": "lf_organic_ticker_debate_zero",
+      "marginal_delta_obj": 0.010088,
+      "marginal_delta_q": 0.008929,
+      "cumulative_delta_q": 0.099432
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_token_contract_hype_chain:4",
+      "action": "add",
+      "target": "lf_token_contract_hype_chain",
+      "marginal_delta_obj": 0.002875,
+      "marginal_delta_q": 0.002435,
+      "cumulative_delta_q": 0.101867
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_crypto_skepticism_debate_zero:1",
+      "action": "add",
+      "target": "lf_crypto_skepticism_debate_zero",
+      "marginal_delta_obj": 0.006369,
+      "marginal_delta_q": 0.004464,
+      "cumulative_delta_q": 0.106331
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_organic_ticker_debate_zero:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_organic_ticker_debate_zero",
+      "paradigm": "structural",
+      "rationale": "多人围绕BTC/ADA等做行情、基本面辩论且无引流推广时判0。",
+      "selected": true,
+      "atomic_delta_q": 0.007711,
+      "atomic_delta_obj": 0.005358,
+      "valid_hits": 11,
+      "valid_correct": 9,
+      "valid_wrong": 2,
+      "valid_precision": 0.8182,
+      "train_hits": 41,
+      "train_new_cov_hits": 14,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_crypto_skepticism_debate_zero:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_crypto_skepticism_debate_zero",
+      "paradigm": "lexicon_balance",
+      "rationale": "多人对加密资产内在价值、泡沫、投机性展开怀疑辩论且无引流时判0。",
+      "selected": true,
+      "atomic_delta_q": 0.008929,
+      "atomic_delta_obj": 0.011618,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 3,
+      "train_new_cov_hits": 1,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_multi_speaker_disagreement_zero:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_multi_speaker_disagreement_zero",
+      "paradigm": "structural",
+      "rationale": "至少三人围绕同一资产/市场互相反驳、无引流或背书时判0。",
+      "selected": true,
+      "atomic_delta_q": 0.056412,
+      "atomic_delta_obj": 0.063888,
+      "valid_hits": 32,
+      "valid_correct": 26,
+      "valid_wrong": 6,
+      "valid_precision": 0.8125,
+      "train_hits": 93,
+      "train_new_cov_hits": 57,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_professional_trader_help_chain:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_professional_trader_help_chain",
+      "paradigm": "structural",
+      "rationale": "求助找到职业操盘手/基金经理代管账户，并有回复推荐或见证时判1。",
+      "selected": true,
+      "atomic_delta_q": 0.034091,
+      "atomic_delta_obj": 0.030966,
+      "valid_hits": 29,
+      "valid_correct": 29,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 91,
+      "train_new_cov_hits": 11,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_token_contract_hype_chain:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_token_contract_hype_chain",
+      "paradigm": "pattern",
+      "rationale": "多人围绕新代币、合约地址喊百倍/问购买并互相抬轿时判1。",
+      "selected": true,
+      "atomic_delta_q": 0.002435,
+      "atomic_delta_obj": 0.002762,
+      "valid_hits": 16,
+      "valid_correct": 14,
+      "valid_wrong": 2,
+      "valid_precision": 0.875,
+      "train_hits": 56,
+      "train_new_cov_hits": 17,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差短闲聊簇：表情/方言/确认/健康/口语，补无推广短句覆盖"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_emoticon_light",
+      "paradigm": "structural",
+      "rationale": "短消息含表情符号且无数字/链接/促销词，投ham",
+      "code": "def lf_ham_emoticon_light(text):\n    import re\n    t = text.strip()\n    if not t or len(t) > 80:\n        return -1\n    emoticons = [':)', ':-)', ';)', ';-)', ':D', ':-D', ':P', ':-P', '=)', '=D', '<3', ':/', ':|', ':(', ':-(']\n    if not any(e in t for e in emoticons):\n        return -1\n    if re.search(r'(?i)\\b(free|win|won|prize|claim|offer|call|txt|reply|subscribe|click|www|http|cash|voucher|discount|urgent)\\b', t):\n        return -1\n    if re.search(r'\\d', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_dravidian_chat",
+      "paradigm": "pattern",
+      "rationale": "泰米尔/坎纳达语聊天转写词，个人闲聊投ham",
+      "code": "def lf_ham_dravidian_chat(text):\n    import re\n    t = text.lower()\n    if not t or len(t) > 120:\n        return -1\n    terms = r'\\b(dai|da|yaar|machan|kano|hudgi|bari|ertini|naal|eruku|irukku|iruku|illa|aiyo|paavam|thambi|akka|anna|maga|mone|poda|pannu|vendam|sollu|sollunga|cheyya|cheyyamo|loosu|gud|pataistha|nan)\\b'\n    if not re.search(terms, t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_ack_short",
+      "paradigm": "pattern",
+      "rationale": "纯确认/感谢/问候短句，无推广意图，投ham",
+      "code": "def lf_ham_ack_short(text):\n    import re\n    t = text.strip()\n    if not t or len(t) > 30:\n        return -1\n    if re.search(r'(?i)\\b(free|win|won|prize|claim|offer|call|txt|reply|subscribe|click|www|http|cash|voucher|discount|urgent)\\b', t):\n        return -1\n    if re.search(r'\\d', t):\n        return -1\n    if re.search(r'(?i)^\\s*(ok|okay|k|kk|alright|all right|sure|cool|fine|good|great|nice|thanks|thank you|thx|ty|np|no problem|yeah|yep|ya|yes|yup|haha|lol|see you|see ya|take care|good night|gd nite|good morning|morning|night|bye)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_health_personal",
+      "paradigm": "structural",
+      "rationale": "第一人称健康/服药/休息叙述且无推广词，投ham",
+      "code": "def lf_ham_health_personal(text):\n    import re\n    t = text.lower()\n    if not t or len(t) > 130:\n        return -1\n    if re.search(r'(?i)\\b(free|win|won|prize|claim|offer|txt|reply|subscribe|www|http|com|cash|voucher|discount|urgent|guaranteed)\\b', t):\n        return -1\n    if re.search(r'\\d{3,}|https?://|www\\.', t):\n        return -1\n    health = r'\\b(took|taking|medicine|medication|morphine|tablet|pill|hospital|doctor|nurse|pain|sick|fever|cold|flu|sleep|sleepy|nap|tired|rest|resting|recovering|appointment|checkup|injection|dose)\\b'\n    if not re.search(health, t):\n        return -1\n    first = r'\\b(i|im|ive|my|me|we|our)\\b'\n    if not re.search(first, t) and 'hospital' not in t:\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_casual_marker_short",
+      "paradigm": "structural",
+      "rationale": "短句含日常口语标记且无数字/链接/促销，投ham",
+      "code": "def lf_ham_casual_marker_short(text):\n    import re\n    t = text.strip().lower()\n    if not t or len(t) > 70:\n        return -1\n    if re.search(r'https?://|www\\.|@\\w+', t):\n        return -1\n    if re.search(r'\\d', t):\n        return -1\n    if re.search(r'(?i)\\b(free|win|won|prize|claim|offer|call|txt|text|reply|subscribe|click|urgent|voucher|discount|cash|guaranteed|promo|sale)\\b', t):\n        return -1\n    if len(re.findall(r'\\w+', t)) < 2:\n        return -1\n    markers = r'\\b(just|got|good|time|today|now|back|home|going|went|done|take|took|need|want|love|miss|know|think|see|tomorrow|tonight|morning|night|work|school|college|bus|train|food|eat|drink|sleep|tired|happy|sad|ok|okay|yeah|yes|no)\\b'\n    if not re.search(markers, t):\n        return -1\n    return 0\n"
+    }
+  ]
+}

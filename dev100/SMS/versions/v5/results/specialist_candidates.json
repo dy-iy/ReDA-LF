@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准ham残差：HTML占位符聊天、方言语气词、第一人称观点、道德语录与短确认，全部投ham。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_html_placeholder",
+      "paradigm": "structural",
+      "rationale": "含&lt;/&gt;/&amp;占位符的多为转贴或聊天文本，投ham。",
+      "code": "def lf_ham_html_placeholder(text):\n    t = text.lower()\n    if '&lt;' in t or '&gt;' in t or '&amp;' in t or '&#' in t:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_colloquial_particle",
+      "paradigm": "pattern",
+      "rationale": "lor/lah/leh等东南亚语气词属私人闲聊，投ham。",
+      "code": "def lf_ham_colloquial_particle(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(lor|lah|leh|liao|sial|liow|kan)\\b', t):\n        if not re.search(r'\\b(free|win|prize|claim|subscribe|ringtone|txt|offer|discount)\\b', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_first_person_opinion",
+      "paradigm": "pattern",
+      "rationale": "i think/feel/hope等主观表达属个人交流，投ham。",
+      "code": "def lf_ham_first_person_opinion(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\bi (think|feel|guess|hope|reckon|suppose|believe)\\b\", t):\n        if re.search(r'\\b(free|win|prize|claim|subscribe|offer|discount|buy now|call now)\\b', t):\n            return -1\n        if re.search(r'\\d{4,}', t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_moral_quote_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "含life/people/friend等正向词且无促销词的语录式文本，投ham。",
+      "code": "def lf_ham_moral_quote_net(text):\n    import re\n    t = ' ' + text.lower() + ' '\n    pos = ['life','people','friend','love','heart','smile','happy','together','family','care','help','truth','dream','hope','kind','good','true','best','joy','peace','special','remain']\n    neg = ['free','win','prize','claim','subscribe','ringtone','offer','discount','buy now','call now','txt','reply','cash','voucher','guaranteed','urgent','limited','selected','congratulations','award','bonus','cost','charge','rate']\n    p = 0\n    for w in pos:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            p += 1\n    n = 0\n    for w in neg:\n        if re.search(r'\\b' + re.escape(w) + r'\\b', t):\n            n += 1\n    if p >= 2 and n == 0 and not re.search(r'\\d{4,}', t):\n        if 'http' not in t and 'www.' not in t:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_ack_agreement",
+      "paradigm": "pattern",
+      "rationale": "短确认词(ok/sure/alright等)且无促销无数字，投ham。",
+      "code": "def lf_ham_ack_agreement(text):\n    import re\n    t = text.strip().lower()\n    if len(t) > 40:\n        return -1\n    if re.search(r'\\b(free|win|prize|claim|subscribe|ringtone|txt|offer|discount|buy|reply stop|unsubscribe)\\b', t):\n        return -1\n    if re.search(r'\\d{4,}', t) or 'http' in t or 'www.' in t:\n        return -1\n    if re.search(r'\\b(ok|okay|sure|alright|fine|yup|yeah|yep|cool|great|nice|k)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

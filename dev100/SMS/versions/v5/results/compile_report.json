@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.77763,
+  "compiled_q": 0.823607,
+  "delta_q": 0.045977,
+  "parent_obj": 0.757598,
+  "compiled_obj": 0.804125,
+  "delta_obj": 0.046527,
+  "fold_mean": 0.828105,
+  "fold_std": 0.077054,
+  "train_conflict": 0.00438,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_ack_agreement",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短确认词(ok/sure/alright等)且无促销无数字，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_moral_quote_net",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含life/people/friend等正向词且无促销词的语录式文本，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_html_placeholder",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含&lt;/&gt;/&amp;占位符的多为转贴或聊天文本，投ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_colloquial_particle",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "lor/lah/leh等东南亚语气词属私人闲聊，投ham。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_ack_agreement:4",
+      "action": "add",
+      "target": "lf_ham_ack_agreement",
+      "marginal_delta_obj": 0.019871,
+      "marginal_delta_q": 0.017241,
+      "cumulative_delta_q": 0.017241
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_moral_quote_net:3",
+      "action": "add",
+      "target": "lf_ham_moral_quote_net",
+      "marginal_delta_obj": 0.011195,
+      "marginal_delta_q": 0.011494,
+      "cumulative_delta_q": 0.028736
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_html_placeholder:0",
+      "action": "add",
+      "target": "lf_ham_html_placeholder",
+      "marginal_delta_obj": 0.009405,
+      "marginal_delta_q": 0.011494,
+      "cumulative_delta_q": 0.04023
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_colloquial_particle:1",
+      "action": "add",
+      "target": "lf_ham_colloquial_particle",
+      "marginal_delta_obj": 0.006056,
+      "marginal_delta_q": 0.005747,
+      "cumulative_delta_q": 0.045977
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_html_placeholder:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_html_placeholder",
+      "paradigm": "structural",
+      "rationale": "含&lt;/&gt;/&amp;占位符的多为转贴或聊天文本，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.011494,
+      "atomic_delta_obj": 0.008695,
+      "valid_hits": 6,
+      "valid_correct": 6,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 259,
+      "train_new_cov_hits": 107,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_colloquial_particle:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_colloquial_particle",
+      "paradigm": "pattern",
+      "rationale": "lor/lah/leh等东南亚语气词属私人闲聊，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.005747,
+      "atomic_delta_obj": 0.006405,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 161,
+      "train_new_cov_hits": 54,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_first_person_opinion:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_first_person_opinion",
+      "paradigm": "pattern",
+      "rationale": "i think/feel/hope等主观表达属个人交流，投ham。",
+      "selected": false,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": 0.0,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 96,
+      "train_new_cov_hits": 17,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_moral_quote_net:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_moral_quote_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "含life/people/friend等正向词且无促销词的语录式文本，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.011494,
+      "atomic_delta_obj": 0.011639,
+      "valid_hits": 8,
+      "valid_correct": 8,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 156,
+      "train_new_cov_hits": 25,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_ack_agreement:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_ack_agreement",
+      "paradigm": "pattern",
+      "rationale": "短确认词(ok/sure/alright等)且无促销无数字，投ham。",
+      "selected": true,
+      "atomic_delta_q": 0.017241,
+      "atomic_delta_obj": 0.019871,
+      "valid_hits": 9,
+      "valid_correct": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 229,
+      "train_new_cov_hits": 104,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

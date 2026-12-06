@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 负类聚焦：净极性、明确负向短语、等待/服务投诉；正类：褒义词净分与感叹语气结构",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_never_return_phrase",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "捕获不再回访、不值、别浪费钱等明确负向表态"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_exclaim_enthusiasm",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "感叹号密度+褒义词，匹配短评热烈推荐语用"
+    },
+    {
+      "action": "add",
+      "target": "lf_lb_neg_long_review",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "长评负向词净分，尾部总结段加权，覆盖混合褒贬"
+    }
+  ]
+}

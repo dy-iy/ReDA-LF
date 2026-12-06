@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "类0残差:持币哲学、频道赞赏、反驳辩论、行情犹豫;补类1代管账户话术。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_crypto_holding_philosophy",
+      "paradigm": "pattern",
+      "rationale": "多发言者讨论持币/质押/囤币且无推广引流→类0",
+      "code": "def lf_crypto_holding_philosophy(text):\n    import re\n    turns = _turns(text)\n    if not turns or _promotion_present(turns):\n        return -1\n    hold = re.compile(r'\\b(?:hodl|holding|hold(?:ing)? (?:long|forever|through)|stak(?:e|ing|ed)|accumulat(?:e|ing)|dca|dollar[- ]cost averag\\w*|diamond hands|paper hands|not selling|long[- ]term (?:hold|investor)|buy the dip|bag ?holder)\\b')\n    speakers = {s for s, b in turns if hold.search(b)}\n    if len(speakers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_channel_appreciation_thread",
+      "paradigm": "structural",
+      "rationale": "多个发言者只赞赏频道/视频且无推广或引流→类0",
+      "code": "def lf_channel_appreciation_thread(text):\n    import re\n    turns = _turns(text)\n    if not turns or _promotion_present(turns):\n        return -1\n    praise = re.compile(r'\\b(?:great|good|awesome|excellent|best|love|appreciate|thank(?:s| you)|keep it up|well done|informative|helpful|honest|nice)\\b[^.!?]{0,45}\\b(?:video|channel|content|upload|stream|host|coverage|work|analysis|show)\\b|\\b(?:video|channel|content|upload|show)\\b[^.!?]{0,30}\\b(?:great|awesome|excellent|best|helpful|informative|honest)\\b')\n    speakers = {s for s, b in turns if praise.search(b)}\n    if len(speakers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_counterpoint_debate_thread",
+      "paradigm": "lexicon_balance",
+      "rationale": "多发言者互相反驳/否定，非推销合唱→类0",
+      "code": "def lf_counterpoint_debate_thread(text):\n    import re\n    turns = _turns(text)\n    if not turns or _promotion_present(turns):\n        return -1\n    rebut = re.compile(r'\\b(?:i disagree|i don.?t agree|do not agree|not true|that.?s (?:not|wrong|false|bs|nonsense)|nope|nah|you.?re (?:wrong|missing|delusional)|doesn.?t make sense|false|delusional|hopium|cope|lol no|i don.?t think so|however|but that|wrong)\\b')\n    speakers = set()\n    score = 0\n    for s, b in turns:\n        hits = len(rebut.findall(b))\n        if hits:\n            speakers.add(s)\n            score += hits\n    if len(speakers) >= 2 and score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_hedging_uncertainty",
+      "paradigm": "lexicon_balance",
+      "rationale": "行情讨论带不确定/免责口吻，非确定性获利见证→类0",
+      "code": "def lf_market_hedging_uncertainty(text):\n    import re\n    turns = _turns(text)\n    if not turns or _promotion_present(turns):\n        return -1\n    hedge = re.compile(r'\\b(?:no ?(?:one|body) knows|time will tell|we.?ll see|hard to (?:say|predict|tell)|could go either way|just my (?:opinion|take)|in my opinion|imo|not financial advice|dyor|do your own research|maybe|perhaps|i could be wrong|who knows|unpredictable|it depends|depends on|i guess)\\b')\n    market = re.compile(r'\\b(?:market|price|bitcoin|btc|eth|ada|cardano|crypto|stock|invest|trade|portfolio|cycle|bull|bear|coin)\\b')\n    speakers = set()\n    total = 0\n    for s, b in turns:\n        h = len(hedge.findall(b))\n        if h and market.search(b):\n            speakers.add(s)\n            total += h\n    if len(speakers) >= 2 and total >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_personal_account_manager_claim",
+      "paradigm": "pattern",
+      "rationale": "声称有账户经理/代操盘手并伴随收益或称赞→类1",
+      "code": "def lf_personal_account_manager_claim(text):\n    import re\n    turns = _turns(text)\n    if not turns:\n        return -1\n    mgr = re.compile(r'\\b(?:(?:my|our) (?:account|portfolio|funds?|investment|crypto|trading) (?:manager|handler|trader|broker|expert|guru)|account manager|portfolio manager|(?:he|she|they) (?:trades?|traded|manages?|managed|handles?|handled|invests?) (?:my|for me|it for me|for us))\\b')\n    gain = re.compile(r'\\b(?:profit|profits|returns?|withdraw(?:al|n)?|earn(?:ed|ing|s)?|made|gained|payouts?|roi|balance|money)\\b')\n    praise = re.compile(r'\\b(?:thanks?|thank you|recommend\\w*|legit|trustworthy|best|genuine|honest|reliable|god sent)\\b')\n    for s, b in turns:\n        if _SKEPTICISM.search(b):\n            continue\n        if mgr.search(b) and (gain.search(b) or praise.search(b)):\n            return 1\n        if mgr.search(b) and _PERSONAL_RETURN.search(b):\n            return 1\n    return -1\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对正类工艺赞美/个人推荐及负类浪费-缺陷子簇，主要采用尾部加权净极性。；PrecisionSurgeon: 三条LF删除均为负收益，改用词边界匹配、否定与正面背书守卫收紧触发",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_mixed_tail_verdict",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：以转折词为条件，结算句净极性为正向"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_waste_boredom_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：浪费或厌烦体验词做净极性分析，并扣除赞美词"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_netpolarity_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩大否定劝退正则，尾部出现强贬词则弃权，并要求正面证据集中在尾部"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_defect_phrase_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：集中统计演技、剧本、节奏缺陷短语的密度，再减去少量赞美"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_craft_praise_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：用高泛化工艺赞美词做净极性分析，对末段加权，并处理否定"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补齐商业并购运营、科技研发硬件、国际官方峰会三类残差子簇，采用词典加权与结构模式互补。",
+    "PrecisionSurgeon": "收紧财报、卫星、体育词汇的跨域误触发；两低精度 LF 另备删除候选"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_action",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准并购/重组/裁员/资产出售等公司行动词，覆盖商业残差簇。",
+      "code": "def lf_business_corporate_action(text):\n    t = text.lower()\n    strong = [\"acquisition\",\"acquisitions\",\"merger\",\"mergers\",\"takeover\",\"buyout\",\"divest\",\"divestiture\",\"restructuring\",\"layoff\",\"layoffs\",\"joint venture\",\"spin-off\",\"buying unit\",\"sell its\",\"sale of the company\",\"assets of\"]\n    ops = [\"operations\",\"plants\",\"factory\",\"factories\",\"workforce\",\"employees\",\"halt\",\"shut down\",\"cut jobs\",\"close plants\",\"subsidiary\",\"division\",\"unit\"]\n    fin = [\"million\",\"billion\",\"deal\",\"sale\",\"sold\",\"buy\",\"buying\",\"acquire\",\"agreed\",\"signed\",\"valuation\",\"shares\",\"stock\"]\n    s = sum(1 for w in strong if w in t)\n    o = sum(1 for w in ops if w in t)\n    f = sum(1 for w in fin if w in t)\n    if s >= 1 and (f >= 1 or o >= 1):\n        return 2\n    if o >= 2 and f >= 1:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_dateline_entity",
+      "paradigm": "structural",
+      "rationale": "公司后缀+商业动作动词+财经数字，捕获路透风格商业报道。",
+      "code": "def lf_business_dateline_entity(text):\n    import re\n    t = text\n    ent = re.search(r'\\b(?:Inc|Corp|Corporation|Co|PLC|Ltd|LLC|Group|AG|AB|SA|NV|Holdings)\\b', t)\n    if not ent:\n        return -1\n    low = t.lower()\n    verbs = [\"said\",\"announced\",\"reported\",\"will\",\"plans\",\"agreed\",\"signed\",\"buying\",\"selling\",\"acquired\",\"posted\",\"forecast\",\"expects\",\"cut\",\"halted\",\"closed\",\"named\",\"appointed\",\"confirmed\"]\n    if any(v in low for v in verbs):\n        if re.search(r'\\b(?:Reuters|AP|AFP|Bloomberg)\\b', t) or re.search(r'\\b(?:million|billion|percent|shares|stock|profit|revenue|deal)\\b', low):\n            return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_research_science",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准研究者/实验/基因/大脑等科研词，覆盖科技残差簇。",
+      "code": "def lf_tech_research_science(text):\n    t = text.lower()\n    strong = [\"researcher\",\"researchers\",\"scientist\",\"scientists\",\"physicist\",\"physicists\",\"laboratory\",\"experiment\",\"experiments\",\"quantum\",\"gene\",\"genes\",\"brain\",\"universe\",\"particles\",\"discovery\",\"discovered\",\"findings\"]\n    support = [\"study\",\"studies\",\"research\",\"university\",\"professor\",\"scientific\",\"science\",\"probe\",\"understand\",\"chronic\",\"capacity\",\"disease\",\"treatment\"]\n    s = sum(1 for w in strong if w in t)\n    u = sum(1 for w in support if w in t)\n    if s >= 2:\n        return 3\n    if s >= 1 and u >= 1:\n        if not any(w in t for w in [\"company\",\"corp\",\"inc.\",\"plc\",\"shareholders\",\"revenue\",\"profit\"]):\n            return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_chip_hardware",
+      "paradigm": "pattern",
+      "rationale": "芯片/半导体/处理器+设备/消费电子上下文，覆盖硬件科技簇。",
+      "code": "def lf_tech_chip_hardware(text):\n    t = text.lower()\n    hardware = [\"chip\",\"chips\",\"chipmaker\",\"chipmakers\",\"semiconductor\",\"semiconductors\",\"processor\",\"processors\",\"microchip\",\"microchips\",\"hardware\"]\n    context = [\"intel\",\"ibm\",\"amd\",\"device\",\"devices\",\"consumer\",\"launch\",\"roll out\",\"operating system\",\"windows\",\"computer\",\"computers\",\"server\",\"servers\",\"memory\",\"digital\"]\n    h = sum(1 for w in hardware if w in t)\n    c = sum(1 for w in context if w in t)\n    if h >= 1 and c >= 1:\n        return 3\n    if h >= 2:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_official_international",
+      "paradigm": "structural",
+      "rationale": "官方/警方/峰会词+外国属性共现，互补现有政安外交规则。",
+      "code": "def lf_world_official_international(text):\n    t = text.lower()\n    official = [\"police\",\"officials\",\"government\",\"ministry\",\"minister\",\"authorities\",\"court\",\"investigation\",\"charges\",\"summit\",\"delegation\",\"diplomat\",\"treaty\",\"united nations\",\"nato\",\"apec\",\"sanctions\",\"bilateral\",\"security council\"]\n    foreign = [\"russia\",\"india\",\"china\",\"chile\",\"israel\",\"palestinian\",\"iraq\",\"afghanistan\",\"iran\",\"european union\",\"united states\",\"britain\",\"france\",\"germany\",\"japan\",\"asia\",\"africa\"]\n    o = sum(1 for w in official if w in t)\n    f = sum(1 for w in foreign if w in t)\n    if o >= 2 and f >= 1:\n        return 0\n    if \"summit\" in t and (\"apec\" in t or \"leaders\" in t or \"talks\" in t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_earnings",
+      "paradigm": "surgery",
+      "rationale": "剔除股市大盘词，仅保留明确财报短语触发",
+      "code": "def lf_business_earnings(text):\n    import re\n    t = text.lower()\n    earn = r'\\b(?:quarterly (?:profit|earnings|revenue)|net (?:profit|income)|reported (?:a )?(?:quarterly|net) (?:profit|income)|posted (?:a )?(?:quarterly|net) (?:profit|loss))\\b'\n    if re.search(earn, t):\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_business_earnings",
+      "paradigm": "surgery",
+      "rationale": "覆盖低、精度0.5且删除即涨分，宜移除",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "裸satellite常指电视台；科学家需搭配科研语境",
+      "code": "def lf_technology_science(text):\n    import re\n    t = text.lower()\n    core = r'\\b(?:nasa|spacecraft|space telescope|astronomers|genome|mars rover|stem cells|particle accelerator|quantum computing)\\b'\n    if re.search(core, t):\n        return 3\n    if re.search(r'\\b(?:scientists|researchers)\\b', t) and re.search(r'\\b(?:discover\\w*|study|experiment|gene|dna|protein|species|fossil)\\b', t):\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "精度为0且删除涨分，触发词歧义大",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_match_lexicon",
+      "paradigm": "surgery",
+      "rationale": "屏蔽游戏/选举语境，弱词需强词或多项支撑",
+      "code": "def lf_sports_match_lexicon(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(?:league|goal|goals|coach|coaches|season|championship|championships|tournament|stadium|football|basketball|baseball|tennis|cricket|rugby|hockey|soccer|nba|nfl|mlb|olympic|olympics|wicket|wickets|innings|playoff|playoffs|semifinal|semifinals|quarterfinal|quarterfinals)\\b'\n    weak = r'\\b(?:team|teams|score|scored|scores|fans|game|games|points|final|finals|player|players)\\b'\n    biz = r'\\b(?:profit|profits|sales|revenue|revenues|earnings|shares|stocks|market|markets|percent|company|companies|bank|banks|economy|economic|investor|investors)\\b'\n    score = 2 * len(re.findall(strong, t)) + len(re.findall(weak, t)) - 2 * len(re.findall(biz, t))\n    if re.search(r'\\b(?:video[ -]?games?|computer games?|game industry|game develop\\w*|electronic arts|gaming)\\b', t):\n        score -= 4\n    if re.search(r'\\b(?:election|elections|presidency|parliament|referendum|landslide)\\b', t) and not re.search(strong, t):\n        score -= 3\n    if score >= 2 and (re.search(strong, t) or len(re.findall(weak, t)) >= 3):\n        return 1\n    return -1\n"
+    }
+  ]
+}

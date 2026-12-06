@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准负面残差：失望贬义、让步转折、拒返/取消、混合对冲与性价比比较，主推词典净分与结构线索。；PrecisionSurgeon: 三个正向 LF 补最终负向决策、否定消解与安全/角色服务语境守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_disappointment_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面失望/质量贬义词净分，尾部加权，覆盖长评混合贬义。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_return_cancel_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "显式拒返、永不光顾、取消账户/订单，精准负面边界。"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_concession_tail_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "转折/总结段负面词加权，识别“先褒后贬”长评。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_praise_lexicon",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补最终负向、否定消解与安全事件守卫，防混合评论误升。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_service",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加最终负向、否定窗口及角色服务负面语境守卫。"
+    }
+  ]
+}

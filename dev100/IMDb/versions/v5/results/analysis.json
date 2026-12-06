@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补正类隐藏佳作/情感共鸣/超预期，负类执行混乱/弃看倦怠；PrecisionSurgeon: 三个正向LF删除均降分，改为收紧触发并加否定/结尾负判守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_heartfelt_impact",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类情感冲击词表，尾段加权，排除负词"
+    },
+    {
+      "action": "modify",
+      "target": "lf_res_pos_craft_passion_tail",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "重写否定处理，增加结尾负判守卫与尾部净正向要求"
+    },
+    {
+      "action": "modify",
+      "target": "lf_res_pos_worth_endorse",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "移除give it a try等宽触发，补can't recommend与will not disappoint守卫"
+    }
+  ]
+}

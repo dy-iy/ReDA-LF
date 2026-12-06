@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻负面服务/关店/失望尾部，兼补正面温暖体验与推荐重访；3条负面2条正面，LEX+结构模式。；PrecisionSurgeon: 收紧感叹号正面LF：加入否定、转折与结尾负面结论守卫，避免褒贬混合误判。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_complaint_escalation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准等待/关店/冷漠/取消等投诉升级信号"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_warm_experience_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面温暖体验净极性，尾部推荐语加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_recommend_revisit",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "推荐/重访/必试等正面语用结构，避开纯感叹"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_verdict_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "尾部总结段加权：失望/不推荐/不会再来"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_exclaim_enthusiasm",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "补充否定/转折/尾部负面模式，过滤先褒后贬的误伤。"
+    }
+  ]
+}

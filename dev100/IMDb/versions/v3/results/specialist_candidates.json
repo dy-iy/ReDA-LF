@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦两类的残差子簇：改编/原著落差、乏味拖沓两条负面；怀旧经典、强烈褒奖两条正面；补一条“先扬后抑式敷衍好评”结构型负面。",
+    "PrecisionSurgeon": "删正向推荐LF；收紧worth-endorse与正向词典的否定/转折守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_res_neg_adaptation_letdown",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准原著改编落差子簇，尾部加权，负向净差达标才投负面",
+      "code": "def lf_res_neg_adaptation_letdown(text):\n    t = text.lower()\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    negs = [\"doesn t do justice\", \"does not do justice\", \"not as good as\", \"nothing like the book\", \"watered down\", \"butchered\", \"ruined\", \"let down\", \"misses the point\", \"missed the point\", \"poorly made\", \"amateurish\", \"shallow\", \"lacks any\", \"falls flat\", \"a fake\", \"waste of\", \"disappoint\", \"fails to\", \"far from the\"]\n    poss = [\"faithful\", \"masterpiece\", \"brilliant\", \"excellent\", \"loved it\", \"well made\", \"beautifully\", \"highly recommend\"]\n    ns = 0\n    ps = 0\n    nn = 0\n    for w in negs:\n        c = head.count(w) + 2 * tail.count(w)\n        if c > 0:\n            nn += 1\n        ns += c\n    for w in poss:\n        ps += head.count(w) + 2 * tail.count(w)\n    if nn >= 2 and ns >= 3 and ns >= 2 * ps:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_res_neg_boredom_drag",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准乏味、拖沓、无趣子簇，结尾段加权，须≥2类线索",
+      "code": "def lf_res_neg_boredom_drag(text):\n    t = text.lower()\n    cut = int(len(t) * 0.7)\n    head = t[:cut]\n    tail = t[cut:]\n    negs = [\"boring\", \"dull\", \"tedious\", \"pointless\", \"predictable\", \"couldn t wait for it to end\", \"fell asleep\", \"waste of time\", \"no plot\", \"wooden\", \"stiff\", \"no chemistry\", \"poorly written\", \"bad acting\", \"cheesy\", \"lame\", \"stupid\", \"dragged\", \"goes nowhere\", \"nothing happens\"]\n    poss = [\"entertaining\", \"enjoyable\", \"engaging\", \"gripping\", \"hilarious\", \"charming\", \"really enjoyed\", \"loved it\", \"so much fun\", \"held my attention\"]\n    ns = 0\n    ps = 0\n    nn = 0\n    for w in negs:\n        c = head.count(w) + 2 * tail.count(w)\n        if c > 0:\n            nn += 1\n        ns += c\n    for w in poss:\n        ps += head.count(w) + 2 * tail.count(w)\n    if nn >= 2 and ns >= 3 and ns >= 2 * ps:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_res_pos_nostalgia_enduring",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准童年怀旧、历久弥新正面子簇，尾部加权，负面反向抑制",
+      "code": "def lf_res_pos_nostalgia_enduring(text):\n    t = text.lower()\n    cut = int(len(t) * 0.7)\n    head = t[:cut]\n    tail = t[cut:]\n    poss = [\"i remember watching\", \"as a child\", \"as a kid\", \"grew up with\", \"childhood\", \"nostalgia\", \"still holds up\", \"holds up well\", \"a classic\", \"charming\", \"delightful\", \"loved it\", \"love this\", \"hilarious\", \"favorite\", \"fond memories\", \"timeless\", \"heartwarming\", \"feel good\", \"watched it again\"]\n    negs = [\"boring\", \"badly dated\", \"terrible\", \"awful\", \"disappoint\", \"dull\", \"stupid\", \"waste of\"]\n    ps = 0\n    ns = 0\n    npc = 0\n    for w in poss:\n        c = head.count(w) + 2 * tail.count(w)\n        if c > 0:\n            npc += 1\n        ps += c\n    for w in negs:\n        ns += head.count(w) + 2 * tail.count(w)\n    if npc >= 2 and ps >= 3 and ps >= 2 * ns:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_res_pos_superlative_praise",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准高强度褒奖/被低估佳作子簇，须≥2个褒义词且净差占优",
+      "code": "def lf_res_pos_superlative_praise(text):\n    t = text.lower()\n    cut = int(len(t) * 0.6)\n    head = t[:cut]\n    tail = t[cut:]\n    poss = [\"masterpiece\", \"brilliant\", \"superb\", \"outstanding\", \"excellent\", \"underrated\", \"a gem\", \"must see\", \"must-see\", \"highly recommend\", \"one of the best\", \"a classic\", \"terrific\", \"magnificent\", \"flawless\", \"stunning\", \"riveting\", \"mesmerizing\", \"captivating\", \"breathtaking\", \"exceptional\"]\n    negs = [\"worst\", \"terrible\", \"awful\", \"boring\", \"dull\", \"waste of\", \"amateurish\", \"disappoint\", \"pretentious\", \"poorly\", \"laughable\"]\n    ps = 0\n    ns = 0\n    npc = 0\n    for w in poss:\n        c = head.count(w) + 2 * tail.count(w)\n        if c > 0:\n            npc += 1\n        ps += c\n    for w in negs:\n        ns += head.count(w) + 2 * tail.count(w)\n    if npc >= 2 and ps >= 3 and ps >= 2 * ns:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_res_neg_faint_praise_letdown",
+      "paradigm": "structural",
+      "rationale": "识别先扬后抑、欲扬实抑的敷衍好评语用结构，判负面",
+      "code": "def lf_res_neg_faint_praise_letdown(text):\n    t = text.lower()\n    strong = [\"i wanted to like\", \"i really wanted to like\", \"i tried to like\", \"the only thing i liked\", \"the only good thing\", \"kept waiting for\", \"couldn t wait for it to end\", \"nothing we haven t seen before\", \"not nearly as good\", \"could have been much better\", \"should have been better\", \"falls short\", \"fell short\", \"left me cold\", \"doesn t quite work\", \"i was disappointed\", \"i felt let down\"]\n    weak = [\"only thing\", \"had its moments\", \"mildly entertaining\", \"nothing special\", \"not very good\", \"not that good\", \"a bit of a letdown\", \"mediocre\", \"forgettable\", \"underwhelming\", \"somewhat disappointing\"]\n    s = 0\n    hit = 0\n    for w in strong:\n        if w in t:\n            hit += 1\n            s += 2\n    for w in weak:\n        if w in t:\n            hit += 1\n            s += 1\n    poss = [\"loved it\", \"a masterpiece\", \"highly recommend\", \"one of the best\", \"must see\"]\n    for p in poss:\n        if p in t:\n            s -= 2\n    if hit >= 1 and s >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "加否定/转折/假设守卫，避免跨片推荐误判",
+      "code": "def lf_positive_recommendation(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\b(not|never|don.?t|doesn.?t|didn.?t|wouldn.?t|won.?t)\\s+(recommend|watch|see|buy)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(waste of time|not worth|avoid this|skip it|don.?t bother|worst movie)\\b', text):\n        return ABSTAIN\n    pattern = (\n        r'\\b((?:not|never|hardly|wouldn.?t|don.?t)(?:\\s+\\w+){0,2}\\s+)?'\n        r'(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b'\n    )\n    for match in re.finditer(pattern, text):\n        if match.group(1) is not None:\n            continue\n        start, end = match.span()\n        window = text[max(0, start - 50):min(len(text), end + 50)]\n        if re.search(r'\\b(if|unless|might|maybe|perhaps|would|could)\\b', window):\n            continue\n        if re.search(r'\\b(but|however|although|though|alas)\\b', window):\n            continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0且边界修复收益有限，删除",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_res_pos_worth_endorse",
+      "paradigm": "surgery",
+      "rationale": "删can't recommend误配，加负面否决与条件窗口",
+      "code": "def lf_res_pos_worth_endorse(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(not|never|hardly|n.?t)\\s+(really\\s+)?worth\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(waste of time|not worth|don.?t bother|avoid this|skip it|worst movie|one of the worst)\\b', t):\n        return ABSTAIN\n    neg = r'\\b(awful|terrible|horrible|worst|boring|dull|mediocre|disappointing|disappointment|waste|pointless|stupid|lame|tedious)\\b'\n    if re.search(neg, t) and not re.search(r'\\b(but|however|although|though)\\b[^.]{0,80}\\b(recommend|worth|must see|enjoyed|loved|great)\\b', t):\n        return ABSTAIN\n    pats = [\n        r'(?<!not )\\bworth (a )?(watch|watching|look|looking|seeing|checking out|the time|your time|every minute|it)\\b',\n        r'\\b(a )?must[- ]see\\b',\n        r'\\bhighly recommend(ed)?\\b',\n        r'\\bcan.?t recommend (it|this|them)?\\s*enough\\b',\n        r'\\bgive it a (chance|try|watch|go)\\b',\n        r'\\bcheck (it|this) out\\b',\n        r'\\bhad a (good|great|wonderful|fun|blast|lovely) time\\b',\n        r'\\bi (really |truly |absolutely )?(loved|enjoyed) (it|this|every minute|every second)\\b',\n        r'\\bone of the (best|greatest|most enjoyable|most entertaining|most moving)\\b',\n        r'\\bstood the test of time\\b',\n        r'\\bworth every (minute|penny|second)\\b',\n        r'\\bwill not disappoint\\b'\n    ]\n    for p in pats:\n        for m in re.finditer(p, t):\n            s, e = m.span()\n            window = t[max(0, s - 45):min(len(t), e + 45)]\n            if re.search(r'\\b(if|unless|might|maybe|perhaps|would|could)\\b', window):\n                continue\n            if re.search(r'\\b(but|however|although|though|alas)\\b', window):\n                continue\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_res_pos_net_lexicon",
+      "paradigm": "surgery",
+      "rationale": "加负面强词否决与否定窗，收紧末段正向密度",
+      "code": "def lf_res_pos_net_lexicon(text):\n    import re\n    t = text.lower()\n    pos = set('good great excellent superb wonderful brilliant enjoyable entertaining charming impressive fascinating compelling love loved best recommend powerful memorable engaging delightful fun masterpiece perfect beautiful amazing favorite gems gem refreshing satisfying'.split())\n    neg = set('bad awful terrible boring dull poor weak wooden laughable ridiculous predictable mediocre disappointing disappointment waste messy pointless annoying cheesy stale convoluted uninspired amateurish stupid dumb horrible worst lame tedious forgettable'.split())\n    neg_strong = set('awful terrible horrible worst waste boring dull mediocre disappointing disappointment pointless stupid dumb lame tedious forgettable'.split())\n    toks = re.findall(r'[a-z]+', t)\n    n = len(toks)\n    if n < 40:\n        return ABSTAIN\n    if re.search(r'\\b(not|never)\\s+(a\\s+)?(very\\s+)?(good|great|worth|recommend|entertaining)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(waste of time|not worth|don.?t bother|avoid this|skip it|worst movie|one of the worst)\\b', t):\n        return ABSTAIN\n    cut = int(n * 0.65)\n    if sum(1 for w in toks[cut:] if w in neg_strong) >= 2:\n        return ABSTAIN\n    s = 0\n    ph = 0\n    nh = 0\n    for i in range(n):\n        w = toks[i]\n        wt = 2 if i >= cut else 1\n        prev = toks[i - 1] if i > 0 else ''\n        prev2 = toks[i - 2] if i > 1 else ''\n        negated = prev in ('not', 'never', 'no', 'hardly', 'barely') or prev2 in ('not', 'never', 'no', 'hardly', 'barely') or (prev == 't' and prev2 in ('don', 'doesn', 'didn', 'isn', 'wasn', 'aren', 'weren', 'won', 'wouldn', 'couldn', 'shouldn', 'hadn', 'hasn', 'haven', 'ain'))\n        if w in pos:\n            if negated:\n                s -= wt\n                nh += 1\n            else:\n                s += wt\n                ph += 1\n        elif w in neg:\n            if negated:\n                s += wt\n                ph += 1\n            else:\n                s -= wt\n                nh += 1\n    if ph >= 4 and s >= 4 and ph > nh:\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

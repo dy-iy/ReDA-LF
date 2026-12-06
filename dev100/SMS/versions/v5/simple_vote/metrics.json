@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "lf_version": "v5",
+  "aggregator": "simple_vote",
+  "n_lfs": 20,
+  "data_split": {
+    "dataset": "WRENCH/SMS",
+    "revision": "d1185f6cfba8d5ace2a39229799cb3f1c136bf66",
+    "counts": {
+      "train": 4571,
+      "valid": 100,
+      "test": 500
+    },
+    "csv_sha256": {
+      "train": "c394fb91f5ec9876dd627989481f26acfe691c0dd7aa51c88ffd6622c23735d0",
+      "valid": "30db95ffc5e14e4ac56c83be16092ee6a7387311d785eabed03d3405bbb18211",
+      "test": "8ffbefa7a075e18877cb011022985327809dd69f05e804ca3c8e31f63a9f8625"
+    }
+  },
+  "label_model": {
+    "library": "simple_vote",
+    "class_balance_source": "not_used"
+  },
+  "train": {
+    "n_samples": 4571,
+    "n_labeled": 2920,
+    "n_abstained": 1651,
+    "lf_coverage": 0.6420914460730693,
+    "coverage": 0.63880988842704,
+    "conflict_rate": 0.004375410194705754
+  },
+  "valid": {
+    "n_samples": 100,
+    "n_labeled": 75,
+    "n_abstained": 25,
+    "correct": 75,
+    "incorrect_labeled": 0,
+    "lf_coverage": 0.75,
+    "coverage": 0.75,
+    "conflict_rate": 0.0,
+    "all_samples": {
+      "accuracy": 0.75,
+      "macro_f1": 0.8999999999999999,
+      "ham": {
+        "precision": 1.0,
+        "recall": 0.7241379310344828,
+        "f1": 0.84
+      },
+      "spam": {
+        "precision": 1.0,
+        "recall": 0.9230769230769231,
+        "f1": 0.96
+      }
+    },
+    "covered_only": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    "confusion": {
+      "ham": {
+        "ham": 63,
+        "spam": 0,
+        "abstain": 24
+      },
+      "spam": {
+        "ham": 0,
+        "spam": 12,
+        "abstain": 1
+      }
+    }
+  },
+  "test": {
+    "n_samples": 500,
+    "n_labeled": 326,
+    "n_abstained": 174,
+    "correct": 321,
+    "incorrect_labeled": 5,
+    "lf_coverage": 0.658,
+    "coverage": 0.652,
+    "conflict_rate": 0.008,
+    "all_samples": {
+      "accuracy": 0.642,
+      "macro_f1": 0.7666628280424297,
+      "ham": {
+        "precision": 0.9859154929577465,
+        "recall": 0.6466512702078522,
+        "f1": 0.7810320781032078
+      },
+      "spam": {
+        "precision": 0.9761904761904762,
+        "recall": 0.6119402985074627,
+        "f1": 0.7522935779816514
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.9846625766871165,
+      "macro_f1": 0.96683958905503
+    },
+    "confusion": {
+      "ham": {
+        "ham": 280,
+        "spam": 1,
+        "abstain": 152
+      },
+      "spam": {
+        "ham": 4,
+        "spam": 41,
+        "abstain": 22
+      }
+    }
+  }
+}

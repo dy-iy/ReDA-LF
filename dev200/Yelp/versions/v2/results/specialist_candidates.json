@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补负类服务/等待/性价比召回，补正类赞美与推荐回归，语篇净极性+显式模式互补。",
+    "PrecisionSurgeon": "收紧正产品/服务LF：排除否定、转折及强负面语境，提升精度。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_complaint_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖负类长文抱怨，尾段与转折后加权，要求多负面线索。",
+      "code": "def lf_neg_complaint_lexicon(text):\n    import re\n    t = text.lower()\n    neg = [\"worst\", \"terrible\", \"horrible\", \"awful\", \"rude\", \"disappointing\", \"disappointed\", \"mediocre\", \"bland\", \"dry\", \"cold\", \"overpriced\", \"over priced\", \"rip off\", \"ripoff\", \"poor service\", \"bad service\", \"unprofessional\", \"ignored\", \"forgot\", \"wrong order\", \"dirty\", \"not worth\", \"never again\", \"never coming back\", \"will not be back\", \"wouldn't recommend\", \"would not recommend\", \"not recommend\", \"waste of money\", \"waste of time\", \"slow service\", \"long wait\", \"waited\", \"unacceptable\", \"frustrating\"]\n    pos = [\"great\", \"good\", \"delicious\", \"amazing\", \"awesome\", \"excellent\", \"friendly\", \"love\", \"best\", \"perfect\", \"recommend\", \"worth\", \"fresh\", \"nice\", \"enjoyed\", \"reasonable\"]\n    hits = 0\n    score = 0\n    for w in neg:\n        if w in t:\n            hits += 1\n            score += 1\n    for w in pos:\n        if w in t:\n            score -= 1\n    tail = t[int(len(t) * 0.65):]\n    score += sum(1 for w in neg if w in tail)\n    score -= sum(1 for w in pos if w in tail)\n    m = re.search(r\"\\b(but|however|unfortunately|though|although)\\b\", t)\n    if m:\n        rest = t[m.end():]\n        cneg = sum(1 for w in neg if w in rest)\n        cpos = sum(1 for w in pos if w in rest)\n        if cneg > cpos:\n            score += 1\n        else:\n            score -= 1\n    if hits >= 2 and score >= 2:\n        return 0\n    if hits == 1 and score >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_praise_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖正类赞美长文，尾段与转折后加权，压过零星负面词。",
+      "code": "def lf_pos_praise_lexicon(text):\n    import re\n    t = text.lower()\n    pos = [\"delicious\", \"amazing\", \"awesome\", \"excellent\", \"fantastic\", \"wonderful\", \"perfect\", \"best\", \"love\", \"loved\", \"great\", \"friendly\", \"helpful\", \"fresh\", \"reasonable\", \"worth\", \"recommend\", \"highly recommend\", \"definitely recommend\", \"will be back\", \"will definitely be back\", \"come back\", \"go back\", \"enjoyed\", \"enjoyable\", \"favorite\", \"favourite\", \"impressed\", \"satisfied\", \"happy\", \"pleasant\", \"clean\", \"quick\", \"generous\", \"attentive\", \"knowledgeable\", \"nice\"]\n    neg = [\"worst\", \"terrible\", \"horrible\", \"awful\", \"rude\", \"disappointing\", \"disappointed\", \"mediocre\", \"bland\", \"dry\", \"cold\", \"overpriced\", \"rip off\", \"poor service\", \"bad service\", \"unprofessional\", \"ignored\", \"forgot\", \"wrong order\", \"dirty\", \"not worth\", \"never again\", \"never coming back\", \"will not be back\", \"waste\", \"slow\", \"long wait\", \"waited\", \"unacceptable\", \"frustrating\"]\n    hits = sum(1 for w in pos if w in t)\n    if hits == 0:\n        return -1\n    score = hits - sum(1 for w in neg if w in t)\n    tail = t[int(len(t) * 0.65):]\n    score += sum(1 for w in pos if w in tail)\n    score -= sum(1 for w in neg if w in tail)\n    m = re.search(r\"\\b(but|however|although|though)\\b\", t)\n    if m:\n        rest = t[m.end():]\n        cp = sum(1 for w in pos if w in rest)\n        cn = sum(1 for w in neg if w in rest)\n        if cp > cn:\n            score += 1\n        else:\n            score -= 1\n    if hits >= 2 and score >= 2:\n        return 1\n    if hits == 1 and score >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_wait_value_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准负类等待久、价高量少、错单冷食等体验型抱怨。",
+      "code": "def lf_neg_wait_value_lexicon(text):\n    import re\n    t = text.lower()\n    cues = [\"wait\", \"waited\", \"waiting\", \"long wait\", \"minutes\", \"hours\", \"overpriced\", \"over priced\", \"pricey\", \"expensive\", \"not worth\", \"too much\", \"small portion\", \"small portions\", \"tiny\", \"cold\", \"raw\", \"undercooked\", \"overcooked\", \"forgot\", \"wrong order\", \"missing\", \"slow\", \"took forever\", \"never came\", \"had to ask\", \"asked for\", \"refund\", \"charged\", \"rude\", \"poor service\", \"bad service\", \"worst\", \"terrible\", \"disappointing\", \"mediocre\", \"dirty\", \"unclean\"]\n    pos = [\"great\", \"good\", \"delicious\", \"amazing\", \"awesome\", \"excellent\", \"friendly\", \"love\", \"best\", \"perfect\", \"worth\", \"recommend\", \"fresh\", \"reasonable\", \"enjoyed\", \"happy\", \"nice\"]\n    hits = sum(1 for w in cues if w in t)\n    score = hits - sum(1 for w in pos if w in t)\n    if re.search(r\"\\b(wait(ed|ing)?|line|delay(ed)?)\\b.{0,40}\\b(\\d+|one|two|three|four|five|ten|fifteen|twenty|thirty|forty|sixty|hour|minute)\", t):\n        score += 1\n    if re.search(r\"\\b(not|never)\\b.{0,20}\\b(worth|recommend|again|back)\\b\", t):\n        score += 1\n    tail = t[int(len(t) * 0.6):]\n    score += sum(1 for w in cues if w in tail)\n    score -= sum(1 for w in pos if w in tail)\n    if hits >= 2 and score >= 2:\n        return 0\n    if hits == 1 and score >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_recommend_return_pattern",
+      "paradigm": "pattern",
+      "rationale": "精准命中正类推荐、会再来、最佳之一等明确正面表态。",
+      "code": "def lf_pos_recommend_return_pattern(text):\n    import re\n    t = text.lower()\n    pats = [r\"\\bhighly recommend\\b\", r\"\\bdefinitely recommend\\b\", r\"\\bwould recommend\\b\", r\"\\bwill recommend\\b\", r\"\\bcan(?:'| no)?t wait to (?:come|go|return)\\b\", r\"\\bwill (?:definitely )?(?:be back|come back|return)\\b\", r\"\\bwould (?:definitely )?(?:come back|return)\\b\", r\"\\bgoing back\\b\", r\"\\bone of the best\\b\", r\"\\bcan(?:'|no)?t say enough good\\b\", r\"\\bcan(?:'|no)?t praise .{0,20} enough\\b\", r\"\\bfavorite (?:place|restaurant|spot)\\b\", r\"\\bnever disappoints?\\b\", r\"\\bnot disappointed\\b\"]\n    if not any(re.search(p, t) for p in pats):\n        return -1\n    negs = [\"worst\", \"terrible\", \"horrible\", \"awful\", \"rude\", \"disappointing\", \"will not be back\", \"never again\", \"waste\", \"not worth\"]\n    if sum(1 for w in negs if w in t) >= 2:\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_service_rude_pattern",
+      "paradigm": "pattern",
+      "rationale": "精准命中负类恶劣服务、粗鲁员工、绝不回头等强信号。",
+      "code": "def lf_neg_service_rude_pattern(text):\n    import re\n    t = text.lower()\n    pats = [r\"\\bworst (?:customer )?service\\b\", r\"\\bpoor (?:customer )?service\\b\", r\"\\bbad (?:customer )?service\\b\", r\"\\bterrible (?:customer )?service\\b\", r\"\\brude (?:staff|server|waitress|waiter|manager|employee|cashier|people)\\b\", r\"\\b(?:staff|server|waitress|waiter|manager|employee|cashier) (?:was|were|is|are) (?:very )?(?:rude|unprofessional|unhelpful|disrespectful)\\b\", r\"\\bnever (?:coming|going) back\\b\", r\"\\bwill not (?:be )?(?:coming|going) back\\b\", r\"\\bwill never (?:come|go) back\\b\", r\"\\bavoid this (?:place|store|restaurant)\\b\", r\"\\bdo not recommend\\b\", r\"\\bwould not recommend\\b\", r\"\\bnot recommend\\b\"]\n    if not any(re.search(p, t) for p in pats):\n        return -1\n    pos = [\"great\", \"delicious\", \"amazing\", \"love\", \"best\", \"friendly\", \"recommend\"]\n    if sum(1 for w in pos if w in t) >= 3:\n        m = re.search(r\"\\b(but|however|although|though)\\b\", t)\n        if m:\n            rest = t[m.end():]\n            if sum(1 for w in pos if w in rest) > sum(1 for w in [\"rude\", \"worst\", \"terrible\", \"poor\", \"bad\", \"never\", \"not\"] if w in rest):\n                return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_product",
+      "paradigm": "surgery",
+      "rationale": "正短语常出现在整体负面或转折句中，增加否定与负面语境守卫。",
+      "code": "def lf_positive_product(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pos = re.compile(r\"\\b(?:delicious|fantastic|amazing|excellent|great)\\s+(?:food|meal|pizza|sushi|coffee|burger|haircut|repair)\\b|\\b(?:the|my)\\s+(?:food|meal|pizza|sushi|coffee|burger)\\s+(?:was|is)\\s+(?:really\\s+|absolutely\\s+)?(?:delicious|excellent|fantastic)\\b\")\n    neg = re.compile(r\"\\b(?:not|never|hardly|wasn't|isn't|aren't|don't|didn't|won't|can't|cannot|awful|horrible|terrible|worst|bad|rude|poor|disappointing|disappointed|mediocre|bland|cold|dry|overpriced|avoid|waste|sucked|meh)\\b\")\n    contrast = re.compile(r\"\\b(?:but|however|although|though|unfortunately|yet)\\b\")\n    neg_count = len(neg.findall(text))\n    for m in pos.finditer(text):\n        before = text[max(0, m.start() - 45):m.start()]\n        if re.search(r\"\\b(?:not|never|hardly|isn't|wasn't|aren't|don't|didn't)\\b(?:\\s+\\w+){0,3}\\s*$\", before):\n            continue\n        window = text[max(0, m.start() - 50):min(len(text), m.end() + 70)]\n        if neg.search(window) or contrast.search(window) or neg_count >= 2:\n            continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_service",
+      "paradigm": "surgery",
+      "rationale": "服务好评词易被混合或差评误触发，增加否定、转折和负面词守卫。",
+      "code": "def lf_positive_service(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pos = re.compile(r\"\\b(?:excellent|wonderful|amazing|great|outstanding)\\s+(?:service|staff|experience|customer service)\\b|\\b(?:the|our)\\s+(?:staff|waiter|waitress)\\s+(?:was|were)\\s+(?:very\\s+|really\\s+)?(?:friendly|helpful|attentive)\\b\")\n    neg = re.compile(r\"\\b(?:not|never|hardly|wasn't|isn't|aren't|don't|didn't|won't|can't|cannot|awful|horrible|terrible|worst|bad|rude|poor|disappointing|disappointed|mediocre|slow|unfriendly|inattentive|avoid|waste|sucked|meh)\\b\")\n    contrast = re.compile(r\"\\b(?:but|however|although|though|unfortunately|yet)\\b\")\n    neg_count = len(neg.findall(text))\n    for m in pos.finditer(text):\n        before = text[max(0, m.start() - 45):m.start()]\n        if re.search(r\"\\b(?:not|never|hardly|isn't|wasn't|aren't|don't|didn't)\\b(?:\\s+\\w+){0,3}\\s*$\", before):\n            continue\n        window = text[max(0, m.start() - 50):min(len(text), m.end() + 70)]\n        if neg.search(window) or contrast.search(window) or neg_count >= 2:\n            continue\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

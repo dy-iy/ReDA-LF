@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准负类残差：关门、易主下滑、转折尾部净负；正类补价格价值与食物风味。",
+    "PrecisionSurgeon": "收紧赞美LF：增加低星、最终负向决定及体验抱怨守卫，减少混合评论误报。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_tail_contrast_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "长评先褒后贬、尾部负向占比高时判负，覆盖混合转折残差",
+      "code": "def lf_neg_tail_contrast_net(text):\n    t = text.lower()\n    pos = ['good', 'great', 'amazing', 'delicious', 'excellent', 'fresh', 'friendly', 'helpful', 'attentive', 'recommend', 'love', 'loved', 'best', 'perfect', 'nice', 'tasty', 'awesome', 'wonderful', 'enjoyable', 'pleasant', 'reasonable', 'affordable', 'generous', 'favorite', 'happy']\n    neg = ['disappointed', 'disappointing', 'rude', 'slow', 'cold', 'bland', 'greasy', 'overcooked', 'undercooked', 'dry', 'stale', 'dirty', 'unprofessional', 'dismissive', 'ignored', 'overpriced', 'not worth', 'never again', \"won't return\", \"wouldn't recommend\", 'worst', 'horrible', 'awful', 'mediocre', 'lacking', 'mistake', 'refund', 'complaint', 'sick', 'closed', 'out of business', 'poor', 'bad', 'unacceptable', 'ripped off']\n    posc = sum(1 for w in pos if w in t)\n    negc = sum(1 for w in neg if w in t)\n    tail = t[int(len(t)*0.62):]\n    tp = sum(1 for w in pos if w in tail)\n    tn = sum(1 for w in neg if w in tail)\n    score = negc + 1.5*tn - posc - 1.2*tp\n    contrast = [' but ', ' however ', ' unfortunately ', ' though ', ' although ', ' overall ', ' in the end', ' at the end', ' that said', ' nonetheless']\n    has_c = any(c in t for c in contrast)\n    if negc >= 2 and score >= 1.5 and (tn >= 1 or not has_c):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_business_closure_state",
+      "paradigm": "pattern",
+      "rationale": "识别停业、关门、不再营业等负类高精度表述，覆盖关门残差",
+      "code": "def lf_neg_business_closure_state(text):\n    t = text.lower()\n    strong = ['out of business', 'permanently closed', 'closed down', 'shut down', 'no longer open', 'no longer in business', 'never open', 'went out of business', 'closed its doors', 'closed their doors', \"phone number doesn't work\", 'phone number does not work', 'for lease', 'abandoned']\n    if any(p in t for p in strong):\n        return 0\n    if 'closed on' in t or 'closed for' in t:\n        if 'closed for business' not in t:\n            return -1\n    weak = ['is closed', 'are closed', 'now closed', 'have closed', 'has closed', 'currently closed', 'closed until', 'closed permanently']\n    if any(p in t for p in weak):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_value_price_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类价格价值满意，如值得、实惠、乐意付费，覆盖价格正面残差",
+      "code": "def lf_pos_value_price_balance(text):\n    t = text.lower()\n    pos = ['worth it', 'worth the price', 'worth every penny', 'good value', 'great value', 'reasonable price', 'reasonably priced', 'affordable', 'not expensive', 'not too expensive', 'happy to pay', 'glad to pay', 'fair price', 'priced right', 'good deal', 'great deal', 'bang for', 'inexpensive', \"won't break the bank\", \"doesn't break the bank\", 'fairly priced']\n    neg = ['overpriced', 'too expensive', 'rip off', 'ripped off', 'not worth', 'pricey', 'steep', 'costly', 'hidden fee', 'upcharge', 'charged too much']\n    ph = sum(1 for p in pos if p in t)\n    nh = sum(1 for n in neg if n in t)\n    if ph >= 1 and ph > nh:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_ownership_decline",
+      "paradigm": "lexicon_balance",
+      "rationale": "易主或换管理层后品质下滑、怀念旧店，覆盖主人/管理残差",
+      "code": "def lf_neg_ownership_decline(text):\n    t = text.lower()\n    triggers = ['new owner', 'new management', 'under new', 'changed owner', 'changed management', 'since the new', 'after the new', 'used to be', 'not the same', 'gone downhill', 'went downhill', 'quality has gone', 'quality went', 'remember when', 'miss the old', 'miss when', 'no longer the same', 'different owner', 'different management']\n    decline = ['not the same', 'gone downhill', 'went downhill', 'worse', 'declined', 'decline', 'quality has gone', 'quality went', 'disappointing', 'disappointed', 'sick', 'bad', 'poor', 'dry', 'cold', 'bland', 'rude', 'dirty', 'overpriced', 'never again', \"won't return\", 'miss the old']\n    pos = ['great', 'amazing', 'excellent', 'love', 'loved', 'best', 'better', 'perfect']\n    if not any(x in t for x in triggers):\n        return -1\n    nh = sum(1 for w in decline if w in t)\n    ph = sum(1 for w in pos if w in t)\n    if nh > ph or 'not the same' in t or 'gone downhill' in t or 'went downhill' in t:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_food_flavor_praise",
+      "paradigm": "lexicon_balance",
+      "rationale": "食物/饮品语境下多正面风味词且少负面词，覆盖正类美食残差",
+      "code": "def lf_pos_food_flavor_praise(text):\n    t = text.lower()\n    food = ['food', 'dish', 'flavor', 'flavour', 'pizza', 'burger', 'sushi', 'pho', 'taco', 'sandwich', 'pasta', 'chicken', 'beer', 'tea', 'ice cream', 'dessert', 'menu', 'meal', 'appetizer', 'entree', 'breakfast', 'lunch', 'dinner']\n    pos = ['really good', 'so good', 'very good', 'great', 'amazing', 'delicious', 'excellent', 'tasty', 'fresh', 'flavorful', 'perfect', 'best', 'awesome', 'wonderful', 'enjoyed', 'love', 'loved', 'hooked', 'in heaven', 'favorite', 'must try', 'highly recommend']\n    neg = ['bland', 'cold', 'dry', 'greasy', 'overcooked', 'undercooked', 'stale', 'disappointing', 'disappointed', 'bad', 'poor', 'worst', 'horrible', 'awful', 'not good', \"didn't like\", \"don't like\", 'sick', 'dirty']\n    if not any(f in t for f in food):\n        return -1\n    ph = sum(1 for p in pos if p in t)\n    nh = sum(1 for n in neg if n in t)\n    if ph >= 2 and ph > nh + 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_praise_lexicon",
+      "paradigm": "surgery",
+      "rationale": "增加低星、最终负向决策与嘈杂/弱饮品等通用守卫，保留核心正面覆盖。",
+      "code": "def lf_pos_praise_lexicon(text):\n    import re\n    t = text.lower().replace('’', chr(39))\n    pos = ['delicious', 'amazing', 'awesome', 'excellent', 'fantastic', 'wonderful', 'perfect', 'best', 'love', 'loved', 'great', 'friendly', 'helpful', 'fresh', 'reasonable', 'worth', 'recommend', 'highly recommend', 'definitely recommend', 'will be back', 'will definitely be back', 'come back', 'go back', 'enjoyed', 'enjoyable', 'favorite', 'favourite', 'impressed', 'satisfied', 'happy', 'pleasant', 'clean', 'quick', 'generous', 'attentive', 'knowledgeable', 'nice']\n    neg = ['worst', 'terrible', 'horrible', 'awful', 'rude', 'disappointing', 'disappointed', 'mediocre', 'bland', 'dry', 'cold', 'overpriced', 'rip off', 'poor service', 'bad service', 'unprofessional', 'ignored', 'forgot', 'wrong order', 'dirty', 'not worth', 'never again', 'never coming back', 'will not be back', 'waste', 'slow', 'long wait', 'waited', 'unacceptable', 'frustrating', 'avoid', 'avoiding', 'complaint', 'not great', 'not good', 'not recommend', 'cannot recommend', 'get it together', 'low expectations', 'somewhere else', 'elsewhere', 'weak', 'watery', 'noisy', 'noise', 'uncomfortable', 'underwhelming', 'nothing special', 'not impressed', 'let down', 'stick to', 'partying']\n    if re.search(r'\\b(?:one|two|1|2)\\s+stars?\\b', t):\n        return -1\n    tail = t[int(len(t) * 0.45):]\n    final_bad = re.compile(r'\\b(?:not sure|not certain|doubt|unlikely|probably not|maybe but|but not|not again|never again|no reason|won.?t|wouldn.?t|will not|would not)\\b[^.!?]{0,70}\\b(?:go back|come back|return|returning|eat here|order (?:food|again)|visit again|be back|stay here|recommend)\\b|\\b(?:stick|sticking)\\s+(?:to|with)\\b[^.!?]{0,60}\\b(?:places|standbys|favorites|usual|elsewhere)\\b|\\b(?:let ?down|underwhelming|nothing special|not impressed|unimpressed|just ok|only ok|low expectations)\\b|\\b(?:neighbors|guests|people)\\b[^.!?]{0,60}\\b(?:partying|noisy|loud|until \\d{1,2}\\s*(?:am|pm))\\b|\\b(?:weak\\w*|watery|watered down)\\b[^.!?]{0,35}\\b(?:drinks?|cocktails?)\\b|\\b(?:drinks?|cocktails?)\\b[^.!?]{0,35}\\b(?:weak\\w*|watery|watered down)\\b')\n    if final_bad.search(tail):\n        return -1\n    tail_pos = sum(1 for w in pos if w in tail)\n    tail_neg = sum(1 for w in neg if w in tail)\n    if tail_neg >= 2 and tail_neg > tail_pos:\n        return -1\n    final_neg2 = re.compile(r'\\b(?:doubt|unlikely)\\b[^.!?]{0,55}\\b(?:return|come back|be back|go back|visit again|eat here|shop here)\\b|\\b(?:go|stay|eat|shop|look)\\s+(?:somewhere else|elsewhere)\\b|\\b(?:used to be|was once)\\b[^.!?]{0,110}\\b(?:turned into|no longer|killing it|ruined|ruining)\\b|\\b(?:wanted to like|wanted to love)\\b|\\b(?:congrats|congratulations)\\b[^.!?]{0,90}\\b(?:killing|ruined|ruining)\\b')\n    if final_neg2.search(t):\n        return -1\n    final_neg = re.compile(r'\\b(?:won.?t|will not|wouldn.?t|would not|don.?t|do not|didn.?t|did not|never)\\b[^.!?]{0,55}\\b(?:be back|come back|coming back|go back|going back|return|returning|eat here|shop here|visit again|coming here|going here)\\b|\\b(?:not|never)\\s+(?:coming|going|returning)\\b|\\b(?:wouldn.?t|would not|can.?t|cannot|not)\\s+recommend\\b|\\bavoid(?:ing)?\\s+(?:this|the)\\b')\n    for m in final_neg.finditer(t):\n        if 'unless' not in t[m.start():m.start()+95]:\n            return -1\n    if re.search(r'\\b(?:gun|guns|gunshot|shots? fired|police|cops|unsafe|dangerous|blocked off)\\b', t):\n        return -1\n    hits = 0\n    for w in pos:\n        for m in re.finditer(r'\\b' + re.escape(w) + r'\\b', t):\n            before = t[max(0, m.start() - 32):m.start()]\n            if re.search(r'\\b(?:not|never|no|hardly|barely|without|isn.?t|wasn.?t|aren.?t|don.?t|didn.?t|doesn.?t|won.?t|can.?t|cannot)\\b(?:\\s+\\w+){0,3}\\s*$', before):\n                continue\n            hits += 1\n            break\n    if hits == 0:\n        return -1\n    score = hits\n    for w in neg:\n        if w in t:\n            score -= 1\n    tail2 = t[int(len(t) * 0.65):]\n    for w in pos:\n        if w in tail2:\n            score += 1\n    for w in neg:\n        if w in tail2:\n            score -= 1\n    m = re.search(r'\\b(but|however|although|though)\\b', t)\n    if m:\n        rest = t[m.end():]\n        cp = sum(1 for w in pos if w in rest)\n        cn = sum(1 for w in neg if w in rest)\n        if cp > cn:\n            score += 1\n        else:\n            score -= 1\n    if score <= 0:\n        return -1\n    if hits >= 2 and score >= 2:\n        return 1\n    if hits == 1 and score >= 3:\n        return 1\n    return -1\n"
+    }
+  ]
+}

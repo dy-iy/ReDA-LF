@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准商业/科技落后类，新增财政词表、路透金融、科研语义、外交政治与体育阵容结构规则。；PrecisionSurgeon: 收紧商业财报触发，移除泛市场词，排除大宗商品行情。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sports_league_role",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "联盟缩写+球员角色/球队名结构组合，精准识别体育稿。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_market_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "商业财经词净分+后段加权，压过体育/科技/政治线索。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sci_research_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "科研/计算词净分高于商业体育，覆盖科技报道。"
+    },
+    {
+      "action": "delete",
+      "target": "lf_business_earnings",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "delta_q为正且泛市场误伤难简单修复，建议删除"
+    },
+    {
+      "action": "add",
+      "target": "lf_world_diplomacy_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "外交政治词净分占优，覆盖国际时政而不抢商业体育。"
+    }
+  ]
+}

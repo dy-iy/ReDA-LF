@@ -1,0 +1,81 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补Business财报与就业运营、Tech软件与网络服务、World政务社会三大残差子簇",
+    "PrecisionSurgeon": "保留高覆盖LF，收紧政治/外交触发并给商业LF加科技语境守卫；world_politics另附删除候选"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_earnings_market",
+      "paradigm": "lexicon_balance",
+      "rationale": "财报股市词≥2且含强金融词，瞄准Business公司经营簇",
+      "code": "def lf_biz_earnings_market(text):\n    import re\n    t = text.lower()\n    strong = [\"\\\\bshares?\\\\b\", \"\\\\bstocks?\\\\b\", \"\\\\bearnings\\\\b\", \"\\\\bprofits?\\\\b\", \"\\\\brevenues?\\\\b\", \"\\\\binvestors?\\\\b\", \"\\\\bshareholders?\\\\b\", \"\\\\bdividends?\\\\b\", \"\\\\bmerger\\\\b\", \"\\\\bacquisition\\\\b\", \"\\\\bbuyout\\\\b\", \"\\\\bquarterly\\\\b\", \"\\\\bwall street\\\\b\", \"\\\\bnasdaq\\\\b\", \"\\\\bnyse\\\\b\", \"\\\\brestructuring\\\\b\", \"\\\\bshare price\\\\b\"]\n    weak = [\"\\\\bbillion\\\\b\", \"\\\\bmillion\\\\b\", \"\\\\bpercent\\\\b\", \"\\\\bcorp\\\\b\", \"\\\\binc\\\\b\", \"\\\\bltd\\\\b\", \"\\\\bcompany\\\\b\", \"\\\\bprofit\\\\b\"]\n    sh = 0\n    for p in strong:\n        if re.search(p, t):\n            sh += 1\n    wh = 0\n    for p in weak:\n        if re.search(p, t):\n            wh += 1\n    if sh >= 2:\n        return 2\n    if sh >= 1 and wh >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_biz_jobs_corporate",
+      "paradigm": "pattern",
+      "rationale": "裁员岗位成本削减等企业运营短语，覆盖Business就业簇",
+      "code": "def lf_biz_jobs_corporate(text):\n    import re\n    t = text.lower()\n    core = [\"\\\\bcut jobs?\\\\b\", \"\\\\bjob cuts?\\\\b\", \"\\\\bwork force\\\\b\", \"\\\\bworkforce\\\\b\", \"\\\\blay ?offs?\\\\b\", \"\\\\blaid off\\\\b\", \"\\\\bcut costs?\\\\b\", \"\\\\bcost-cutting\\\\b\", \"\\\\bjobless\\\\b\"]\n    strong = [\"\\\\bjobs?\\\\b\", \"\\\\bemployees?\\\\b\", \"\\\\bhiring\\\\b\", \"\\\\bwages?\\\\b\", \"\\\\bsalar(y|ies)\\\\b\", \"\\\\brestructuring\\\\b\", \"\\\\boutsourc(e|ing)\\\\b\", \"\\\\bfactory\\\\b\", \"\\\\bmanufacturing\\\\b\", \"\\\\bwork(ers|er)\\\\b\", \"\\\\blabor union\\\\b\"]\n    for p in core:\n        if re.search(p, t):\n            return 2\n    c = 0\n    for p in strong:\n        if re.search(p, t):\n            c += 1\n    if c >= 2:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_software_product",
+      "paradigm": "lexicon_balance",
+      "rationale": "软件系统版本芯片等产品词≥2且金融词少，判Sci/Tech",
+      "code": "def lf_tech_software_product(text):\n    import re\n    t = text.lower()\n    tech = [\"\\\\bsoftware\\\\b\", \"\\\\boperating system\\\\b\", \"\\\\bversion\\\\b\", \"\\\\bwindows\\\\b\", \"\\\\blinux\\\\b\", \"\\\\bapplications?\\\\b\", \"\\\\bdownload(s|ed|ing)?\\\\b\", \"\\\\bbrowser\\\\b\", \"\\\\bservers?\\\\b\", \"\\\\bplatforms?\\\\b\", \"\\\\bprocessors?\\\\b\", \"\\\\bchips?\\\\b\", \"\\\\bdevices?\\\\b\", \"\\\\bgadgets?\\\\b\", \"\\\\bbroadband\\\\b\", \"\\\\bwireless\\\\b\", \"\\\\bmemory\\\\b\", \"\\\\bencryption\\\\b\", \"\\\\bpatch(es)?\\\\b\"]\n    biz = [\"\\\\bshares?\\\\b\", \"\\\\bearnings\\\\b\", \"\\\\bprofits?\\\\b\", \"\\\\brevenues?\\\\b\", \"\\\\binvestors?\\\\b\", \"\\\\bmerger\\\\b\", \"\\\\bacquisition\\\\b\", \"\\\\bbuyout\\\\b\"]\n    th = 0\n    for p in tech:\n        if re.search(p, t):\n            th += 1\n    bh = 0\n    for p in biz:\n        if re.search(p, t):\n            bh += 1\n    if th >= 2 and bh <= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_internet_services",
+      "paradigm": "lexicon_balance",
+      "rationale": "网络在线内容订阅下载等服务词≥2，瞄准Sci/Tech数字服务簇",
+      "code": "def lf_tech_internet_services(text):\n    import re\n    t = text.lower()\n    terms = [\"\\\\bonline\\\\b\", \"\\\\bweb ?sites?\\\\b\", \"\\\\binternet\\\\b\", \"\\\\be-commerce\\\\b\", \"\\\\bsearch engine\\\\b\", \"\\\\bblogs?\\\\b\", \"\\\\be-?mail\\\\b\", \"\\\\bsubscribers?\\\\b\", \"\\\\bstreaming\\\\b\", \"\\\\bdownload(s|ed)?\\\\b\", \"\\\\bdigital\\\\b\", \"\\\\bdot-?com\\\\b\", \"\\\\bnetwork\\\\b\", \"\\\\busers?\\\\b\", \"\\\\bcontent\\\\b\", \"\\\\bpassword\\\\b\", \"\\\\bspam\\\\b\"]\n    c = 0\n    for p in terms:\n        if re.search(p, t):\n            c += 1\n    if c >= 3:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_state_society",
+      "paradigm": "lexicon_balance",
+      "rationale": "政务社会国际机构词≥2，覆盖World政务与涉外社会残差簇",
+      "code": "def lf_world_state_society(text):\n    import re\n    t = text.lower()\n    strong = [\"\\\\bpresident\\\\b\", \"\\\\bprime minister\\\\b\", \"\\\\bminister\\\\b\", \"\\\\bgovernment\\\\b\", \"\\\\bparliament\\\\b\", \"\\\\belections?\\\\b\", \"\\\\bcoalition\\\\b\", \"\\\\btreaty\\\\b\", \"\\\\bsummit\\\\b\", \"\\\\bambassador\\\\b\", \"\\\\bunited nations\\\\b\", \"\\\\bnato\\\\b\", \"\\\\brebels?\\\\b\", \"\\\\binsurgents?\\\\b\", \"\\\\bcoup\\\\b\", \"\\\\bsanctions\\\\b\", \"\\\\bdiplomat(s|ic)?\\\\b\", \"\\\\bforeign ministry\\\\b\"]\n    soc = [\"\\\\bauthorities\\\\b\", \"\\\\bofficials?\\\\b\", \"\\\\bcitizens?\\\\b\", \"\\\\bopposition\\\\b\", \"\\\\bruling\\\\b\", \"\\\\bstate media\\\\b\", \"\\\\bsecurity forces\\\\b\", \"\\\\bmilitary\\\\b\", \"\\\\btroops\\\\b\"]\n    sc = 0\n    for p in strong:\n        if re.search(p, t):\n            sc += 1\n    oc = 0\n    for p in soc:\n        if re.search(p, t):\n            oc += 1\n    if sc >= 2:\n        return 0\n    if sc >= 1 and oc >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "president单字过宽，加体育屏蔽与政体语境共现要求",
+      "code": "def lf_world_politics(text):\n    import re\n    t = text.lower()\n    strong = r'(?:\\bparliament\\b|\\belections?\\b|\\bdiplomats?\\b|\\bunited nations\\b|\\bprime minister\\b|\\blegislature\\b|\\bsenate\\b|\\bcongress\\b|\\breferendum\\b|\\bcabinet\\b|\\bcoalition government\\b)'\n    sports = r'(?:\\bmatch\\b|\\bleague\\b|\\bteam\\b|\\bcoach\\b|\\bplayer\\b|\\bcup\\b|\\buefa\\b|\\btournament\\b|\\bchampionship\\b|\\bstadium\\b|\\bgoal\\b|\\bseason\\b)'\n    if re.search(sports, t):\n        return ABSTAIN\n    if re.search(strong, t):\n        return 0\n    if re.search(r'\\bpresident\\b', t) and re.search(r'(?:\\bgovernment\\b|\\bnational\\b|\\bcountry\\b|\\bfederal\\b|\\belection\\b|\\bofficial\\b|\\bparty\\b|\\bminister\\b|\\bstate\\b)', t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q为正，边界易被总统头衔跨域污染",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_finance_lexicon",
+      "paradigm": "surgery",
+      "rationale": "科技语境下商业词误触，加技术信号守卫并抬高阈值",
+      "code": "def lf_business_finance_lexicon(text):\n    import re\n    t = text.lower()\n    strong = r'(?:\\bprofits?\\b|\\bsales\\b|\\brevenues?\\b|\\bearnings\\b|\\bmerger\\b|\\bacquisition\\b|\\bshareholders?\\b|\\binvestors?\\b|\\bretailers?\\b|\\bretail\\b|\\binflation\\b|\\bdividend\\b|\\bipo\\b|\\bfiscal\\b|\\bstake\\b|\\bbuyout\\b|\\bbankruptcy\\b)'\n    weak = r'(?:\\bshares?\\b|\\bstocks?\\b|\\bmarkets?\\b|\\bbanks?\\b|\\bdeals?\\b|\\bpercent\\b|\\bcurrency\\b|\\bdollar\\b|\\beuro\\b|\\bquarter\\b|\\beconomy\\b|\\beconomic\\b|\\bspending\\b|\\bconsumers?\\b|\\bdebt\\b|\\bloans?\\b|\\bcosts?\\b|\\bprices?\\b|\\btrading\\b|\\bexports?\\b|\\bimports?\\b|\\btariffs?\\b|\\bunemployment\\b|\\bbudget\\b|\\btax(?:es)?\\b|\\bgrowth\\b|\\blosses?\\b|\\bfunding\\b|\\bfunds?\\b)'\n    sports = r'(?:\\bgoal\\b|\\bgoals\\b|\\bmatch\\b|\\bleague\\b|\\bteam\\b|\\bcoach\\b|\\bplayer\\b|\\bpoints\\b|\\bseason\\b|\\bvictory\\b|\\bdefeat\\b|\\bstadium\\b|\\btournament\\b|\\bchampionship\\b|\\bcup\\b)'\n    tech = r'(?:\\bchips?\\b|\\bsemiconductors?\\b|\\bsoftware\\b|\\bprocessors?\\b|\\bhardware\\b|\\boperating system\\b|\\bdevices?\\b|\\bcomputers?\\b|\\bdigital\\b|\\bwireless\\b|\\binternet\\b)'\n    s = len(re.findall(strong, t))\n    score = 2 * s + len(re.findall(weak, t)) - 2 * len(re.findall(sports, t))\n    if re.search(tech, t) and s < 2:\n        return ABSTAIN\n    if score >= 3:\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_security_diplomacy",
+      "paradigm": "surgery",
+      "rationale": "商业/科技报道借sanctions、official误触，分层强弱势词并加商业守卫",
+      "code": "def lf_world_security_diplomacy(text):\n    import re\n    t = text.lower()\n    strong = r'(?:\\bnuclear\\b|\\bweapons?\\b|\\bmissiles?\\b|\\btroops?\\b|\\barmy\\b|\\bnavy\\b|\\bmilitary\\b|\\bdefen[cs]e\\b|\\bterroris[mt]?\\w*\\b|\\binsurgents?\\b|\\bmilitants?\\b|\\bbombings?\\b|\\bbombs?\\b|\\battacks?\\b|\\bwar\\b|\\bwarfare\\b|\\bceasefire\\b|\\bconflict\\b|\\bhostages?\\b|\\bguerrillas?\\b|\\bairstrikes?\\b)'\n    weak = r'(?:\\bsecurity\\b|\\bsanctions?\\b|\\btreaty\\b|\\bsummit\\b|\\bdiplomat\\w*\\b|\\bembassy\\b|\\bborders?\\b|\\bresolution\\b|\\btalks\\b|\\bnegotiations?\\b)'\n    gov = r'(?:\\bofficials?\\b|\\bministers?\\b|\\bprime minister\\b|\\bpresident\\b|\\bgovernment\\b|\\bleaders?\\b|\\bparliament\\b|\\belections?\\b|\\bunited nations\\b|\\bnato\\b|\\beuropean union\\b|\\bu\\.n\\.)'\n    countries = r'(?:\\biran\\b|\\biraq\\b|\\bpakistan\\b|\\bisrael\\b|\\bpalestine\\b|\\bafghanistan\\b|\\bkorea\\b|\\bchina\\b|\\brussia\\b|\\bfrance\\b|\\bgermany\\b|\\bbritain\\b|\\bindia\\b|\\bindonesia\\b|\\bphilippines\\b|\\bthailand\\b|\\bturkey\\b|\\begypt\\b|\\bsaudi\\b|\\bsyria\\b|\\blebanon\\b|\\bsudan\\b|\\bsomalia\\b|\\bhaiti\\b|\\bvenezuela\\b|\\bcolombia\\b)'\n    sports = r'(?:\\bmatch\\b|\\bleague\\b|\\bteam\\b|\\bcoach\\b|\\bplayer\\b|\\bstadium\\b|\\btournament\\b|\\bchampionship\\b|\\bcup\\b|\\bgoal\\b|\\bseason\\b)'\n    biz = r'(?:\\bdollars?\\b|\\bcurrenc(?:y|ies)\\b|\\bshares?\\b|\\bstocks?\\b|\\bmarkets?\\b|\\bprofits?\\b|\\brevenues?\\b|\\bsales\\b|\\binvestors?\\b|\\bcompany\\b|\\bcorp\\b|\\bsoftware\\b|\\bbanks?\\b|\\beconomy\\b|\\beconomic\\b|\\bprices?\\b|\\bearnings\\b)'\n    st = len(re.findall(strong, t))\n    wk = len(re.findall(weak, t))\n    g = len(re.findall(gov, t))\n    c = len(re.findall(countries, t))\n    b = len(re.findall(biz, t))\n    if re.search(sports, t) and st == 0:\n        return ABSTAIN\n    if st >= 1:\n        return 0\n    if wk >= 1 and g >= 1 and b < 2:\n        return 0\n    if g >= 1 and c >= 1 and b == 0:\n        return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

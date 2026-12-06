@@ -1,0 +1,198 @@
+{
+  "parent_q": 0.57711,
+  "compiled_q": 0.684253,
+  "delta_q": 0.107143,
+  "parent_obj": 0.550459,
+  "compiled_obj": 0.659458,
+  "delta_obj": 0.108999,
+  "fold_mean": 0.683207,
+  "fold_std": 0.096953,
+  "train_conflict": 0.01115,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_casual_banter_disagreement",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "类0：围绕币价互相打趣/反驳的口语互动，无引流话术"
+    },
+    {
+      "action": "add",
+      "target": "lf_loss_hindsight_admission",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "类0：自述追高被套、FOMO等后悔经历，且无获利与引流"
+    },
+    {
+      "action": "add",
+      "target": "lf_macro_cycle_analysis_no_pitch",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "类0：通胀/减半/周期等宏观语汇密集且无导师引流，判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_self_custody_security_advice",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "类0：真实社区常给硬件钱包/私钥自托管建议，无引流即判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_conversion_skeptic_testimony",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "类1：先自称怀疑后翻盘的转化叙事并带金额，典型托儿话术"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_casual_banter_disagreement:3",
+      "action": "add",
+      "target": "lf_casual_banter_disagreement",
+      "marginal_delta_obj": 0.052233,
+      "marginal_delta_q": 0.051136,
+      "cumulative_delta_q": 0.051136
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_loss_hindsight_admission:2",
+      "action": "add",
+      "target": "lf_loss_hindsight_admission",
+      "marginal_delta_obj": 0.023942,
+      "marginal_delta_q": 0.026786,
+      "cumulative_delta_q": 0.077922
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_macro_cycle_analysis_no_pitch:1",
+      "action": "add",
+      "target": "lf_macro_cycle_analysis_no_pitch",
+      "marginal_delta_obj": 0.011505,
+      "marginal_delta_q": 0.008929,
+      "cumulative_delta_q": 0.086851
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_self_custody_security_advice:0",
+      "action": "add",
+      "target": "lf_self_custody_security_advice",
+      "marginal_delta_obj": 0.011654,
+      "marginal_delta_q": 0.008929,
+      "cumulative_delta_q": 0.095779
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_conversion_skeptic_testimony:4",
+      "action": "add",
+      "target": "lf_conversion_skeptic_testimony",
+      "marginal_delta_obj": 0.009665,
+      "marginal_delta_q": 0.011364,
+      "cumulative_delta_q": 0.107143
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_self_custody_security_advice:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_self_custody_security_advice",
+      "paradigm": "structural",
+      "rationale": "类0：真实社区常给硬件钱包/私钥自托管建议，无引流即判0",
+      "selected": true,
+      "atomic_delta_q": 0.017857,
+      "atomic_delta_obj": 0.018104,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 23,
+      "train_new_cov_hits": 19,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_macro_cycle_analysis_no_pitch:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_macro_cycle_analysis_no_pitch",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：通胀/减半/周期等宏观语汇密集且无导师引流，判0",
+      "selected": true,
+      "atomic_delta_q": 0.008929,
+      "atomic_delta_obj": 0.011911,
+      "valid_hits": 6,
+      "valid_correct": 6,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 43,
+      "train_new_cov_hits": 15,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_loss_hindsight_admission:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_loss_hindsight_admission",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：自述追高被套、FOMO等后悔经历，且无获利与引流",
+      "selected": true,
+      "atomic_delta_q": 0.026786,
+      "atomic_delta_obj": 0.024383,
+      "valid_hits": 4,
+      "valid_correct": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 32,
+      "train_new_cov_hits": 22,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_casual_banter_disagreement:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_casual_banter_disagreement",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：围绕币价互相打趣/反驳的口语互动，无引流话术",
+      "selected": true,
+      "atomic_delta_q": 0.051136,
+      "atomic_delta_obj": 0.052233,
+      "valid_hits": 11,
+      "valid_correct": 10,
+      "valid_wrong": 1,
+      "valid_precision": 0.9091,
+      "train_hits": 74,
+      "train_new_cov_hits": 50,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_conversion_skeptic_testimony:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_conversion_skeptic_testimony",
+      "paradigm": "pattern",
+      "rationale": "类1：先自称怀疑后翻盘的转化叙事并带金额，典型托儿话术",
+      "selected": true,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": 0.0,
+      "valid_hits": 6,
+      "valid_correct": 6,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 98,
+      "train_new_cov_hits": 5,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

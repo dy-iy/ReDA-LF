@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 针对Business低召回，重点补金融、宏观与公司动作；兼补科技与体育强线索。；PrecisionSurgeon: 两LF删除均降分，保留核心覆盖，仅补通用语境守卫收紧边界。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sports_team_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "补体育队伍与赛事子簇：球队、球员、联赛、杯赛、比赛等。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_finance_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "补商业财经微观测评：利润、销售、股价、并购等高精度词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_scitech_tech_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "补科技计算子簇：软件、芯片、互联网、设备等强技术词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_macro_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "补宏观经济子簇：通胀、失业、汇率、赤字、央行等。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "加财报/人力语境守卫，防公司商务新闻误判科技"
+    }
+  ]
+}

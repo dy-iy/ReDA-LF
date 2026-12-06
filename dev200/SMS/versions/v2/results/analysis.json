@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补 ham 对话/情绪/占位符子簇，并用高费率与紧急兑奖规则抓 spam 残差。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_premium_rate",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "命中按分钟/条计费、090/087 号段或短码回复并带费用词，投 spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_conversational_short",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短对话含多枚口语/人称线索且无推广词，投 ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_placeholder_chat",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含 &lt;#&gt; 占位符且无推广/兑奖 CTA 的私聊，投 ham"
+    }
+  ]
+}

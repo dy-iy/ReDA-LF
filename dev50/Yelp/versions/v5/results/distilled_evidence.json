@@ -1,0 +1,869 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": false,
+  "is_long_text": true,
+  "avg_chars": 543.1,
+  "parent_q": 0.6,
+  "priority_target_classes": [
+    "0:Negative",
+    "1:Positive"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_neg_complaint_escalation",
+    "lf_pos_warm_experience_lb"
+  ],
+  "synthesizer_payload": {
+    "version": "v4",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": true,
+      "avg_chars": 543.1,
+      "n_valid": 50,
+      "n_train": 30400,
+      "train_uncovered_count": 10862,
+      "valid_abstained_count": 16
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.6,
+      "valid_coverage": 0.68,
+      "valid_covered_acc": 0.9412,
+      "train_lf_coverage": 0.6427,
+      "train_conflict_rate": 0.0504
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "Negative",
+        "support": 25,
+        "correct": 14,
+        "wrong": 1,
+        "abstain": 10,
+        "recall": 0.56,
+        "net_q": 0.52,
+        "per_sample_q_gain": 0.02
+      },
+      {
+        "class_id": 1,
+        "class_title": "Positive",
+        "support": 25,
+        "correct": 18,
+        "wrong": 1,
+        "abstain": 6,
+        "recall": 0.72,
+        "net_q": 0.68,
+        "per_sample_q_gain": 0.02
+      }
+    ],
+    "priority_target_classes": [
+      "0:Negative",
+      "1:Positive"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_positive_service",
+        "valid_votes": 3,
+        "valid_acc": 0.667,
+        "train_cov": 0.0389,
+        "train_conflict": 0.005,
+        "valid_vote_classes": {
+          "1:Positive": 3
+        }
+      },
+      {
+        "name": "lf_positive_product",
+        "valid_votes": 1,
+        "valid_acc": 0.0,
+        "train_cov": 0.0366,
+        "train_conflict": 0.0043,
+        "valid_vote_classes": {
+          "1:Positive": 1
+        }
+      },
+      {
+        "name": "lf_positive_return",
+        "valid_votes": 4,
+        "valid_acc": 1.0,
+        "train_cov": 0.0486,
+        "train_conflict": 0.0037,
+        "valid_vote_classes": {
+          "1:Positive": 4
+        }
+      },
+      {
+        "name": "lf_negative_service",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0292,
+        "train_conflict": 0.0049,
+        "valid_vote_classes": {
+          "0:Negative": 1
+        }
+      },
+      {
+        "name": "lf_negative_quality",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0026,
+        "train_conflict": 0.0003,
+        "valid_vote_classes": {}
+      },
+      {
+        "name": "lf_negative_return",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0394,
+        "train_conflict": 0.0075,
+        "valid_vote_classes": {
+          "0:Negative": 1
+        }
+      },
+      {
+        "name": "lf_neg_never_return_phrase",
+        "valid_votes": 3,
+        "valid_acc": 1.0,
+        "train_cov": 0.0777,
+        "train_conflict": 0.0174,
+        "valid_vote_classes": {
+          "0:Negative": 3
+        }
+      },
+      {
+        "name": "lf_pos_exclaim_enthusiasm",
+        "valid_votes": 8,
+        "valid_acc": 0.875,
+        "train_cov": 0.1538,
+        "train_conflict": 0.0106,
+        "valid_vote_classes": {
+          "1:Positive": 8
+        }
+      },
+      {
+        "name": "lf_lb_neg_long_review",
+        "valid_votes": 3,
+        "valid_acc": 1.0,
+        "train_cov": 0.0587,
+        "train_conflict": 0.0051,
+        "valid_vote_classes": {
+          "0:Negative": 3
+        }
+      },
+      {
+        "name": "lf_lb_neg_tail_verdict",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0569,
+        "train_conflict": 0.0057,
+        "valid_vote_classes": {
+          "0:Negative": 2
+        }
+      },
+      {
+        "name": "lf_pos_gem_favorite",
+        "valid_votes": 5,
+        "valid_acc": 0.8,
+        "train_cov": 0.0882,
+        "train_conflict": 0.0085,
+        "valid_vote_classes": {
+          "1:Positive": 5
+        }
+      },
+      {
+        "name": "lf_neg_complaint_escalation",
+        "valid_votes": 10,
+        "valid_acc": 0.9,
+        "train_cov": 0.1745,
+        "train_conflict": 0.0322,
+        "valid_vote_classes": {
+          "0:Negative": 10
+        }
+      },
+      {
+        "name": "lf_pos_warm_experience_lb",
+        "valid_votes": 15,
+        "valid_acc": 0.933,
+        "train_cov": 0.344,
+        "train_conflict": 0.0295,
+        "valid_vote_classes": {
+          "1:Positive": 15
+        }
+      },
+      {
+        "name": "lf_pos_recommend_revisit",
+        "valid_votes": 9,
+        "valid_acc": 1.0,
+        "train_cov": 0.0966,
+        "train_conflict": 0.0103,
+        "valid_vote_classes": {
+          "1:Positive": 9
+        }
+      },
+      {
+        "name": "lf_neg_tail_verdict_lb",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0671,
+        "train_conflict": 0.0138,
+        "valid_vote_classes": {
+          "0:Negative": 2
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:Negative": [
+        {
+          "cluster_id": 1,
+          "size": 8,
+          "top_terms": [
+            "it's",
+            "food",
+            "just",
+            "better",
+            "lot",
+            "concept"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_31200",
+              "text": "While I like the food at Mellow Mushroom the service is bad enough to make that not matter so much. I have found I get much better ser [...] vice at the bar than at a table but it's still not stellar. Upon coming in the five employees standing at the hostess [...] probably made the day before.\\n\\nThis place competes directly with Duckworth's so my prediction is the one with the better food and service will be the one to survive.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_30731",
+              "text": "WOW. THE ONLY THING THAT IS KEEPING THESE GUYS OPEN IS THEIR LOCATION AND FOOD NETWORK FAME.\\n\\nMost of their customers are mainly gon [...] The Heart Attack Grill or \\\"\"HAG\\\"\" as it's come to be known has actually lived up to it's namesake with actual heart [...] le come just for the shock value. Meaning they are shocked when they shouldnt be when they find out there has been several heart attack incidents. YOU HAVE BEEN WARNED.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_30783",
+              "text": "The owner is a heir to the Wrigley fortune (was in the State Journal in an article when they first opened).\\nThey are contractually ob [...] So yes the owner has one employee that just lives their and looks if he can scrounge up a bun that's not stale for tha [...] t more when you get zero customers at twenty bucks. 0 x $20 = $0\\nOh well. An interesting concept that just didn't go well and now must suffer until it's October death.",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 2,
+          "top_terms": [
+            "time",
+            "fresh",
+            "good",
+            "turn",
+            "wait",
+            "hours"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_32567",
+              "text": "This review is not for any Dr. In particular but for the waiting hours we've spend each and every time we visit St.Rose Pediatrics. Your appointment set hour does not count here. You are going to wait for your turn to see a Dr. minimum an Hour and a half...if lucky. And this is every single time...just ridiculous. We are switching 100%",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_33859",
+              "text": "No as good this time. The meat in the Jenni Pho was not fresh.",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:Positive": [
+        {
+          "cluster_id": 0,
+          "size": 6,
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "yelp_valid_32938",
+              "text": "So convenient! Plus sipping on a tall chai latte while doing my grocery shopping prevents me from compulsive-hunger-purchases :)\\n\\nUn [...] ver a grocery cart with a drink in one hand and a pastry in the other so I normally pass anyway. \\n\\nThey have 1 or 2 [...] people manning the station which means the wait can be quite extensive if you happen to get there when there's a crowd but you also might get lucky and be the only one!",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_31915",
+              "text": "My wife and I both had the HK tasting menu which at first I thought might be a little over priced but I was wrong! Every course was excellent. \\nMeal consisted of:\\nAmuse Bouche - Scotch Egg\\nFirst course - Beet Root Salad\\nSecond course - Scallop Risotto\\nThird course - Roasted Beef Wellington\\nDessert course - Sticky Toffee Pudding\\n \\nFYI...Still water is not complimentary and you will have to pay for it.",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_31683",
+              "text": "I've been coming to this location since they opened. Before that I would drive to Scottsdale. Try the butcher's block and the different bruschettas split with someone.",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_30466",
+              "text": "Nice place to hangout with gf :)",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_30627",
+              "text": "Very fun place! Vegan ice cream is such a novel idea and they do it well. I had the chai tiramisu tSoynami and my sister had the almond oy vey. It was my birthday so she let me swap with her because I liked hers a lot better!",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_32624",
+              "text": "\\\"\"Hipster service\\\"\" can be a frightening thought but the kids at The Crepe Bar must be majoring in culinary services. The atmosphere is laid back but there is nothing lazy about the quality of food and service. This isn't the regular chain style breakfast joint as soon as the food arrives you can see it in the plating and most importantly taste it.",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 1,
+        "size": 1271,
+        "top_terms": [
+          "place",
+          "just",
+          "like",
+          "it's",
+          "time",
+          "don't"
+        ],
+        "examples": [
+          {
+            "id": "yelp_train_2711",
+            "text": "I've lived at San Antigua for about 3 years. My apartment is not updated which is fine with me because it saves me money (and I work o [...] I would have been happy if they had replaced the washer with a efficient front loader! But the one I have doesn't eve [...] t year I probably would have rated them 4 stars but with my issues with the office staff I am down to 2. And I'm considering moving out when my lease is up in the fall."
+          },
+          {
+            "id": "yelp_train_7060",
+            "text": "At first it seemed as though the Fiesta hotel might be a great place to stay because of recommendations and the low price but it is de [...] finitely some place I wouldn't stay anytime in the near future unless they changed a few things.\\n* Better service - m [...] he wall; one of the rooms had a broken ironing board and no iron which was greatly needed; and the door of another was not straight and made the door difficult to open."
+          }
+        ]
+      },
+      {
+        "cluster_id": 0,
+        "size": 729,
+        "top_terms": [
+          "food",
+          "good",
+          "service",
+          "place",
+          "like",
+          "chicken"
+        ],
+        "examples": [
+          {
+            "id": "yelp_train_5403",
+            "text": "It was our first time here and everything was going smooth. We came in about 5:30pm and it was getting busy. We waited to be seated an [...] rder stub I didn't have to pay for the food. But since I did eat it (cause I was hungry mind you) and possibly a littl [...] the meal was the fries. I gave one-star for the food and one-star for the service. \\n\\nI guess I was expecting a lot more from the reviews and reputation Lo Lo's had..."
+          },
+          {
+            "id": "yelp_train_26373",
+            "text": "We were visiting Charlotte for a couple of days and were relying heavily on Yelp to lead the charge for dining - but this time it let [...] photos from other reviewers) - but the food just wasn't good. Given the reviews - we were very surprised. We started w [...] us. The premise behind the restaurant is fabulous - giving back to the community. But I would have rather given my $$ directly to their cause than spent it on the food."
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:Negative": [
+        {
+          "term": "going",
+          "valid_res_hits": 4,
+          "valid_prec": 0.875,
+          "wilson_lb": 0.661,
+          "train_uncov_hits": 1112,
+          "train_uncov_rate": 0.1024
+        },
+        {
+          "term": "minutes",
+          "valid_res_hits": 3,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.753,
+          "train_uncov_hits": 927,
+          "train_uncov_rate": 0.0853
+        },
+        {
+          "term": "time",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.81,
+          "train_uncov_hits": 2332,
+          "train_uncov_rate": 0.2147
+        },
+        {
+          "term": "got",
+          "valid_res_hits": 3,
+          "valid_prec": 0.833,
+          "wilson_lb": 0.575,
+          "train_uncov_hits": 1553,
+          "train_uncov_rate": 0.143
+        },
+        {
+          "term": "getting",
+          "valid_res_hits": 3,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 516,
+          "train_uncov_rate": 0.0475
+        },
+        {
+          "term": "think",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.709,
+          "train_uncov_hits": 1054,
+          "train_uncov_rate": 0.097
+        },
+        {
+          "term": "took",
+          "valid_res_hits": 3,
+          "valid_prec": 0.833,
+          "wilson_lb": 0.575,
+          "train_uncov_hits": 793,
+          "train_uncov_rate": 0.073
+        },
+        {
+          "term": "better",
+          "valid_res_hits": 3,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.524,
+          "train_uncov_hits": 1378,
+          "train_uncov_rate": 0.1269
+        },
+        {
+          "term": "people",
+          "valid_res_hits": 2,
+          "valid_prec": 0.833,
+          "wilson_lb": 0.575,
+          "train_uncov_hits": 1316,
+          "train_uncov_rate": 0.1212
+        },
+        {
+          "term": "decent",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 485,
+          "train_uncov_rate": 0.0447
+        },
+        {
+          "term": "pizza",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 472,
+          "train_uncov_rate": 0.0435
+        },
+        {
+          "term": "later",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 402,
+          "train_uncov_rate": 0.037
+        }
+      ],
+      "1:Positive": [
+        {
+          "term": "nice",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.786,
+          "train_uncov_hits": 892,
+          "train_uncov_rate": 0.0821
+        },
+        {
+          "term": "thought",
+          "valid_res_hits": 2,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.433,
+          "train_uncov_hits": 541,
+          "train_uncov_rate": 0.0498
+        },
+        {
+          "term": "pay",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 547,
+          "train_uncov_rate": 0.0504
+        },
+        {
+          "term": "bar",
+          "valid_res_hits": 1,
+          "valid_prec": 0.8,
+          "wilson_lb": 0.514,
+          "train_uncov_hits": 791,
+          "train_uncov_rate": 0.0728
+        },
+        {
+          "term": "hand",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 163,
+          "train_uncov_rate": 0.015
+        },
+        {
+          "term": "try",
+          "valid_res_hits": 1,
+          "valid_prec": 0.714,
+          "wilson_lb": 0.473,
+          "train_uncov_hits": 900,
+          "train_uncov_rate": 0.0829
+        },
+        {
+          "term": "plus",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 333,
+          "train_uncov_rate": 0.0307
+        },
+        {
+          "term": "kids",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 252,
+          "train_uncov_rate": 0.0232
+        },
+        {
+          "term": "liked",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 232,
+          "train_uncov_rate": 0.0214
+        },
+        {
+          "term": "location",
+          "valid_res_hits": 1,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.433,
+          "train_uncov_hits": 663,
+          "train_uncov_rate": 0.061
+        },
+        {
+          "term": "services",
+          "valid_res_hits": 1,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.55,
+          "train_uncov_hits": 98,
+          "train_uncov_rate": 0.009
+        },
+        {
+          "term": "excellent",
+          "valid_res_hits": 1,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.433,
+          "train_uncov_hits": 196,
+          "train_uncov_rate": 0.018
+        }
+      ]
+    },
+    "overfit_warning_terms": {
+      "0:Negative": [],
+      "1:Positive": []
+    },
+    "structural_profile_by_class": {
+      "0:Negative": {
+        "n_samples": 10,
+        "avg_chars": 689.5,
+        "p90_chars": 1200,
+        "rate_exclaim": 0.0,
+        "rate_question": 0.2,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.0,
+        "rate_url": 0.1,
+        "rate_digits": 0.6,
+        "rate_quotes": 0.1,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.1,
+        "rate_first_person": 0.9
+      },
+      "1:Positive": {
+        "n_samples": 6,
+        "avg_chars": 297.5,
+        "p90_chars": 501,
+        "rate_exclaim": 0.5,
+        "rate_question": 0.0,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.0,
+        "rate_quotes": 0.167,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.667
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v4",
+    "parent_valid_q": 0.6,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 15,
+    "existing_lf_names": [
+      "lf_positive_service",
+      "lf_positive_product",
+      "lf_positive_return",
+      "lf_negative_service",
+      "lf_negative_quality",
+      "lf_negative_return",
+      "lf_neg_never_return_phrase",
+      "lf_pos_exclaim_enthusiasm",
+      "lf_lb_neg_long_review",
+      "lf_lb_neg_tail_verdict",
+      "lf_pos_gem_favorite",
+      "lf_neg_complaint_escalation",
+      "lf_pos_warm_experience_lb",
+      "lf_pos_recommend_revisit",
+      "lf_neg_tail_verdict_lb"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_neg_complaint_escalation",
+        "stats": {
+          "valid_votes": 10,
+          "valid_wrong": 1,
+          "valid_precision": 0.9,
+          "train_coverage": 0.1745,
+          "train_conflict_rate": 0.0322,
+          "delete_delta_q": -0.08
+        },
+        "source_code": "def lf_neg_complaint_escalation(text):\n    import re\n    t = text.lower()\n    patterns = [r\"\\bout of business\\b\", r\"\\b(closed|closing) (down|for good)?\\b\", r\"\\bnever (again|coming back|returning)\\b\", r\"\\bwon'?t be (back|returning)\\b\", r\"\\bnot worth\\b\", r\"\\bwaste of (time|money)\\b\", r\"\\bcancel(l)?ed my (account|membership|reservation)\\b\", r\"\\b(care less|indifferent|couldn'?t care less)\\b\", r\"\\b(rude|unfriendly|terrible|awful|horrible|worst)\\b\", r\"\\b(waited|waiting) (over|more than|\\d+)\\b\", r\"\\b(took|takes) (forever|too long|\\d+ minutes)\\b\", r\"\\bwrong order\\b\", r\"\\b(didn'?t|never) (get|receive|bring)\\b\", r\"\\bwhat a disappointment\\b\", r\"\\bavoid (this|the)\\b\"]\n    hits = sum(1 for p in patterns if re.search(p, t))\n    if hits >= 2:\n        return 0\n    if hits >= 1 and re.search(r\"\\b(not worth|waste of|never again|avoid|out of business|care less|indifferent|rude|terrible|awful|horrible|worst)\\b\", t):\n        return 0\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_32993",
+            "text": "terrible had always been the place to go for me. I love the free car wash after my oil change. I [...] own car out because they don't know how to drive stick and also when they don't have my air filter.. but still 4 stars!",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_11464",
+            "text": "Had dinner here on Jan. 4 2012. Read many reviews before we went that rated this buffet quite hi [...] d I would give our waiter 5 stars (Milton was his name I think). Pretty much everyth [...] t was done on a continual basis. If it wasn't for our waiter or the ambiance I would not have even rated this two stars.",
+            "votes": {
+              "lf_neg_complaint_escalation": 0,
+              "lf_pos_warm_experience_lb": 1,
+              "lf_pos_recommend_revisit": 1
+            }
+          },
+          {
+            "id": "yelp_train_15838",
+            "text": "7 lovely ladies who were hungry grumpy and dressed to impress ended up here ... LOL!!!\\n\\nSo bas [...] e rice was good but the eggrolls was terrible. The thai tea was a major rip off. I can't believe we paid $4.50 for that.",
+            "votes": {
+              "lf_pos_exclaim_enthusiasm": 1,
+              "lf_lb_neg_long_review": 0,
+              "lf_neg_complaint_escalation": 0,
+              "lf_neg_tail_verdict_lb": 0
+            }
+          },
+          {
+            "id": "yelp_train_3553",
+            "text": "I am adding my comments to tag with JANET N'S comment on 12/21/14 I was the person who brought t [...] the price point and the theme of the restaurant indicating Italian food served. Not a great Christmas Dinner experience!",
+            "votes": {
+              "lf_neg_complaint_escalation": 0,
+              "lf_pos_warm_experience_lb": 1
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_pos_warm_experience_lb",
+        "stats": {
+          "valid_votes": 15,
+          "valid_wrong": 1,
+          "valid_precision": 0.9333,
+          "train_coverage": 0.344,
+          "train_conflict_rate": 0.0295,
+          "delete_delta_q": -0.06
+        },
+        "source_code": "def lf_pos_warm_experience_lb(text):\n    import re\n    t = text.lower()\n    tail = t[int(len(t) * 0.65):]\n    pos = [\"love\", \"loved\", \"amazing\", \"great\", \"delicious\", \"friendly\", \"helpful\", \"recommend\", \"favorite\", \"perfect\", \"excellent\", \"best\", \"wonderful\", \"nice\", \"fresh\", \"cozy\", \"fun\", \"enjoyed\", \"enjoy\", \"impeccable\", \"gem\", \"hooked\", \"can't beat\", \"go-to\", \"must try\", \"what's not to love\", \"laid back\", \"kid friendly\", \"affordable\"]\n    neg = [\"bad\", \"terrible\", \"awful\", \"horrible\", \"worst\", \"rude\", \"slow\", \"dirty\", \"disappointed\", \"disappointing\", \"overpriced\", \"not worth\", \"never again\", \"won't be back\", \"wouldn't recommend\", \"bland\", \"cold\", \"stale\", \"mediocre\", \"meh\", \"poor\"]\n    pos_hits = sum(t.count(w) for w in pos)\n    pos_tail = sum(tail.count(w) for w in pos)\n    neg_hits = sum(t.count(w) for w in neg)\n    neg_tail = sum(tail.count(w) for w in neg)\n    score = pos_hits + 1.5 * pos_tail - 1.2 * neg_hits - 1.5 * neg_tail\n    if pos_hits >= 2 and score >= 3:\n        return 1\n    if pos_tail >= 1 and re.search(r\"\\b(won'?t be disappointed|highly recommend|can'?t beat|what'?s not to love|new favorite|must try)\\b\", tail):\n        return 1\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_34123",
+            "text": "My new favorite place! Best Chinese food in town. I first ordered food here out of convenience b [...] love their lunch specials. Great price for great food. I love their fast service. I [...] n mins. Finally I was handed my 1 simple order of orange chicken. Don't think I'll be coming here as often as I planned.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_22633",
+            "text": "I really thought I could trust Best Buy on honest answers to my tech questions. Sorry to say tha [...] nd the camera software didn't work...now I have nothing to edit pics and vids with. I would not recommend to a friend :(",
+            "votes": {
+              "lf_neg_never_return_phrase": 0,
+              "lf_pos_warm_experience_lb": 1,
+              "lf_neg_tail_verdict_lb": 0
+            }
+          },
+          {
+            "id": "yelp_train_22963",
+            "text": "I lived here for five months and hated every single day. The walls are thin the neighbors are lo [...] I would never live here or recommend this place to anyone unless I [...] hated you and wanted you to suffer. Save yourselves from a crappy apartment and a waste of money and go somewhere else.",
+            "votes": {
+              "lf_neg_complaint_escalation": 0,
+              "lf_pos_warm_experience_lb": 1,
+              "lf_neg_tail_verdict_lb": 0
+            }
+          },
+          {
+            "id": "yelp_train_9136",
+            "text": "My family and I decided to give this place a try especially seeing what great reviews were said [...] e noticed the buffet option but opted to order from the menu since the lunch buffet [...] ll hungry. Based on price portion and service...I wouldn't return or recommend this place which is why I give two stars.",
+            "votes": {
+              "lf_positive_product": 1,
+              "lf_neg_never_return_phrase": 0,
+              "lf_pos_warm_experience_lb": 1
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_neg_complaint_escalation",
+      "valid_votes": 10,
+      "valid_wrong": 1,
+      "valid_precision": 0.9,
+      "train_coverage": 0.1745,
+      "train_conflict_rate": 0.0322,
+      "delete_delta_q": -0.08,
+      "severity": 0.4836
+    },
+    {
+      "lf_name": "lf_pos_warm_experience_lb",
+      "valid_votes": 15,
+      "valid_wrong": 1,
+      "valid_precision": 0.9333,
+      "train_coverage": 0.344,
+      "train_conflict_rate": 0.0295,
+      "delete_delta_q": -0.06,
+      "severity": 0.4431
+    },
+    {
+      "lf_name": "lf_positive_service",
+      "valid_votes": 3,
+      "valid_wrong": 1,
+      "valid_precision": 0.6667,
+      "train_coverage": 0.0389,
+      "train_conflict_rate": 0.005,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_positive_product",
+      "valid_votes": 1,
+      "valid_wrong": 1,
+      "valid_precision": 0.0,
+      "train_coverage": 0.0366,
+      "train_conflict_rate": 0.0043,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_positive_return",
+      "valid_votes": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0486,
+      "train_conflict_rate": 0.0037,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_negative_service",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0292,
+      "train_conflict_rate": 0.0049,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_negative_quality",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0026,
+      "train_conflict_rate": 0.0003,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_negative_return",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0394,
+      "train_conflict_rate": 0.0075,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_neg_never_return_phrase",
+      "valid_votes": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0777,
+      "train_conflict_rate": 0.0174,
+      "delete_delta_q": -0.02,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_pos_exclaim_enthusiasm",
+      "valid_votes": 8,
+      "valid_wrong": 1,
+      "valid_precision": 0.875,
+      "train_coverage": 0.1538,
+      "train_conflict_rate": 0.0106,
+      "delete_delta_q": -0.04,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_lb_neg_long_review",
+      "valid_votes": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0587,
+      "train_conflict_rate": 0.0051,
+      "delete_delta_q": -0.02,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_lb_neg_tail_verdict",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0569,
+      "train_conflict_rate": 0.0057,
+      "delete_delta_q": -0.02,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_pos_gem_favorite",
+      "valid_votes": 5,
+      "valid_wrong": 1,
+      "valid_precision": 0.8,
+      "train_coverage": 0.0882,
+      "train_conflict_rate": 0.0085,
+      "delete_delta_q": -0.02,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_pos_recommend_revisit",
+      "valid_votes": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0966,
+      "train_conflict_rate": 0.0103,
+      "delete_delta_q": -0.02,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_neg_tail_verdict_lb",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0671,
+      "train_conflict_rate": 0.0138,
+      "delete_delta_q": -0.02,
+      "severity": 0.0
+    }
+  ]
+}

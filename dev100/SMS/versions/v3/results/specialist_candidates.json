@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对ham残差簇：口语填充、计划问句、拼写变体、道歉软化；另补spam费用诱导。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_casual_filler",
+      "paradigm": "lexicon_balance",
+      "rationale": "ham残差：≥2个口语填充词且无推广词，投ham",
+      "code": "def lf_ham_casual_filler(text):\n    import re\n    t = text.lower()\n    spam = re.search(r\"\\b(?:free|win|prize|ringtone|txt|text|call|cost|reply|subscribe|stop|msg|offer|claim|urgent|promo|discount|cash|voucher|code|ring|dial)\\b\", t)\n    if spam:\n        return -1\n    markers = re.findall(r\"\\b(?:sorry|hey|hi|just|like|lol|haha|gonna|wanna|yeah|ok|okay|thanks|thx|babe|mate|dude|omg|aw|oh|ah|gud|u|ur|i'm|dont|cant|wont|im|ive|ill)\\b\", t)\n    if len(markers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_plan_question",
+      "paradigm": "structural",
+      "rationale": "ham计划/问句：人称+计划动词+疑问，排除促销",
+      "code": "def lf_ham_plan_question(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:free|win|prize|ringtone|txt|text|call|cost|p/min|per min|subscribe|claim|voucher|discount|urgent|promo|msg)\\b\", t):\n        return -1\n    if re.search(r\"\\b\\d{5,}\\b\", t):\n        return -1\n    pron = re.search(r\"\\b(?:i|i'm|i'll|we|we're|you|u|ur|your)\\b\", t)\n    plan = re.search(r\"\\b(?:going|gonna|come|coming|meet|pick|bring|wait|ready|around|home|work|tonight|tomorrow|later|now|up|back)\\b\", t)\n    if pron and plan and ('?' in t or re.search(r\"\\b(?:can|could|do|are|will|shall|should|want)\\b\", t)):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_typo_chat",
+      "paradigm": "pattern",
+      "rationale": "ham拼写变体：gud/lol/u等≥2个，排除推广",
+      "code": "def lf_ham_typo_chat(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:free|win|prize|ringtone|txt|text|call|cost|reply|subscribe|stop|msg|offer|claim|urgent|promo|discount|cash|voucher|code|p/min|per min)\\b\", t):\n        return -1\n    if re.search(r\"\\b\\d{5,}\\b\", t):\n        return -1\n    markers = re.findall(r\"\\b(?:gud|mah|lol|haha|hehe|gonna|wanna|kinda|sorta|pls|plz|thanx|thx|u|ur|im|ive|dont|cant|wont|ya|yea|yep|nope|okie|oki)\\b\", t)\n    if len(markers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_apology_soft",
+      "paradigm": "pattern",
+      "rationale": "ham道歉软化：sorry/my bad等，排除促销",
+      "code": "def lf_ham_apology_soft(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:free|win|prize|ringtone|txt|text|call|cost|reply|subscribe|stop|msg|offer|claim|urgent|promo|discount|cash|voucher|code|p/min|per min)\\b\", t):\n        return -1\n    if re.search(r\"\\b\\d{5,}\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:sorry|apolog\\w*|my bad|oops|nvm|never mind|no worries|its ok|it's ok)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_cost_action",
+      "paradigm": "pattern",
+      "rationale": "spam费用诱导：费用表述+text/call动作+数字",
+      "code": "def lf_spam_cost_action(text):\n    import re\n    t = text.lower()\n    cost = re.search(r\"(?:cost|costs|p/min|per\\s*min|£\\s*\\d+|\\d+\\s*p\\b|\\d+p/min)\", t)\n    action = re.search(r\"\\b(?:text|txt|call|ring|dial|reply|send|sms)\\b\", t)\n    if cost and action and re.search(r\"\\d\", t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

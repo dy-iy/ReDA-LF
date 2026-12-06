@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "针对ham残差：道歉迟到、问候、第一人称计划、负面吐槽、短文本非正式，均带垃圾词防护。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_apology",
+      "paradigm": "pattern",
+      "rationale": "覆盖“抱歉+迟到/回复/通话”类私人寒暄，排除促销词。",
+      "code": "def lf_ham_apology(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|prize|won|win|claim|offer|subscribe|unsubscribe|stop|txt|text now|call now|urgent|congratulations)\\b', t):\n        return -1\n    if re.search(r'\\b(sorry|apolog)', t) and re.search(r'\\b(late|delay|reply|call later|get back|catch up|sleep|slow)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_greeting",
+      "paradigm": "pattern",
+      "rationale": "以问候语开头且无链接/促销词的私人开场，投ham。",
+      "code": "def lf_ham_greeting(text):\n    import re\n    t = text.lower().strip()\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\b(free|prize|won|win|claim|offer|subscribe|stop|txt|call now|urgent)\\b)', t):\n        return -1\n    if re.search(r'^(hey|hi|hello|yo)\\b', t) or re.search(r'what.s up|how are you|you ok|u ok', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_first_person_plan",
+      "paradigm": "pattern",
+      "rationale": "第一人称+等待/前往/取送等私人安排，排除促销与紧急词。",
+      "code": "def lf_ham_first_person_plan(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|prize|won|win|claim|offer|subscribe|unsubscribe|stop|txt|text now|call now|urgent|congratulations|click)\\b', t):\n        return -1\n    if not re.search(r\"\\b(i'm|im|i'll|ill|i am)\\b\", t):\n        return -1\n    if re.search(r'\\b(waiting|wait|be there|on my way|at the|going to|coming|pick|send in|call later|get that|get fixed|around)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_negative_opinion",
+      "paradigm": "pattern",
+      "rationale": "吐槽/抱怨+否定或义务表述，识别私人负面闲聊，投ham。",
+      "code": "def lf_ham_negative_opinion(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(free|prize|won|win|claim|offer|subscribe|stop|txt|call now|urgent|congratulations)\\b', t):\n        return -1\n    if re.search(r'\\b(hopefully|ugh|ah|oh no|damn|shit|crap|poop|problem|issue)\\b', t) and re.search(r\"\\b(dont|doesn't|didnt|won't|wont|not|never|have to|need to|prob)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_short_informal",
+      "paradigm": "structural",
+      "rationale": "短文本含hey/ok/lol/ugh等非正式标记且无垃圾特征，投ham。",
+      "code": "def lf_ham_short_informal(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 80:\n        return -1\n    if re.search(r'(https?://|www\\.|\\.com\\b|\\b(free|prize|won|win|claim|offer|subscribe|unsubscribe|stop|txt|text now|call now|urgent|congratulations)\\b)', t):\n        return -1\n    if re.search(r'\\b(hey|hi|hello|ok|yeah|nope|lol|haha|hmm|ugh|ah|oh|thanks|thx|cool|nice|sorry|sup|dude)\\b', t):\n        return 0\n    return -1\n"
+    }
+  ]
+}

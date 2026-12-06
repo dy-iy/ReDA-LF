@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补0类反诈警示/价格争论/技术讨论三条，补1类见证净情感与私域引流两条，避免与既有LF重叠",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_testimonial_net_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "见证/导师赞美词净分高判1，反诈 skeptic 词占优判0，尾段加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_price_target_debate_no_pitch",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "多人争论价位/市值/周期的行情串判0，无导师或联系方式"
+    },
+    {
+      "action": "add",
+      "target": "lf_private_channel_hook_cluster",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "多发言围绕私域联系方式+收益呼应判1，警示语境内不算"
+    }
+  ]
+}
