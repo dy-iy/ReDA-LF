@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 import numpy as np
 
 if __package__:
-    from .data import load_data
+    from .data import data_directory, load_data
     from .evaluate import evaluate
     from .impact import AGGREGATORS, IMPACT_FILES
     from .label_model import estimate_class_balance, predict_labels, snorkel_aggregate
@@ -22,7 +22,7 @@ if __package__:
     from .simple_vote import simple_vote
     from .task import CLASS_NAMES, CLASS_TITLES
 else:
-    from data import load_data
+    from data import data_directory, load_data
     from evaluate import evaluate
     from impact import AGGREGATORS, IMPACT_FILES
     from label_model import estimate_class_balance, predict_labels, snorkel_aggregate
@@ -218,7 +218,7 @@ def save_aggregator(folder, version_name, aggregator, lf_names, splits, matrices
     """用同一评价口径保存一个聚合器；返回值不包含测试样本。"""
     if aggregator not in AGGREGATORS:
         raise ValueError(f"未知聚合器：{aggregator}")
-    metadata = json.loads((folder / "data" / "split.json").read_text(encoding="utf-8"))
+    metadata = json.loads((data_directory() / "split.json").read_text(encoding="utf-8"))
     metrics = {
         "lf_version": version_name, "n_lfs": len(lf_names), "aggregator": aggregator,
         "data_split": {key: metadata[key] for key in ("dataset", "revision", "counts", "csv_sha256")},

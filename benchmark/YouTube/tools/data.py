@@ -4,7 +4,20 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import sys
 from urllib.request import urlopen
+
+
+RESCO_ROOT = Path(__file__).resolve().parents[2]
+if str(RESCO_ROOT) not in sys.path:
+    sys.path.insert(0, str(RESCO_ROOT))
+
+from core.dataset_paths import dataset_input_hashes, dataset_path
+
+if __package__:
+    from .task import DATASET
+else:
+    from task import DATASET
 
 
 WRENCH_REVISION = "d1185f6cfba8d5ace2a39229799cb3f1c136bf66"
@@ -18,6 +31,10 @@ SOURCE_SHA256 = {
     "valid": "01d28d71c48e34bdde0566a9eead1d9694baa4eae176cea6d979bb59c4516df3",
     "test": "ef04412aee047657e41d7ad1411f11d05fce13b642bf1bec8897d138343ee12d",
 }
+
+
+def data_directory():
+    return dataset_path(DATASET)
 
 
 def read_csv(path, expected=None):
@@ -97,7 +114,7 @@ def create_split(data_dir):
 
 def load_data(folder):
     """返回 train / valid / test；已有文件离线校验，训练行始终只有 id、text。"""
-    data_dir = Path(folder) / "data"
+    data_dir = data_directory()
     paths = {name: data_dir / f"{name}.csv" for name in SPLIT_COUNTS}
     metadata_path = data_dir / "split.json"
     if any((data_dir / f"{name}.csv").exists() for name in ("labeled", "unlabeled")):
@@ -106,7 +123,7 @@ def load_data(folder):
     if not any(existing):
         create_split(data_dir)
     elif not all(existing):
-        raise ValueError("固定划分不完整，请检查 data/train.csv、valid.csv、test.csv 和 split.json")
+        raise ValueError(f"固定划分不完整，请检查 {data_dir} 下的 train.csv、valid.csv、test.csv 和 split.json")
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     if (metadata.get("dataset") != "WRENCH/YouTube"
             or metadata.get("revision") != WRENCH_REVISION

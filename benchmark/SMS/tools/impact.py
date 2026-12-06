@@ -13,9 +13,11 @@ sys.dont_write_bytecode = True
 import numpy as np
 
 if __package__:
+    from .data import data_directory
     from .evaluate import classification_metrics
     from .patcher import _read_lfs
 else:
+    from data import data_directory
     from evaluate import classification_metrics
     from patcher import _read_lfs
 
@@ -260,9 +262,10 @@ def record_impact(folder, old_version, new_version, aggregator="Snorkel", *, inc
     folder = Path(folder).resolve()
     if old_version == new_version:
         raise ValueError("前后版本必须不同")
+    data_dir = data_directory()
     data, data_hashes = {}, {}
     for split in SPLITS:
-        path = folder / "data" / f"{split}.csv"
+        path = data_dir / f"{split}.csv"
         fields, data[split] = _read_csv(path, {"id", "text"} | ({"label"} if split == "valid" else set()))
         expected = {"id", "text"} | ({"label"} if split == "valid" else set())
         if set(fields) != expected or not data[split]:

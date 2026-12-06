@@ -1,0 +1,800 @@
+{
+  "version": "v1",
+  "aggregator": "simple_vote",
+  "label_values": {
+    "-1": "abstain",
+    "0": "ham",
+    "1": "spam"
+  },
+  "lf_code": "\"\"\"六个 YouTube 评论冷启动 LF；只接收正文，未命中返回弃权。\"\"\"\r\n\r\nABSTAIN = -1\r\nHAM = 0\r\nSPAM = 1\r\n\r\n\r\ndef lf_self_promotion(text):\r\n    \"\"\"引导访问或订阅自己的频道、视频或页面。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"\\b(?:check\\s+out|visit|look\\s+at|watch|subscribe\\s+to|follow)\\b.{0,60}\\b(?:my|our)\\b.{0,25}\\b(?:channel|videos?|page|music|profile)\\b\", text):\r\n        return SPAM\r\n    if re.search(r\"\\b(?:subscribe|sub)\\s+(?:to\\s+)?(?:me|my\\s+channel)\\b\", text):\r\n        return SPAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_promotional_link(text):\r\n    \"\"\"外部链接同时带有访问、下载或营销引导。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    link = re.search(r\"https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|info|biz)\\b\", text)\r\n    action = re.search(r\"\\b(?:check\\s+out|visit|click|download|sign\\s+up|subscribe|earn|free)\\b\", text)\r\n    if link and action:\r\n        return SPAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_money_offer(text):\r\n    \"\"\"承诺赚钱、现金收益或奖品领取。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"\\b(?:earn|make|get)\\b.{0,35}(?:\\bmoney\\b|\\bcash\\b|[$£€]\\s*\\d)\", text):\r\n        return SPAM\r\n    if re.search(r\"\\b(?:claim|win)\\b.{0,30}\\b(?:prize|gift\\s+card|cash)\\b\", text):\r\n        return SPAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_video_opinion(text):\r\n    \"\"\"对视频、音乐或表演的直接评价，排除推广线索。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|check\\s+out|my\\s+channel|follow\\s+me|earn|prize)\\b\", text):\r\n        return ABSTAIN\r\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\r\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\r\n    if re.search(opinion, text) and re.search(subject, text):\r\n        return HAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_view_discussion(text):\r\n    \"\"\"讨论当前视频的观看次数，排除推广与赚钱线索。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|my\\s+channel|check\\s+out|earn|money|cash|prize)\\b\", text):\r\n        return ABSTAIN\r\n    if re.search(r\"\\bviews?\\b\", text) and re.search(r\"\\b(?:checking|check|count|million|billion|watch|watching|reach|reached|hit)\\b\", text):\r\n        return HAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_personal_reaction(text):\r\n    \"\"\"个人观看或聆听反应，排除自我宣传。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|my\\s+channel|check\\s+out|follow\\s+me|earn|money|prize)\\b\", text):\r\n        return ABSTAIN\r\n    if re.search(r\"\\b(?:i|we)\\b.{0,25}\\b(?:watching|listening|dancing|singing|remember|enjoy|enjoyed)\\b\", text):\r\n        return HAM\r\n    return ABSTAIN\r\n\r\n\r\nLFS = [lf_self_promotion, lf_promotional_link, lf_money_offer,\r\n       lf_video_opinion, lf_view_discussion, lf_personal_reaction]\r\n",
+  "lf_names": [
+    "lf_self_promotion",
+    "lf_promotional_link",
+    "lf_money_offer",
+    "lf_video_opinion",
+    "lf_view_discussion",
+    "lf_personal_reaction"
+  ],
+  "valid_metrics": {
+    "method": "simple_vote",
+    "n_samples": 120,
+    "n_labeled": 37,
+    "n_abstained": 83,
+    "coverage": 0.30833333333333335,
+    "correct": 36,
+    "incorrect_labeled": 1,
+    "all_samples": {
+      "n_samples": 120,
+      "accuracy": 0.3,
+      "ham": {
+        "support": 64,
+        "precision": 0.95,
+        "recall": 0.296875,
+        "f1": 0.4523809523809524
+      },
+      "spam": {
+        "support": 56,
+        "precision": 1.0,
+        "recall": 0.30357142857142855,
+        "f1": 0.4657534246575342
+      },
+      "macro_f1": 0.45906718851924333
+    },
+    "covered_only": {
+      "n_samples": 37,
+      "accuracy": 0.972972972972973,
+      "ham": {
+        "support": 19,
+        "precision": 0.95,
+        "recall": 1.0,
+        "f1": 0.9743589743589743
+      },
+      "spam": {
+        "support": 18,
+        "precision": 1.0,
+        "recall": 0.9444444444444444,
+        "f1": 0.9714285714285714
+      },
+      "macro_f1": 0.9728937728937729
+    },
+    "confusion": {
+      "ham": {
+        "ham": 19,
+        "spam": 0,
+        "abstain": 45
+      },
+      "spam": {
+        "ham": 1,
+        "spam": 17,
+        "abstain": 38
+      }
+    },
+    "lf_coverage": 0.30833333333333335,
+    "conflict_rate": 0.0
+  },
+  "valid_class_coverage": {
+    "ham": {
+      "n_samples": 64,
+      "n_covered": 19,
+      "n_uncovered": 45
+    },
+    "spam": {
+      "n_samples": 56,
+      "n_covered": 18,
+      "n_uncovered": 38
+    }
+  },
+  "train_statistics": {
+    "n_samples": 1686,
+    "n_labeled": 463,
+    "n_abstained": 1223,
+    "lf_coverage": 0.2752075919335706,
+    "coverage": 0.2746144721233689,
+    "conflict_rate": 0.0005931198102016608
+  },
+  "lf_quality": [
+    {
+      "lf_name": "lf_self_promotion",
+      "valid_votes": 8,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.11209964412811388,
+      "train_conflict_rate": 0.0005931198102016608
+    },
+    {
+      "lf_name": "lf_promotional_link",
+      "valid_votes": 3,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.04033214709371293,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_money_offer",
+      "valid_votes": 8,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.018386714116251483,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_video_opinion",
+      "valid_votes": 18,
+      "valid_accuracy": 0.9444444444444444,
+      "train_coverage": 0.08600237247924081,
+      "train_conflict_rate": 0.0005931198102016608
+    },
+    {
+      "lf_name": "lf_view_discussion",
+      "valid_votes": 1,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.03499406880189798,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_personal_reaction",
+      "valid_votes": 1,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.005931198102016607,
+      "train_conflict_rate": 0.0
+    }
+  ],
+  "examples": {
+    "valid_wrong": [
+      {
+        "id": "youtube_valid_51",
+        "text": "I WILL NEVER FORGET THIS SONG IN MY LIFE LIKE THIS COMMENT OF YOUR HEARING THIS SONG FOR LIKE A YEAR!!!!!",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      }
+    ],
+    "valid_abstained": [
+      {
+        "id": "youtube_valid_78",
+        "text": ":)",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_84",
+        "text": "Message :   GTA V  $20  FIFA 14 $15  PS4  $200  Galaxy S4 mini $250  Ipad 4   $200  visit the site hh.nl",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_82",
+        "text": "Hey guys love this but check out this girl name cause she knows how to dance so search up ej ba dancing.﻿",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_74",
+        "text": "Shakira is perfect",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_96",
+        "text": "This makes me miss the world cup",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_17",
+        "text": "Check Out Daneja Good Girl",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_83",
+        "text": "waka waka﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_5",
+        "text": "Love it",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_7",
+        "text": "**CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE****",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_13",
+        "text": "Her voice sounds weird and plus she&#39;s cute for a blonde﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_1",
+        "text": "Waka waka eh eh﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_73",
+        "text": "Cool song ﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_115",
+        "text": "It makes me happy instantly, and makes me forgot everything bad happening!﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_57",
+        "text": "I love you  ;p﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_59",
+        "text": "Where are Shakifans?",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_53",
+        "text": "GREAT!!!﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_3",
+        "text": "Check out  these Irish guys cover  of Avicii&#39;s  Wake Me Up!  Just search...  &quot;wake me up Fiddle Me Silly&quot; Worth a listen  for the gorgeous fiddle player!",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_65",
+        "text": "I love﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_45",
+        "text": "Nice song﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_99",
+        "text": "I believe that soccer promotes terrorism. Bad choice, Shakira.﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_60",
+        "text": "Hey Music Fans I really appreciate any of you who will take the time to read this, and check my music out! I&#39;m just a 15 year old boy DREAMING of being a successful MUSICIAN in the music world. I do lots of covers, and piano covers. But I don&#39;t have money to advertise. A simple thumbs up to my comment, a comment on my videos or a SUBSCRIPTION would be a step forward! It will only be a few seconds of your life that you won&#39;t regret!!! Thank u to all the people who just give me a chance! :) ",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_81",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_26",
+        "text": "Shakira",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_55",
+        "text": "Shakira is different :) She is so happy all the time and she is spending for Africa :)<br />She can dance , sing and she speaks 4 languages﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_85",
+        "text": "i love her﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_52",
+        "text": "I felt old when I realized that this song was 5 years old...﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_92",
+        "text": "Waka waka ﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_48",
+        "text": "subscribe to my pagee please.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_10",
+        "text": "Recommend:  Apple iPad 4th Gen 32GB Unlocked Wi-Fi+4G 9.7in White Price:$390  Apple iPhone 5 (Latest Model) - 32GB - Black Price:$385  Samsung Galaxy S4 S IV 4 with 16GB New White Price:$360  Sony 60-inch 3D LED HDTV Price:$510  All-in-One PCs: Apple MacBook Pro: Apple MacBook Air Price:$320  Camera :Nikon D90 SLR Camera /18-55mm /55-200mm 32GB  Price:$390   Ultrabooks: SONY VAIO Pro 13 Intel Core i5 4GB 128GB Price:$515  +++++++++++++++    Purchase online Website is:  Taaee.com",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_38",
+        "text": "1 753 682 421 GANGNAM STYLE ^^",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      }
+    ],
+    "valid_correct": [
+      {
+        "id": "youtube_valid_34",
+        "text": "I love this song and expect the World Cup .﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_69",
+        "text": "Meet The Richest Online Marketer  NOW CLICK : bit.ly/make-money-without-adroid",
+        "votes": {
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_37",
+        "text": "SUBSCRIBE MY CHANNEL",
+        "votes": {
+          "lf_self_promotion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_2",
+        "text": "You guys should check out this EXTRAORDINARY website called ZONEPA.COM . You can make money online and start working from home today as I am! I am making over $3,000+ per month at ZONEPA.COM ! Visit Zonepa.com and check it out! How does the mother approve the axiomatic insurance? The fear appoints the roll. When does the space prepare the historical shame?",
+        "votes": {
+          "lf_promotional_link": 1,
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_32",
+        "text": "wanna earn money online without investment.....just visit this link .....therglove.blogspot.in/2013/08/blog-post_10.html",
+        "votes": {
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_75",
+        "text": "we are 14 year old boys we are trying to enter in the music industry Maybe we are just a dreamers but we are not the? only one. Please give us one chance to prove ourself to you. we know these things are annoying as hell we are sorry? about that. But we do anything to get music heard. Please visit our channel subscribe if you like and thumb this comment up so everyone can see we have made a song called: I Wanna Play A Game please take a look on our channel Thankss!!!",
+        "votes": {
+          "lf_self_promotion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_71",
+        "text": "Check out my channel :)",
+        "votes": {
+          "lf_self_promotion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_104",
+        "text": "BEST SONG! GO SHAKI :D﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_87",
+        "text": "I love this song &amp;I love shakira&lt;333♡♡♡♡♡♡♡♡♡♡♡《33☆☆☆﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_28",
+        "text": "check out our bands page on youtube killtheclockhd - check out some of our original songs including &quot;your disguise&quot;",
+        "votes": {
+          "lf_self_promotion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_110",
+        "text": "PLEASE CHECK OUT MY VIDEO CALLED &quot;WE LOVE MIND MASTER IT&quot; THANKS",
+        "votes": {
+          "lf_self_promotion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_116",
+        "text": "I love song ﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_109",
+        "text": "Love this song﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_16",
+        "text": "Cutie girl and beautiful song",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_113",
+        "text": "I love this song for two reasons: 1.it is about Africa 2.i was born in beautiful south Africa",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_94",
+        "text": "I love dis song!! 3",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_12",
+        "text": "Love this song !!!!!!",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_35",
+        "text": "Stop Wasting Up Your Time and  Get Paid To Mess Around On Facebook And Twitter!  GET PAID UPTO $25 to $35 AN HOUR... Only at 4NetJobs.com  Work from the Comfort of your Home... We are Currently Hiring People from all Over the World,  For a Wide Range of Social Media Jobs on Sites such as Facebook,Twitter and YouTube.  You don&#39;t Need any Prior Skills or Experience and You can Begin Work Immediately!  You Can Easily Make $4000 to $5000+ Monthly Income…Only at 4NetJobs.com",
+        "votes": {
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_50",
+        "text": ":D subscribe to me for daily vines",
+        "votes": {
+          "lf_self_promotion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_14",
+        "text": "One of the best song of all the time﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_27",
+        "text": "Hello everyone :) I know most of you probably pass up these kind of comments, but for those who are still reading this, thanks! I don’t have any money for advertisements, no chance of getting heard, nothing. I live in such a small town... If this comes off as spam, sorry. I’m an instrumental songwriter from Columbus, Mississippi. Please go to my channel and check out my original music. It would be highly appreciated if you thumbs up this comment so my music can be heard! Thank you, Adam Whitney ",
+        "votes": {
+          "lf_self_promotion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_19",
+        "text": "i love this song thumsb up to you﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_76",
+        "text": "BEST SONG EVER X3333333333﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_39",
+        "text": "Best world cup offical song﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_42",
+        "text": "Love this song!!!",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_111",
+        "text": "To help shakira become the first female to hit 1billiom views, I&#39;ve decided to watch this Video at least one a day. Everyday! Shakifans we r so close just hit the replay button !!!﻿",
+        "votes": {
+          "lf_view_discussion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_118",
+        "text": "Lol I love this song﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_33",
+        "text": "Me and my aunt love this song!!!!!﻿",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_90",
+        "text": "visit &quot; ww estiloproduction com &quot; best website to make money",
+        "votes": {
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_18",
+        "text": "You guys should check out this EXTRAORDINARY website called MONEYGQ.COM .   You can make money online and start working from home today as I am!   I am making over $3,000+ per month at MONEYGQ.COM !   Visit MONEYGQ.COM and check it out!  Why does the fragile swim enlist the person? How does the ice audit the frequent son? The fantastic chance describes the rate.",
+        "votes": {
+          "lf_promotional_link": 1,
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      }
+    ],
+    "train_uncovered": [
+      {
+        "id": "youtube_train_1482",
+        "text": "it is wonderful﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_825",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1263",
+        "text": "Sick Music for sick females﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_544",
+        "text": "i am a big fan of you and i love you﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_125",
+        "text": "COME AND CHECK OUT MY NEW YOUTUBE CHHANEL, GOING TO BE POSTING DAILY!﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_370",
+        "text": "Yesterday this video have 1 million likes and now it has 2 million﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_980",
+        "text": "Ummm... I just hit 1k subscribers. I make Minecraft videos. Help me out by checking me out?﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_441",
+        "text": "https://www.facebook.com/pages/Hiphop-Express/704682339621282                 like this page yo﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1427",
+        "text": "Aye homies check out our remix to 50 Cent Your Life Is On The Line we just started our youtube channel and we are all ways working hard, give us some feed back on our latest song on what you guys think if you like show support.﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_875",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_341",
+        "text": "Still watching this 2 years later? ﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1269",
+        "text": "Check Out The New Hot Video By Dante B Called Riled Up",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_517",
+        "text": "Help Please!!  http://www.gofundme.com/RJanimalcare﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_782",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_753",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_373",
+        "text": "There is 7 bilion poeple on earth Now stop being dumb﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_412",
+        "text": "i was playing this song and the baby in my belly started to dance to  it.....sooooo cute, but had to take the song out cause of copy right and  add in a youtube made song....still sooo cute the baby danced to this song  LMFAO!!! https://plus.google.com/111982027348137311818/posts/g2JVinPueMo﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_114",
+        "text": "watch?v=vtaRGgvGtWQ   Check this out .﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_314",
+        "text": "2 billion for this shit?﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_445",
+        "text": "http://shhort.com/a?r=HuPwEH5ab﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1489",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1650",
+        "text": "Charlie from LOST﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1202",
+        "text": "2008-2010 were the years for pop﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1172",
+        "text": "Every weekend a new lyric video of Eminem here VIEW LIKE SUBSCRIBE",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1304",
+        "text": "everyone come and check out the new GTA 5 Gameplay right Here : /watch?v=6_H0m5sAYho",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_405",
+        "text": "Katy has a voice of an Angel﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_308",
+        "text": "2.126.521.750  views!!!!!!!!!!!!!!!!!﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_989",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_925",
+        "text": "Need money ? check my channel and subscribe,soon will post how to get it )﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1474",
+        "text": "Take a look at this video on YouTube:﻿",
+        "votes": {}
+      }
+    ],
+    "train_conflicting": [
+      {
+        "id": "youtube_train_117",
+        "text": "sub me if you dont like the song﻿",
+        "votes": {
+          "lf_self_promotion": 1,
+          "lf_video_opinion": 0
+        }
+      }
+    ]
+  }
+}

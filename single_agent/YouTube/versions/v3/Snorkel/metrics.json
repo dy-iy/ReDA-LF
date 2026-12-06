@@ -1,0 +1,144 @@
+{
+  "schema_version": 2,
+  "lf_version": "v3",
+  "aggregator": "Snorkel",
+  "n_lfs": 10,
+  "data_split": {
+    "dataset": "WRENCH/YouTube",
+    "revision": "d1185f6cfba8d5ace2a39229799cb3f1c136bf66",
+    "counts": {
+      "train": 1686,
+      "valid": 120,
+      "test": 250
+    },
+    "csv_sha256": {
+      "train": "a5f18c66c9e16034e4c65c8635f0b02488a44938e5bcea21d7dab315bcbebdb7",
+      "valid": "19be4ba450cdaa734701e4501b2765deb0d5c802499713c6adff96f55acda58d",
+      "test": "0f9cf4f3c86f406a49a17a48fd6ac55009369337bdffb61a8784e1e488caf598"
+    }
+  },
+  "task": {
+    "dataset": "YouTube",
+    "label_mapping": {
+      "ham": "ham",
+      "spam": "spam"
+    },
+    "input_fields": [
+      "text"
+    ]
+  },
+  "label_model": {
+    "library": "snorkel",
+    "version": "0.10.0",
+    "device": "cpu",
+    "n_epochs": 500,
+    "seed": 42,
+    "fit_split": "train",
+    "gold_used_for_fit": true,
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "validation_gold_usage": "class_balance_only",
+    "class_balance_source": "valid",
+    "class_balance_sample_count": 120,
+    "class_balance_class_counts": {
+      "ham": 64,
+      "spam": 56
+    },
+    "class_balance": [
+      0.5333333333333333,
+      0.4666666666666667
+    ],
+    "probability_class_order": [
+      "ham",
+      "spam"
+    ]
+  },
+  "train": {
+    "n_samples": 1686,
+    "n_labeled": 1286,
+    "n_abstained": 400,
+    "lf_coverage": 0.7627520759193357,
+    "coverage": 0.7627520759193357,
+    "conflict_rate": 0.0035587188612099642
+  },
+  "valid": {
+    "n_samples": 120,
+    "n_labeled": 117,
+    "n_abstained": 3,
+    "correct": 116,
+    "incorrect_labeled": 1,
+    "lf_coverage": 0.975,
+    "coverage": 0.975,
+    "conflict_rate": 0.0,
+    "all_samples": {
+      "accuracy": 0.9666666666666667,
+      "macro_f1": 0.9784260321100917,
+      "ham": {
+        "precision": 0.984375,
+        "recall": 0.984375,
+        "f1": 0.984375
+      },
+      "spam": {
+        "precision": 1.0,
+        "recall": 0.9464285714285714,
+        "f1": 0.9724770642201835
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.9914529914529915,
+      "macro_f1": 0.9913900949297225
+    },
+    "confusion": {
+      "ham": {
+        "ham": 63,
+        "spam": 0,
+        "abstain": 1
+      },
+      "spam": {
+        "ham": 1,
+        "spam": 53,
+        "abstain": 2
+      }
+    }
+  },
+  "test": {
+    "n_samples": 250,
+    "n_labeled": 218,
+    "n_abstained": 32,
+    "correct": 209,
+    "incorrect_labeled": 9,
+    "lf_coverage": 0.872,
+    "coverage": 0.872,
+    "conflict_rate": 0.008,
+    "all_samples": {
+      "accuracy": 0.836,
+      "macro_f1": 0.8866437401245468,
+      "ham": {
+        "precision": 0.9323308270676691,
+        "recall": 0.9393939393939394,
+        "f1": 0.9358490566037736
+      },
+      "spam": {
+        "precision": 1.0,
+        "recall": 0.7203389830508474,
+        "f1": 0.8374384236453202
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.9587155963302753,
+      "macro_f1": 0.9573506075690716
+    },
+    "confusion": {
+      "ham": {
+        "ham": 124,
+        "spam": 0,
+        "abstain": 8
+      },
+      "spam": {
+        "ham": 9,
+        "spam": 85,
+        "abstain": 24
+      }
+    }
+  }
+}

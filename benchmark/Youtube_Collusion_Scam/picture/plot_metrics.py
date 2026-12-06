@@ -19,7 +19,7 @@ import numpy as np
 
 FOLDER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(FOLDER))
-from tools.data import split_identity
+from tools.data import data_directory, split_identity
 from tools.task import CLASS_NAMES, CLASS_TITLES, DATASET, LABELS
 AGGREGATOR = "Snorkel"
 COLORS = {"valid": "#2563EB", "test": "#0D9488", "train": "#D97706"}
@@ -45,7 +45,7 @@ def setup_style():
 
 
 def load_versions():
-    manifest = FOLDER / "data/split.json"
+    manifest = data_directory() / "split.json"
     if not manifest.is_file():
         raise ValueError("缺少冻结数据清单，不能绘制实验指标")
     metadata = json.loads(manifest.read_text(encoding="utf-8"))

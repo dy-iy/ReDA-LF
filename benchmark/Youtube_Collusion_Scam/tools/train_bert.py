@@ -37,11 +37,11 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 import numpy as np
 
 if __package__:
-    from .data import load_data, write_csv as write_rows
+    from .data import data_directory, load_data, write_csv as write_rows
     from .downstream import AGGREGATORS, EXPLICIT_VERSION, input_hashes, score, select_versions, training_data
     from .task import CLASS_NAMES, CLASS_TITLES, DATASET
 else:
-    from data import load_data, write_csv as write_rows
+    from data import data_directory, load_data, write_csv as write_rows
     from downstream import AGGREGATORS, EXPLICIT_VERSION, input_hashes, score, select_versions, training_data
     from task import CLASS_NAMES, CLASS_TITLES, DATASET
 
@@ -483,7 +483,7 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     splits = load_data(TASK_DIR)
-    metadata = read_json(TASK_DIR / "data/split.json")
+    metadata = read_json(data_directory() / "split.json")
     selections = select_versions(TASK_DIR, args.aggregators, metadata, args.version)
     for selection in selections:
         print(f"{selection['version']} / {selection['aggregator']}: "

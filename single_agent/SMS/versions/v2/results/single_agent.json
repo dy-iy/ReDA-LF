@@ -1,0 +1,27 @@
+{
+  "action": "modify",
+  "summary": "当前覆盖率仅约6%，优先扩展已有LF以增加正确覆盖；同时修正lf_free_offer将“call me once you free”等日常邀约误判为垃圾的问题。通过放宽家庭、见面、短回复等ham模式，并强化退订、短码、溢价短信等spam模式来提升覆盖。主要风险是含free或tomorrow的营销短信可能被误判为ham，已用推广词排除来降低风险。",
+  "operations": [
+    {
+      "target": "lf_free_offer",
+      "reason": "修正free+call的误报，排除you free等日常可用性表达，同时保留对免费赠送、短码、溢价短信等推广信号的识别。"
+    },
+    {
+      "target": "lf_stop",
+      "reason": "扩展退订指令、溢价费率、短码发送和ringtone服务等spam模式，提高垃圾短信覆盖。"
+    },
+    {
+      "target": "lf_short_reply",
+      "reason": "放宽对简短确认、问候、感谢和亲密表达的ham覆盖，同时排除含推广词的短信以避免误判。"
+    },
+    {
+      "target": "lf_meeting",
+      "reason": "扩展见面、出行、预约、later/tomorrow等个人安排表达，并排除推广词和免费营销语境。"
+    },
+    {
+      "target": "lf_family",
+      "reason": "扩展家庭、亲属和family相关表达，覆盖更多正常私人短信，同时排除带推广词的垃圾短信。"
+    }
+  ],
+  "functions_code": "def lf_free_offer(text):\n    t = text.lower()\n    if 'free' not in t and 'freephone' not in t and 'freefone' not in t:\n        return ABSTAIN\n    if any(p in t for p in ['you free', 'u free', 'are you free', 'r u free', 'free today', 'free tonight', 'free 2nite', 'free 2moro', 'free tomorrow', 'when you free', 'when u free', 'call me once you free', 'free after', 'free later']):\n        return ABSTAIN\n    strong = ['txt', 'text', 'ringtone', 'voucher', 'entry', 'win', 'prize', 'offer', 'msg', 'sms', 'www', 'shortcode', 'subscribe', 'subscription', 'opt-out', 'opt out', '150p', 'ppm', 'p/msg', 'cost', 'call 0', 'call 08', 'call 09', 'call free', 'freefone', 'freephone', 'mobileupd8', 'club4mobiles', '0800', '090']\n    if any(p in t for p in strong):\n        return SPAM\n    return ABSTAIN\n\ndef lf_stop(text):\n    t = text.lower()\n    if any(p in t for p in ['reply stop', 'text stop', 'txt stop', 'txtstop', '2stop', '2stoptxt', 'opt out', 'opt-out', 'unsubscribe', 'send stop']):\n        return SPAM\n    if 'stop to' in t and any(ch.isdigit() for ch in t):\n        return SPAM\n    if any(p in t for p in ['ppm', 'p/msg', 'p/min', 'premium rate', 'prem rate', 'subscription', 'subscribe', 'shortcode']):\n        return SPAM\n    if any(p in t for p in ['150p', '100p', '50p', '25p', '10p']) and any(p in t for p in ['cost', 'msg', 'text', 'txt', 'call', 'p/', 'p/w', 'wk', 'pm']):\n        return SPAM\n    if ('txt' in t or 'text' in t or 'send' in t) and ' to ' in t:\n        if any(p in t for p in ['866', '868', '870', '841', '830', '807', '886', 'shortcode', 'cost', 'win', 'free', 'prize', 'chat', 'ringtone', 'tone', 'money']):\n            return SPAM\n    if 'call' in t and any(p in t for p in ['090', '0871', '0870', '0800']):\n        return SPAM\n    if 'ringtone' in t and any(p in t for p in ['receive', 'service', 'subscribe', 'txt', 'text', 'stop', 'free', 'cost']):\n        return SPAM\n    return ABSTAIN\n\ndef lf_short_reply(text):\n    t = text.strip().lower()\n    promo = ['txt', 'text to', 'call 0', 'call 08', 'call 09', 'prize', 'win', 'winner', 'free', 'claim', 'voucher', 'ringtone', 'cost', 'ppm', '150p', 'www', 'subscribe', 'subscription', 'shortcode']\n    if any(p in t for p in promo):\n        return ABSTAIN\n    if t in {'ok', 'okay', 'yup', 'yes', 'no', 'thanks', 'thank you', 'fine', 'cool', 'sure', 'nope', 'yeah', 'yep', 'no problem', 'np', 'k', 'kk', 'alright', 'great', 'yes fine', 'no thanks'}:\n        return HAM\n    if len(t) <= 70 and any(t.startswith(p) for p in ['yes', 'no', 'ok', 'okay', 'nope', 'yeah', 'yep', 'thanks', 'thank', 'sorry', 'fine', 'cool', 'sure', 'alright', 'great', 'hi', 'hey', 'hello', 'haha', 'lol']):\n        return HAM\n    if any(w in t for w in ['i love you', 'love u', 'miss you', 'miss u', 'i miss', 'my love', 'good morning', 'good night', 'gudni8', 'see you', 'see u']):\n        return HAM\n    return ABSTAIN\n\ndef lf_meeting(text):\n    t = text.lower()\n    promo = ['win', 'prize', 'claim', 'txt to', 'text to', 'call 0', 'call 08', 'call 09', '150p', 'ppm', 'ringtone', 'voucher', 'subscribe', 'subscription', 'shortcode', 'free entry', 'cost', 'offer']\n    if any(p in t for p in promo):\n        return ABSTAIN\n    if 'free' in t and not any(p in t for p in ['you free', 'u free', 'are you free', 'r u free']):\n        return ABSTAIN\n    if any(p in t for p in ['see you', 'see u', 'on my way', 'meet you', 'meet u', 'meet up', 'catch you', 'catch u', 'c u later', 'see u later', 'come home', 'come over', 'pick you up', 'pick u up', 'what time do u', 'what time do you', 'appt', 'appointment', 'call later', 'text later', 'talk later', 'later on', 'tomorrow', 'tonight', '2moro', '2nite', 'be around', 'around mu', 'what time do u get out', 'what time do you get out']):\n        return HAM\n    return ABSTAIN\n\ndef lf_family(text):\n    t = text.lower()\n    promo = ['prize', 'win', 'claim', 'txt to', 'text to', 'call 0', '150p', 'ppm', 'ringtone', 'voucher', 'subscribe', 'shortcode', 'free entry', 'cost']\n    if any(w in t for w in ['my mum', 'my mom', 'my dad', 'my brother', 'my sister', 'my wife', 'my husband', 'my son', 'my daughter', 'my mother', 'my father', 'my parents', 'my family', 'your family', 'family', 'mum', 'dad', 'sister', 'brother', 'wife', 'husband', 'daughter', 'mother', 'father', 'parents']):\n        if not any(p in t for p in promo):\n            return HAM\n    return ABSTAIN\n"
+}

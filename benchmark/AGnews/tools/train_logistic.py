@@ -21,13 +21,14 @@ from sklearn.metrics import confusion_matrix
 from sklearn.pipeline import Pipeline
 
 if __package__:
-    from .data import load_data, read_csv, write_csv
+    from .data import data_directory, dataset_input_hashes, load_data, read_csv, write_csv
     from .decision import was_rejected
     from .evaluate import classification_metrics
     from .task import CARDINALITY, CLASS_NAMES, CLASS_TITLES, TFIDF_CONFIG, label_id
 else:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     from benchmark.AGnews.tools.task import CARDINALITY, CLASS_NAMES, CLASS_TITLES, TFIDF_CONFIG, label_id
-    from benchmark.AGnews.tools.data import load_data, read_csv, write_csv
+    from benchmark.AGnews.tools.data import data_directory, dataset_input_hashes, load_data, read_csv, write_csv
     from benchmark.AGnews.tools.decision import was_rejected
     from benchmark.AGnews.tools.evaluate import classification_metrics
 
@@ -105,9 +106,7 @@ def train_model(version_dir, aggregator, splits, metadata):
         for split in ("valid", "test")
     }
     inputs = [version_dir / aggregator / "weak_labels.csv",
-              version_dir / aggregator / "metrics.json", version_dir / "lfs.py",
-              TASK_DIR / "data" / "split.json",
-              *[TASK_DIR / "data" / f"{split}.csv" for split in splits]]
+              version_dir / aggregator / "metrics.json", version_dir / "lfs.py"]
     result = {
         "lf_version": version_dir.name,
         "aggregator": aggregator,
@@ -130,8 +129,11 @@ def train_model(version_dir, aggregator, splits, metadata):
         "tuning": tuning,
         **{split: score(splits[split], probs.argmax(axis=1))
            for split, probs in probabilities.items()},
-        "input_sha256": {path.relative_to(TASK_DIR).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-                         for path in inputs},
+        "input_sha256": {
+            **{path.relative_to(TASK_DIR).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+               for path in inputs},
+            **dataset_input_hashes(data_directory(), (f"{split}.csv" for split in splits)),
+        },
     }
     output = version_dir / aggregator / "tfidf_lr_results"
     output.mkdir(exist_ok=True)
@@ -198,7 +200,7 @@ def main():
     if args.version is not None and not re.fullmatch(r"v[1-9]\d*", args.version):
         parser.error("版本格式应为 v5 等")
     splits = load_data(TASK_DIR)
-    metadata = json.loads((TASK_DIR / "data" / "split.json").read_text(encoding="utf-8"))
+    metadata = json.loads((data_directory() / "split.json").read_text(encoding="utf-8"))
     for aggregator in args.aggregator:
         version = args.version or best_lf_version(TASK_DIR, aggregator, metadata)
         version_dir = TASK_DIR / "versions" / version

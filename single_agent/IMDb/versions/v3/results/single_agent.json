@@ -1,0 +1,27 @@
+{
+  "action": "add",
+  "summary": "本轮优先解决低覆盖缺口，新增5个独立高精度模式，分别覆盖正面冠词短语、负面冠词短语、最差评价、失望/不值表达和主动推荐/值得表达；所有规则加入否定或反讽排除，主要误标风险是反讽和混合评价，故对“not bad”“so bad it's good”“wouldn't recommend”等降为弃权。",
+  "operations": [
+    {
+      "target": "lf_positive_good_film_phrase",
+      "reason": "新增冠词加正面形容词加电影/影片的独立模式，覆盖现有规则未匹配的“a good movie”类整体好评，并排除“not a good movie”。"
+    },
+    {
+      "target": "lf_negative_bad_film_phrase",
+      "reason": "补充“a/the bad movie/film”类明确差评，排除“not a bad movie”和“so bad it's good”等反讽表达。"
+    },
+    {
+      "target": "lf_negative_worst_ever",
+      "reason": "覆盖“one of the worst movies”“worst film ever”等强负面表达，并排除“not the worst”这种弱化否定。"
+    },
+    {
+      "target": "lf_negative_disappointment_letdown",
+      "reason": "覆盖“major disappointment”“could have been better”“not worth it”等常见整体失望信号。"
+    },
+    {
+      "target": "lf_positive_recommend_it_worth",
+      "reason": "覆盖主动推荐“recommend it/this”、worth every penny、don't miss it、won't be disappointed，并排除否定推荐。"
+    }
+  ],
+  "functions_code": "def lf_positive_good_film_phrase(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\bnot (?:a |an )?(?:good|great|excellent|wonderful|brilliant|fantastic|entertaining|enjoyable|fun) (?:movie|film)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:a|an) (?:really |very |quite |surprisingly |genuinely |truly )?(?:good|great|excellent|wonderful|brilliant|fantastic|entertaining|enjoyable|fun) (?:movie|film)\\b', text):\n        return 1\n    return ABSTAIN\n\ndef lf_negative_bad_film_phrase(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\bnot (?:a |an )?(?:bad|terrible|awful|horrible|dreadful) (?:movie|film)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\bso bad (?:it s|it is) (?:good|funny|hilarious|entertaining)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:a|an|the|this|that) (?:really |very |quite |pretty |total |complete |utter |just )?(?:bad|terrible|awful|horrible|dreadful) (?:movie|film)\\b', text):\n        return 0\n    return ABSTAIN\n\ndef lf_negative_worst_ever(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\bnot the worst\\b', text):\n        return ABSTAIN\n    patterns = [\n        r'\\bone of the worst (?:movies|films|pictures)\\b',\n        r'\\bthe worst (?:movie|film) (?:i(?: ve| have|ve)|that i(?: ve| have|ve)) ever seen\\b',\n        r'\\bworst (?:movie|film) ever\\b',\n        r'\\b(?:this|it) (?:is|was) (?:the )?worst (?:movie|film)\\b',\n        r'\\b(?:a|the) worst (?:movie|film) (?:of|in) (?:the )?(?:year|decade|century)\\b',\n    ]\n    if any(re.search(p, text) for p in patterns):\n        return 0\n    return ABSTAIN\n\ndef lf_negative_disappointment_letdown(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\bnot (?:a )?(?:disappointment|letdown|disappointed)\\b', text):\n        return ABSTAIN\n    patterns = [\n        r'\\b(?:a |major |big |huge |real |complete |total )?(?:disappointment|letdown)\\b',\n        r'\\b(?:could|could ve|could have) been (?:so much |much |a lot )?better\\b',\n        r'\\bnot worth (?:it|the effort|the trouble|the hype)\\b',\n    ]\n    if any(re.search(p, text) for p in patterns):\n        return 0\n    return ABSTAIN\n\ndef lf_positive_recommend_it_worth(text):\n    import re\n    text = text.lower()\n    if ('recommend' in text or 'suggest' in text) and ('wouldn' in text or 'not recommend' in text or 'never recommend' in text or 'cannot recommend' in text or 'can t recommend' in text):\n        return ABSTAIN\n    if re.search(r'\\bnot worth\\b', text):\n        return ABSTAIN\n    patterns = [\n        r'\\bi (?:would |can |could )?(?:definitely |highly |strongly |thoroughly |really )?recommend (?:it|this|the (?:movie|film))\\b',\n        r'\\b(?:definitely |highly |strongly |thoroughly )?recommend(?:ed)? (?:it|this (?:movie|film)|the (?:movie|film))\\b',\n        r'\\bworth every (?:penny|cent)\\b',\n        r'\\bdon t miss (?:it|this)\\b',\n        r'\\byou (?:won t|will not) be disappointed\\b',\n        r'\\bworth (?:the|your) (?:time|money|effort)\\b',\n    ]\n    if any(re.search(p, text) for p in patterns):\n        return 1\n    return ABSTAIN\n"
+}

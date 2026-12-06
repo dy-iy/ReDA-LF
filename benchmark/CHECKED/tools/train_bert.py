@@ -43,8 +43,10 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 import numpy as np
 
 if __package__:
+    from .data import data_directory, dataset_input_hashes, load_data
     from .decision import was_rejected
 else:
+    from data import data_directory, dataset_input_hashes, load_data
     from decision import was_rejected
 
 TASK_DIR = Path(__file__).resolve().parents[1]
@@ -110,13 +112,12 @@ def now():
 def load_task():
     """加载任务冻结数据与类别定义，支持直接运行和 python -m 方式。"""
     folder = TASK_DIR
+    data_dir = data_directory()
     for filename in ("split.json", "train.csv", "valid.csv", "test.csv"):
-        if not (folder / "data" / filename).is_file():
-            raise FileNotFoundError(folder / "data" / filename)
-    data_module = (importlib.import_module(".data", __package__) if __package__
-                   else importlib.import_module("data"))
-    splits = data_module.load_data(folder)
-    metadata = read_json(folder / "data/split.json")
+        if not (data_dir / filename).is_file():
+            raise FileNotFoundError(data_dir / filename)
+    splits = load_data(folder)
+    metadata = read_json(data_dir / "split.json")
     module = (importlib.import_module(".task", __package__) if __package__
               else importlib.import_module("task"))
     names, titles = module.CLASS_NAMES, module.CLASS_TITLES
@@ -126,7 +127,7 @@ def load_task():
     lookup = {**{i: i for i in range(len(names))},
               **{s: i for i, s in enumerate(titles)},
               **{s: i for i, s in enumerate(names)}}
-    return {"task": TASK_NAME, "folder": folder, "splits": splits, "metadata": metadata,
+    return {"task": TASK_NAME, "folder": folder, "data_dir": data_dir, "splits": splits, "metadata": metadata,
             "names": list(names), "titles": list(titles), "lookup": lookup}
 
 
@@ -217,9 +218,7 @@ def prepare(selection):
     aggregator = selection["aggregator"]
     source, upstream = validate_upstream(task, version, aggregator)
     weak_path = source.parent / "weak_labels.csv"
-    sources = [source, version / "lfs.py", task["folder"] / "data/split.json",
-               *[task["folder"] / "data" / f"{split}.csv" for split in SPLITS],
-               weak_path]
+    sources = [source, version / "lfs.py", weak_path]
     weak_rows = read_csv(weak_path)
     by_key = {(r["split"], r["id"]): r for r in weak_rows}
     expected = {(s, r["id"]) for s in SPLITS for r in task["splits"][s]}
@@ -248,7 +247,10 @@ def prepare(selection):
                               "class_counts": dict(Counter(r["weak_label"] for r in manifest))},
             "overlap_audit": {s: sum(model_input(task, r) in seen for r in task["splits"][s])
                               for s in ("valid", "test")},
-            "input_sha256": {relative(p): digest(p) for p in sources},
+            "input_sha256": {
+                **{relative(p): digest(p) for p in sources},
+                **dataset_input_hashes(task["data_dir"], (f"{split}.csv" for split in SPLITS)),
+            },
             "upstream": upstream}
 
 

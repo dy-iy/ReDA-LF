@@ -1,0 +1,956 @@
+{
+  "version": "v3",
+  "aggregator": "simple_vote",
+  "label_values": {
+    "-1": "abstain",
+    "0": "ham",
+    "1": "spam"
+  },
+  "lf_code": "\"\"\"每个 LF 只看一条短信：命中规则就投票，否则弃权。\"\"\"\n\nABSTAIN = -1  # 弃权\nHAM = 0       # 正常短信\nSPAM = 1      # 垃圾短信\n\n\ndef lf_prize(text):\n    \"\"\"出现奖品和领取动作，投 spam。\"\"\"\n    text = text.lower()\n    if \"prize\" in text and \"claim\" in text:\n        return SPAM\n    return ABSTAIN\n\n\ndef lf_free_offer(text):\n    t = text.lower()\n    padded = ' ' + t.replace('!', ' ').replace('?', ' ').replace('.', ' ').replace(',', ' ').replace('/', ' ').replace(';', ' ').replace(':', ' ') + ' '\n    has_free = ' free ' in padded or 'freemsg' in t or 'free msg' in t or 'free text' in t or 'freephone' in t or 'freefone' in t\n    if not has_free:\n        return ABSTAIN\n    personal = ['you free', 'u free', 'are you free', 'r u free', 're free', 'youre free', 'u r free', 'ur free', 'when you free', 'when u free', 'when free', 'if free', 'free for chat', 'free to chat', 'free to talk', 'free today', 'free tonight', 'free 2nite', 'free 2moro', 'free tomorrow', 'free after', 'free later', 'free now', 'set free', 'free msgs', 'free messages', 'free minutes', 'feel free', 'free time', 'free / bored', 'free/bored']\n    if any(p in t for p in personal):\n        return ABSTAIN\n    promo = ['freemsg', 'free msg', 'free text', 'free entry', 'free prize', 'free gift', 'free ringtone', 'free tones', 'free games', 'free game', 'free wallpaper', 'free download', 'free content', 'free voucher', 'free holiday', 'free camera', 'free credits', 'free call', 'call free', 'freephone', 'freefone']\n    if any(p in t for p in promo):\n        return SPAM\n    strong = ['ringtone', 'tone', 'voucher', 'entry', 'prize', 'offer', 'msg', 'sms', 'www', 'http', 'shortcode', 'subscribe', 'subscription', 'opt-out', 'opt out', 'ppm', 'p/msg', 'p/min', 'cost', 'call 0', 'call 08', 'call 09', '0800', '090', 'claim', 'award', 'unclaimed', 'guaranteed', 'premium', 'download', 'wallpaper', 'content', 'wap', 'themob', 'club4mobiles', 'mobileupd8', 'reply', 'collect']\n    if any(p in t for p in strong):\n        return SPAM\n    return ABSTAIN\n\n\ndef lf_stop(text):\n    t = text.lower()\n    if any(p in t for p in ['reply stop', 'text stop', 'txt stop', 'txtstop', '2stop', '2stoptxt', 'opt out', 'opt-out', 'unsubscribe', 'send stop']):\n        return SPAM\n    if 'stop to' in t and any(ch.isdigit() for ch in t):\n        return SPAM\n    if any(p in t for p in ['ppm', 'p/msg', 'p/min', 'premium rate', 'prem rate']):\n        return SPAM\n    if 'subscription' in t and any(p in t for p in ['txt', 'text', 'sms', 'msg', 'mobile', 'ringtone', 'stop', 'opt', 'cost']):\n        return SPAM\n    if any(p in t for p in ['150p', '100p', '50p', '25p', '10p']) and any(p in t for p in ['cost', 'msg', 'text', 'txt', 'call', 'p/', 'p/w', 'wk', 'pm']):\n        return SPAM\n    digits = ''.join(ch if ch.isdigit() else ' ' for ch in t).split()\n    has_short = any(5 <= len(d) <= 7 for d in digits)\n    has_phone = any(len(d) >= 9 for d in digits)\n    if ('txt' in t or 'text' in t or 'send' in t) and ' to ' in t:\n        if has_short or has_phone or any(p in t for p in ['shortcode', 'cost', 'win a', 'winner', 'won ', 'prize', 'ringtone', 'money', 'subscribe', 'subscription']):\n            return SPAM\n    if 'call' in t and any(p in t for p in ['090', '0871', '0870', '0800', '084']):\n        return SPAM\n    if 'ringtone' in t and any(p in t for p in ['receive', 'service', 'subscribe', 'txt', 'text', 'stop', 'free', 'cost', 'mobile']):\n        return SPAM\n    return ABSTAIN\n\n\ndef lf_short_reply(text):\n    t = text.strip().lower()\n    bad = ['freemsg', 'free msg', 'free entry', 'free prize', 'free gift', 'free ringtone', 'free tones', 'free games', 'free game', 'free wallpaper', 'free download', 'free content', 'free voucher', 'free holiday', 'free camera', 'free credits', 'txt to', 'text to', 'reply stop', 'txt stop', 'opt out', 'unsubscribe', 'shortcode', 'subscribe', 'subscription', 'ppm', 'p/msg', 'p/min', 'cost', '150p', '100p', '50p', '25p', '10p', 'www', 'http', 'url', 'call 0', 'call 08', 'call 09', '090', '087', '0800', 'prize', 'win a', 'winner', 'won ', 'claim', 'award', 'unclaimed', 'guaranteed', 'voucher', 'ringtone', 'premium', 'collection', 'customer service', 'urgent', 'expires', 'account statement', 'points', 'download', 'wallpaper', 'wap', 'themob', 'club4mobiles', 'mobileupd8']\n    if any(p in t for p in bad):\n        return ABSTAIN\n    digits = ''.join(ch if ch.isdigit() else ' ' for ch in t).split()\n    if any(len(d) >= 5 for d in digits):\n        return ABSTAIN\n    if t in {'ok', 'okay', 'yup', 'yes', 'no', 'thanks', 'thank you', 'fine', 'cool', 'sure', 'nope', 'yeah', 'yep', 'no problem', 'np', 'k', 'kk', 'alright', 'great', 'yes fine', 'no thanks'}:\n        return HAM\n    markers = ['i ', 'i m', 'im ', 'i am', 'you', 'u ', 'my ', 'me ', 'we ', 'us ', 'your ', 'our ', 'he ', 'she ', 'they ', 'it ', 'this ', 'that ', 'what', 'when', 'where', 'how', 'why', 'who', 'ok', 'okay', 'yes', 'no ', 'yeah', 'yep', 'nope', 'thanks', 'thank', 'sorry', 'fine', 'cool', 'sure', 'alright', 'great', 'hi ', 'hey', 'hello', 'lol', 'haha', 'can ', 'could ', 'will ', 'going', 'got ', 'need ', 'want ', 'have ', 'feel', 'tired', 'work', 'home', 'later', 'tomorrow', 'tonight', '2moro', '2nite', 'chat', 'talk', 'text', 'call', 'meet', 'bring', 'tell', 'ask', 'pick', 'drop', 'come ', 'go ', 'get ', 'dont forget', 'forget', 'ready', 'wait']\n    if len(t) <= 160 and any(p in t for p in markers):\n        return HAM\n    if any(w in t for w in ['i love you', 'love u', 'miss you', 'miss u', 'i miss', 'my love', 'good morning', 'good night', 'gudni8', 'see you', 'see u']):\n        return HAM\n    return ABSTAIN\n\n\ndef lf_family(text):\n    t = text.lower()\n    bad = ['txt to', 'text to', 'cost', 'ppm', 'p/msg', '150p', '100p', '50p', '25p', '10p', 'shortcode', 'subscribe', 'subscription', 'ringtone', 'voucher', 'prize', 'win a', 'winner', 'won ', 'claim', 'award', 'unclaimed', 'guaranteed', 'www', 'http', 'url', 'call 0', 'call 08', 'call 09', '090', '087', '0800', 'free entry', 'free prize', 'free gift', 'free ringtone', 'free voucher', 'free holiday', 'free camera', 'free credits', 'premium', 'download', 'wallpaper', 'wap', 'themob', 'club4mobiles', 'mobileupd8', 'reply stop', 'txt stop', 'opt out', 'unsubscribe', 'account statement', 'customer service', 'sexy', 'cock', 'wife to']\n    if any(p in t for p in bad):\n        return ABSTAIN\n    digits = ''.join(ch if ch.isdigit() else ' ' for ch in t).split()\n    if any(len(d) >= 5 for d in digits):\n        return ABSTAIN\n    family = ['my mum', 'my mom', 'my dad', 'my brother', 'my sister', 'my wife', 'my husband', 'my son', 'my daughter', 'my mother', 'my father', 'my parents', 'my family', 'your family', 'family', 'mum', 'dad', 'sister', 'brother', 'wife', 'husband', 'daughter', 'mother', 'father', 'parents', 'aunt', 'uncle', 'cousin', 'grandma', 'grandpa', 'grandmother', 'grandfather', 'nan', 'nanny', 'papa', 'mummy', 'daddy', 'boyfriend', 'girlfriend', 'bf', 'gf', 'mate', 'friend', 'friends', 'roommate', 'flatmate', 'hubby']\n    if any(w in t for w in family):\n        return HAM\n    return ABSTAIN\n\n\ndef lf_meeting(text):\n    t = text.lower()\n    bad = ['freemsg', 'free msg', 'free entry', 'free prize', 'free gift', 'free ringtone', 'free tones', 'free games', 'free game', 'free wallpaper', 'free download', 'free content', 'free voucher', 'free holiday', 'free camera', 'free credits', 'win a', 'winner', 'won ', 'prize', 'claim', 'award', 'unclaimed', 'guaranteed', 'voucher', 'ringtone', 'subscription', 'subscribe', 'shortcode', 'txt to', 'text to', 'cost', 'ppm', 'p/msg', 'p/min', '150p', '100p', '50p', '25p', '10p', 'www', 'http', 'url', 'call 0', 'call 08', 'call 09', '090', '087', '0800', 'premium', 'download', 'wallpaper', 'wap', 'themob', 'club4mobiles', 'mobileupd8', 'reply stop', 'txt stop', 'opt out', 'unsubscribe', 'account statement', 'customer service', 'urgent', 'expires']\n    if any(p in t for p in bad):\n        return ABSTAIN\n    digits = ''.join(ch if ch.isdigit() else ' ' for ch in t).split()\n    if any(len(d) >= 5 for d in digits):\n        return ABSTAIN\n    markers = ['see you', 'see u', 'on my way', 'meet you', 'meet u', 'meet up', 'meeting', 'meet ', 'catch you', 'catch u', 'c u later', 'see u later', 'come home', 'come over', 'coming', 'pick you up', 'pick u up', 'pick up', 'drop off', 'drop u', 'drop you', 'drop me', 'what time do u', 'what time do you', 'appt', 'appointment', 'call later', 'text later', 'talk later', 'later on', 'tomorrow', 'tonight', '2moro', '2nite', 'be around', 'around mu', 'what time do u get out', 'what time do you get out', 'm meeting', 'coming to', 'coming over', 'at work', 'get home', 'be home', 'home by', 'hurry home', 'ready on', 'be ready', 'waiting for', 'wait for', 'where are you', 'where r u', 'are you at', 'are u at', 'should i come', 'can i come', 'come by', 'stop by', 'pick me', 'bring', 'get here', 'be there', 'there by', 'here by', 'lunch', 'dinner', 'coffee', 'movie', 'movies', 'class', 'campus', 'school', 'work today', 'work tomorrow', 'this afternoon', 'this evening', 'next week', 'weekend', 'thursday', 'friday', 'saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'hotel', 'invitation', 'wedding', 'party', 'gym', 'train', 'bus', 'flight', 'airport', 'station', 'ticket', 'tickets']\n    if any(p in t for p in markers):\n        return HAM\n    return ABSTAIN\n\n\n# 列表顺序就是投票矩阵 L 的列顺序。\nLFS = [lf_prize, lf_free_offer, lf_stop, lf_short_reply, lf_family, lf_meeting]\n",
+  "lf_names": [
+    "lf_prize",
+    "lf_free_offer",
+    "lf_stop",
+    "lf_short_reply",
+    "lf_family",
+    "lf_meeting"
+  ],
+  "valid_metrics": {
+    "method": "simple_vote",
+    "n_samples": 500,
+    "n_labeled": 454,
+    "n_abstained": 46,
+    "coverage": 0.908,
+    "correct": 452,
+    "incorrect_labeled": 2,
+    "all_samples": {
+      "n_samples": 500,
+      "accuracy": 0.904,
+      "ham": {
+        "support": 436,
+        "precision": 0.9949238578680203,
+        "recall": 0.8990825688073395,
+        "f1": 0.944578313253012
+      },
+      "spam": {
+        "support": 64,
+        "precision": 1.0,
+        "recall": 0.9375,
+        "f1": 0.967741935483871
+      },
+      "macro_f1": 0.9561601243684414
+    },
+    "covered_only": {
+      "n_samples": 454,
+      "accuracy": 0.9955947136563876,
+      "ham": {
+        "support": 392,
+        "precision": 0.9949238578680203,
+        "recall": 1.0,
+        "f1": 0.9974554707379135
+      },
+      "spam": {
+        "support": 62,
+        "precision": 1.0,
+        "recall": 0.967741935483871,
+        "f1": 0.9836065573770492
+      },
+      "macro_f1": 0.9905310140574813
+    },
+    "confusion": {
+      "ham": {
+        "ham": 392,
+        "spam": 0,
+        "abstain": 44
+      },
+      "spam": {
+        "ham": 2,
+        "spam": 60,
+        "abstain": 2
+      }
+    },
+    "lf_coverage": 0.908,
+    "conflict_rate": 0.0
+  },
+  "valid_class_coverage": {
+    "ham": {
+      "n_samples": 436,
+      "n_covered": 392,
+      "n_uncovered": 44
+    },
+    "spam": {
+      "n_samples": 64,
+      "n_covered": 62,
+      "n_uncovered": 2
+    }
+  },
+  "train_statistics": {
+    "n_samples": 4571,
+    "n_labeled": 4149,
+    "n_abstained": 422,
+    "lf_coverage": 0.9109604025377379,
+    "coverage": 0.9076788448917086,
+    "conflict_rate": 0.003937869175235178
+  },
+  "lf_quality": [
+    {
+      "lf_name": "lf_prize",
+      "valid_votes": 7,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.008094508860205645,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_free_offer",
+      "valid_votes": 18,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.028877707285057973,
+      "train_conflict_rate": 0.0028440166265587398
+    },
+    {
+      "lf_name": "lf_stop",
+      "valid_votes": 55,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.1082914023189674,
+      "train_conflict_rate": 0.0010938525486764385
+    },
+    {
+      "lf_name": "lf_short_reply",
+      "valid_votes": 389,
+      "valid_accuracy": 0.9948586118251928,
+      "train_coverage": 0.7790417851673594,
+      "train_conflict_rate": 0.0037190986654998905
+    },
+    {
+      "lf_name": "lf_family",
+      "valid_votes": 37,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.06366221833296871,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_meeting",
+      "valid_votes": 90,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.16276525924305404,
+      "train_conflict_rate": 0.0008750820389411508
+    }
+  ],
+  "examples": {
+    "valid_wrong": [
+      {
+        "id": "sms_valid_110",
+        "text": "check out choose your babe videos @ sms.shsex.netun fgkslpopw fgkslpo",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_241",
+        "text": "this message is brought to you by gmw ltd. and is not connected to the",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      }
+    ],
+    "valid_abstained": [
+      {
+        "id": "sms_valid_369",
+        "text": "storming msg: wen u lift d phne, u say \\hello\\\" do u knw wt is d real meaning of hello?? . . . it's d name of a girl..! . . . yes.. and u knw who is dat girl?? \\\"margaret hello\\\" she is d girlfrnd f grahmbell who invnted telphone... . . . . moral:one can 4get d name of a person",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_355",
+        "text": "hello which the site to download songs its urgent pls",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_106",
+        "text": "i wanted to wish you a happy new year and i wanted to talk to you about some legal advice to do with when gary and i split but in person. i'll make a trip to ptbo for that. i hope everything is good with you babe and i love ya :)",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_122",
+        "text": "in xam hall boy asked girl tell me the starting term for dis answer i can den manage on my own after lot of hesitation n lookin around silently she said the! intha ponnungale ipaditan;)",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_26",
+        "text": "s da..al r above  &lt;#&gt;",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_54",
+        "text": ":-( sad puppy noise",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_131",
+        "text": "one small prestige problem now.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_95",
+        "text": "?? all write or wat..",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_449",
+        "text": ":-) :-)",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_333",
+        "text": "k:)eng rocking in ashes:)",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_380",
+        "text": "k, wat s tht incident?",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_443",
+        "text": "did he say how fantastic i am by any chance, or anything need a bigger life lift as losing the will 2 live, do you think i would be the first person 2 die from n v q?",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_183",
+        "text": "oh! shit, i thought that was your trip! loooooool ... that just makes so much more sense now ... *grins* and the sofa reference was ... the \\sleep on a couch\\\" link you sent me ... wasn't that how you went on your trip ? oh ... and didn't your babe go with you for that celebration with your rents?\"",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_195",
+        "text": "a boy loved a gal. he propsd bt she didnt mind. he gv lv lttrs, bt her frnds threw thm. again d boy decided 2 aproach d gal , dt time a truck was speeding towards d gal. wn it was about 2 hit d girl,d boy ran like hell n saved her. she asked 'hw cn u run so fast?' d boy replied \\boost is d secret of my energy\\\" n instantly d girl shouted \\\"our energy\\\" n thy lived happily 2gthr drinking boost evrydy moral of d story:- i hv free msgs:d;): gud ni8\"",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_413",
+        "text": "i'm done. i'm sorry. i hope your next space gives you everything you want. remember all the furniture is yours. if i'm not around when you move it, just lock all the locks and leave the key with jenne.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_342",
+        "text": "super da:)good replacement for murali",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_76",
+        "text": "it's not that you make me cry. it's just that when all our stuff happens on top of everything else, it pushes me over the edge. you don't underdtand how often i cry over my sorry, sorry life.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_444",
+        "text": "so i'm doing a list of buyers.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_187",
+        "text": "sorry. you never hear unless you book it. one was kinda a joke--thet were really looking for skinny white girls. the other was one line--you can only do so much on camera with that. something like that they're casting on the look.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_207",
+        "text": "gud mrng dear hav a nice day",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_390",
+        "text": "nowadays people are notixiquating the laxinorficated opportunity for bambling of entropication.... have you ever oblisingately opted ur books for the masteriastering amplikater of fidalfication? it is very champlaxigating, i think it is atrocious.. wotz ur opinion???? junna",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_107",
+        "text": "kallis wont bat in 2nd innings.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_260",
+        "text": "guess who am i?this is the first time i created a web page www.asjesus.com read all i wrote. i'm waiting for your opinions. i want to be your friend 1/1",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_191",
+        "text": "no. but we'll do medical missions to nigeria",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_264",
+        "text": "gud mrng dear hav a nice day",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_53",
+        "text": "there's someone here that has a year  &lt;#&gt;  toyota camry like mr olayiwola's own. mileage is  &lt;#&gt; k.its clean but i need to know how much will it sell for. if i can raise the dough for it how soon after landing will it sell. holla back.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_286",
+        "text": "audrie lousy autocorrect",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_486",
+        "text": "where can download clear movies. dvd copies.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_57",
+        "text": "sir send to group mail check it.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "sms_valid_209",
+        "text": "&lt;#&gt; , that's all? guess that's easy enough",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      }
+    ],
+    "valid_correct": [
+      {
+        "id": "sms_valid_0",
+        "text": "we took hooch for a walk toaday and i fell over! splat! grazed my knees and everything! should have stayed at home! see you tomorrow!",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_288",
+        "text": "i wish u were here. i feel so alone",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_36",
+        "text": "ofcourse i also upload some songs",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_65",
+        "text": "he is world famamus....",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_90",
+        "text": "free msg: single? find a partner in your area! 1000s of real people are waiting to chat now!send chat to 62220cncl send stopcs 08717890890??1.50 per msg",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_stop": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "sms_valid_393",
+        "text": "ya very nice. . .be ready on thursday",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_194",
+        "text": "by the way, 'rencontre' is to meet again. mountains dont....",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_317",
+        "text": "heehee that was so funny tho",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_271",
+        "text": "i plane to give on this month end.",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_416",
+        "text": "my sister got placed in birla soft da:-)",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_family": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_250",
+        "text": "so u gonna get deus ex?",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_52",
+        "text": "haha awesome, i might need to take you up on that, what you doin tonight?",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_225",
+        "text": "sorry da. i gone mad so many pending works what to do.",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_168",
+        "text": "remember to ask alex about his pizza",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_323",
+        "text": "hey no i ad a crap nite was borin without ya 2 boggy with me u boring biatch! thanx but u wait til nxt time il ave ya",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_307",
+        "text": "are you happy baby ? are you alright ? did you take that job ? i hope your fine. i send you a kiss to make you smile from across the sea ... *kiss* *kiss*",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_453",
+        "text": "really? i crashed out cuddled on my sofa.",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_383",
+        "text": "give her something to drink, if she takes it and doesn't vomit then you her temp might drop. if she unmits however let me know.",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_345",
+        "text": "i'm meeting darren...",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_292",
+        "text": "u come n search tat vid..not finishd..",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_40",
+        "text": "cool, text me when you head out",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_21",
+        "text": "i will reach ur home in  &lt;#&gt;  minutes",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_357",
+        "text": "i'm not sure, i was just checking out what was happening around the area",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_43",
+        "text": "sunshine quiz wkly q! win a top sony dvd player if u know which country liverpool played in mid week? txt ansr to 82277. ??1.50 sp:tyrone",
+        "votes": {
+          "lf_stop": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "sms_valid_269",
+        "text": "auntie huai juan never pick up her phone",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_family": 0,
+          "lf_meeting": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_203",
+        "text": "k, wait chikku..il send aftr  &lt;#&gt; mins",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_39",
+        "text": "can. dunno wat to get 4 her...",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_268",
+        "text": "so when you gonna get rimac access",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_27",
+        "text": "as i entered my cabin my pa said, '' happy b'day boss !!''. i felt special. she askd me 4 lunch. after lunch she invited me to her apartment. we went there.",
+        "votes": {
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "sms_valid_427",
+        "text": "dare i ask... any luck with sorting out the car?",
+        "votes": {
+          "lf_short_reply": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      }
+    ],
+    "train_uncovered": [
+      {
+        "id": "sms_train_4131",
+        "text": "never y lei... i v lazy... got wat? dat day ?_ send me da url cant work one...",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3940",
+        "text": "k.k:)advance happy pongal.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3169",
+        "text": "i got it before the new year cos yetunde said she wanted to surprise you with it but when i didnt see money i returned it mid january before the  &lt;#&gt; day return period ended.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_1419",
+        "text": "for the first time in the history 'need' 'comfort' and 'luxury' are sold at same price in india..!! onion-rs. &lt;#&gt;  petrol-rs. &lt;#&gt;  beer-rs. &lt;#&gt;  shesil  &lt;#&gt;",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3730",
+        "text": "a boy loved a gal. he propsd bt she didnt mind. he gv lv lttrs, bt her frnds threw thm. again d boy decided 2 aproach d gal , dt time a truck was speeding towards d gal. wn it was about 2 hit d girl,d boy ran like hell n saved her. she asked 'hw cn u run so fast?' d boy replied \\boost is d secret of my energy\\\" n instantly d girl shouted \\\"our energy\\\" n thy lived happily 2gthr drinking boost evrydy moral of d story:- i hv free msgs:d;): gud ni8\"",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_1932",
+        "text": "bloomberg -message center +447797706009 why wait? apply for your future http://careers. bloomberg.com",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3599",
+        "text": "sir, i have been late in paying rent for the past few months and had to pay a $ &lt;#&gt;  charge. i felt it would be inconsiderate of me to nag about something you give at great cost to yourself and that's why i didnt speak up. i however am in a recession and wont be able to pay the charge this month hence my askin well ahead of month's end. can you please help. thanks",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_2188",
+        "text": "o. well uv causes mutations. sunscreen is like essential thesedays",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_1319",
+        "text": "just sleeping..and surfing",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3220",
+        "text": "wen ur lovable bcums angry wid u, dnt take it seriously.. coz being angry is d most childish n true way of showing deep affection, care n luv!.. kettoda manda... have nice day da.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_476",
+        "text": "no. she's currently in scotland for that.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_1967",
+        "text": "kinda. first one gets in at twelve! aah. speak tomo",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_4178",
+        "text": "you have 1 new message. call 0207-083-6089",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_2730",
+        "text": "da my birthdate in certificate is in april but real date is today. but dont publish it. i shall give you a special treat if you keep the secret. any way thanks for the wishes",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3296",
+        "text": "k..k:)how much does it cost?",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_2367",
+        "text": "except theres a chick with huge boobs.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_4464",
+        "text": "you have an important customer service announcement from premier.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3890",
+        "text": "nvm take ur time.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_226",
+        "text": "dear voucher holder, to claim this weeks offer, at your pc please go to http://www.wtlp.co.uk/text. ts&cs apply.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_4034",
+        "text": "nt yet chikku..simple habba..hw abt u?",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_3496",
+        "text": "i'm done. c ?_ there.",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_2976",
+        "text": "yup i've finished c ?_ there...",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_2991",
+        "text": "latest nokia mobile or ipod mp3 player +??400 proze guaranteed! reply with: win to 83355 now! norcorp ltd.??1,50/mtmsgrcvd18+",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_2626",
+        "text": "83039 62735=??450 uk break accommodationvouchers terms & conditions apply. 2 claim you mustprovide your claim number which is 15541",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_4007",
+        "text": "bloomberg -message center +447797706009 why wait? apply for your future http://careers. bloomberg.com",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_176",
+        "text": "also andros ice etc etc",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_2231",
+        "text": "raviyog peripherals bhayandar east",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_888",
+        "text": "stupid.its not possible",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_59",
+        "text": "from here after the performance award is calculated every two month.not for current one month period..",
+        "votes": {}
+      },
+      {
+        "id": "sms_train_1605",
+        "text": "gud mrng dear hav a nice day",
+        "votes": {}
+      }
+    ],
+    "train_conflicting": [
+      {
+        "id": "sms_train_1055",
+        "text": "sir goodmorning, once free call me.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_4001",
+        "text": "hi! you just spoke to maneesha v. we'd like to know if you were satisfied with the experience. reply toll free with yes or no.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_4216",
+        "text": "our brand new mobile music service is now live. the free music player will arrive shortly. just install on your phone to browse content from the top artists.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_4561",
+        "text": "call germany for only 1 pence per minute! call from a fixed line via access number 0844 861 85 85. no prepayment. direct access!",
+        "votes": {
+          "lf_stop": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_348",
+        "text": "i (career tel) have added u as a contact on indyarocks.com to send free sms. to remove from phonebook - sms no to  &lt;#&gt;",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_4338",
+        "text": "hi! you just spoke to maneesha v. we'd like to know if you were satisfied with the experience. reply toll free with yes or no.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_757",
+        "text": "once free call me sir. i am waiting for you.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        }
+      },
+      {
+        "id": "sms_train_217",
+        "text": "hi! you just spoke to maneesha v. we'd like to know if you were satisfied with the experience. reply toll free with yes or no.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_4074",
+        "text": "thanks for the vote. now sing along with the stars with karaoke on your mobile. for a free link just reply with sing now.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_3432",
+        "text": "yetunde, i'm sorry but moji and i seem too busy to be able to go shopping. can you just please find some other way to get what you wanted us to get. please forgive me. you can reply free via yahoo messenger.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_meeting": 0
+        }
+      },
+      {
+        "id": "sms_train_2028",
+        "text": "please call amanda with regard to renewing or upgrading your current t-mobile handset free of charge. offer ends today. tel 0845 021 3680 subject to t's and c's",
+        "votes": {
+          "lf_stop": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_3490",
+        "text": "i want to send something that can sell fast.  &lt;#&gt; k is not easy money.",
+        "votes": {
+          "lf_stop": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_122",
+        "text": "once free call me sir.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_1078",
+        "text": "hi, the sexychat girls are waiting for you to text them. text now for a great night chatting. send stop to stop this service",
+        "votes": {
+          "lf_stop": 1,
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        }
+      },
+      {
+        "id": "sms_train_514",
+        "text": "reminder from o2: to get 2.50 pounds free call credit and details of great offers pls reply 2 this text with your valid name, house no and postcode",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_889",
+        "text": "save yourself the stress. if the person has a dorm account, just send your account details and the money will be sent to you.",
+        "votes": {
+          "lf_stop": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_4468",
+        "text": "now am free call me pa.",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0
+        }
+      },
+      {
+        "id": "sms_train_554",
+        "text": "thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???",
+        "votes": {
+          "lf_free_offer": 1,
+          "lf_short_reply": 0,
+          "lf_meeting": 0
+        }
+      }
+    ]
+  }
+}

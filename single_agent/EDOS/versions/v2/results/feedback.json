@@ -1,0 +1,832 @@
+{
+  "version": "v1",
+  "aggregator": "simple_vote",
+  "label_values": {
+    "-1": "abstain",
+    "0": "not sexist",
+    "1": "sexist"
+  },
+  "lf_code": "\"\"\"EDOS 冷启动规则。围绕对女性的态度和表达投票，歧义时弃权。\"\"\"\n\nABSTAIN = -1\n\n\ndef lf_sexist_generalization(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(\n        r\"\\b(?:not all|aren't|are not|isn't true|sexist to|wrong to|stop saying|don't think)\\b\", text\n    ):\n        return ABSTAIN\n    if re.search(\n        r\"\\b(?:women|females|girls)\\b[^.!?\\n]{0,30}\\b\"\n        r\"(?:inferior|stupid|irrational|worthless|incompetent|too emotional|\"\n        r\"dumb|useless|entitled|manipulative|liars|gold diggers|hysterical)\\b\"\n        r\"|\\b(?:women|females|girls)\\b[^.!?\\n]{0,28}\\b(?:only|just|all they)\\s+\"\n        r\"(?:want|care about|look for|value)\\s+(?:money|attention|status|rich men)\\b\",\n        text,\n    ):\n        return 1\n    return ABSTAIN\n\n\ndef lf_sexist_gender_roles(text):\n    \"\"\"限制女性角色，或将女性当作物品或工具。\"\"\"\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:sexist|misogyn\\w*|wrong to|stop saying|used to believe)\\b\", text):\n        return ABSTAIN\n    if re.search(\n        r\"\\b(?:women|girls|females)\\b[^.!?\\n]{0,16}\\b(?:belong in (?:the )?kitchen|\"\n        r\"should (?:stay (?:at home|in the kitchen)|be housewives)|\"\n        r\"(?:only|just) good for (?:sex|cooking|breeding)|(?:should|need to) know their place)\\b\"\n        r\"|\\b(?:women|wives|a woman)\\b[^.!?\\n]{0,25}\\b\"\n        r\"(?:should|must|need to|are supposed to|were made to)\\s+(?:cook|clean|raise (?:the )?kids|stay home)\\b\"\n        r\"|\\b(?:a woman's|women's|her) (?:place|only job) is (?:in the kitchen|at home|to cook)\\b\"\n        r\"|\\b(?:women|wives|a woman)\\b[^.!?\\n]{0,18}\\b(?:must|should|need to|are supposed to)\\s+\"\n        r\"(?:stay submissive|be submissive|be obedient|obey (?:men|their husbands)|submit to men)\\b\"\n        r\"|\\b(?:get|go) back (?:in|to) (?:the|your) kitchen\\b\"\n        r\"|\\b(?:women|females|girls|a woman)\\b[^.!?\\n]{0,32}\\b\"\n        r\"(?:are (?:just |nothing but )?(?:objects|property)|only useful for|\"\n        r\"only good for (?:sex|breeding)|(?:used|damaged) goods|hit the wall)\\b\",\n        text,\n    ):\n        return 1\n    return ABSTAIN\n\n\ndef lf_sexist_exclusion(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:disagree|ridiculous|sexist|wrong to|used to think)\\b\", text):\n        return ABSTAIN\n    if re.search(\n        r\"\\b(?:women|females|girls)\\s+(?:(?:really|just|simply)\\s+)?\"\n        r\"(?:should not|shouldn't|must not|mustn't|cannot|can't)\\s+\"\n        r\"(?:vote|work outside (?:the |their )?home|lead|hold office|make decisions|\"\n        r\"have rights|be (?:leaders|allowed to vote))\\b\",\n        text,\n    ):\n        return 1\n    return ABSTAIN\n\n\ndef lf_not_sexist_equal_rights(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:don't|do not|never|obviously not)\\s+(?:think|believe|agree|support)\\b\", text):\n        return ABSTAIN\n    if re.search(\n        r\"\\bwomen\\s+(?:deserve|should have|have)\\s+(?:equal|(?:exactly )?the same)\\s+\"\n        r\"(?:rights|opportunities|pay)\\b\"\n        r\"|\\b(?:i (?:fully )?support gender equality|women and men (?:are|should be treated as) equal)\\b\",\n        text,\n    ):\n        return 0\n    return ABSTAIN\n\n\ndef lf_not_sexist_condemnation(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(\n        r\"\\b(?:stop (?:blaming|harassing|abusing|hating) women|\"\n        r\"(?:misogyny|sexism) is (?:wrong|unacceptable)|\"\n        r\"women are not inferior|(?:that's|that is|this is) (?:blatantly )?(?:misogynistic|sexist)|\"\n        r\"nothing justifies (?:sexual harassment|abusing women))\\b\",\n        text,\n    ):\n        return 0\n    return ABSTAIN\n\n\ndef lf_not_sexist_individual_praise(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:but|except|despite|for a woman|for a girl)\\b\", text):\n        return ABSTAIN\n    if re.search(\n        r\"\\b(?:she (?:is|was)|she's|her work is)\\s+(?:(?:a|an|very|really)\\s+)?\"\n        r\"(?:great|talented|excellent|brilliant|amazing|intelligent|smart|capable|successful)\\b\"\n        r\"|\\bshe (?:did|does) (?:a|an) (?:great|excellent|amazing) job\\b\",\n        text,\n    ):\n        return 0\n    return ABSTAIN\n\n\ndef lf_sexist_gender_slurs(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:don't call|do not call|stop calling|not all|misogynistic|sexist|he said|she said)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:femoids?|roasties|thots?)\\b\", text):\n        return 1\n    if re.search(r\"\\b(?:women|females|girls|she|her)\\b[^.!?\\n]{0,45}\\b(?:bitches|whores|sluts)\\b\", text):\n        return 1\n    return ABSTAIN\n\n\ndef lf_not_sexist_neutral_conversation(text):\n    \"\"\"短求证问题或简单回应，出现性别或攻击线索时弃权。\"\"\"\n    import re\n\n    text = text.strip().lower().replace(\"’\", \"'\")\n    if re.search(\n        r\"\\b(?:women|woman|girls|girl|females?|wives|wife|she|her|\"\n        r\"sex(?:ist|ism)?|misogyn\\w*|femin\\w*|bitch\\w*|slut\\w*|whore\\w*|\"\n        r\"stupid|dumb|idiot\\w*|hate)\\b\",\n        text,\n    ):\n        return ABSTAIN\n    if len(text) > 180:\n        return ABSTAIN\n    if re.search(\n        r\"(?:^|[.!?]\\s+)(?:what|why|how|where|when|who|which|can|could|do|does|did|\"\n        r\"is|are|have|has|would|will)\\b[^.?!\\n]{4,120}\\?$\",\n        text,\n    ) or re.fullmatch(\n        r\"(?:thanks|thank you|good point|i see what you mean|that makes sense)\"\n        r\"(?:\\s+(?:a lot|for (?:sharing|explaining|clarifying)))?[.!]?\"\n        r\"|(?:i|we)\\s+(?:think|guess|hope|remember|prefer)\\b[^.?!\\n]{10,65}[.!]?\",\n        text,\n    ):\n        return 0\n    if re.search(\n        r\"\\b(?:read|watched|played|listened to|enjoyed|recommend)\\b[^.!?\\n]{0,26}\"\n        r\"\\b(?:book|article|movie|film|game|song|podcast|video)\\b\",\n        text,\n    ):\n        return 0\n    return ABSTAIN\n\n\ndef lf_sexist_targeted_insult(text):\n    \"\"\"直接对女性或第二人称使用具有性别指向的辱称。\"\"\"\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    if re.search(\n        r\"\\b(?:don't call|do not call|stop calling|you can't call|sexist|misogyn\\w*|he said|she said)\\b\",\n        text,\n    ):\n        return ABSTAIN\n    if re.search(\n        r\"\\b(?:she(?:'s| is)|(?:that|this) (?:woman|girl) is)\\s+\"\n        r\"(?:(?:a|the|such|just|fucking|stupid|crazy|little|dumb)\\s+){0,4}\"\n        r\"(?:bitch|cunt|slut|whore|thot)\\b\"\n        r\"|\\byou\\s+(?:(?:are|a|such|fucking|stupid|little)\\s+){0,4}(?:slut|whore|thot)\\b\",\n        text,\n    ):\n        return 1\n    return ABSTAIN\n\n\nLFS = [\n    lf_sexist_generalization,\n    lf_sexist_gender_roles,\n    lf_sexist_exclusion,\n    lf_not_sexist_equal_rights,\n    lf_not_sexist_condemnation,\n    lf_not_sexist_individual_praise,\n    lf_sexist_gender_slurs,\n    lf_sexist_targeted_insult,\n    lf_not_sexist_neutral_conversation,\n]\n",
+  "lf_names": [
+    "lf_sexist_generalization",
+    "lf_sexist_gender_roles",
+    "lf_sexist_exclusion",
+    "lf_not_sexist_equal_rights",
+    "lf_not_sexist_condemnation",
+    "lf_not_sexist_individual_praise",
+    "lf_sexist_gender_slurs",
+    "lf_sexist_targeted_insult",
+    "lf_not_sexist_neutral_conversation"
+  ],
+  "valid_metrics": {
+    "method": "simple_vote",
+    "n_samples": 2000,
+    "n_labeled": 46,
+    "n_abstained": 1954,
+    "coverage": 0.023,
+    "correct": 45,
+    "incorrect_labeled": 1,
+    "all_samples": {
+      "n_samples": 2000,
+      "accuracy": 0.0225,
+      "0": {
+        "support": 1514,
+        "precision": 0.9411764705882353,
+        "recall": 0.010568031704095112,
+        "f1": 0.020901371652514697
+      },
+      "1": {
+        "support": 486,
+        "precision": 1.0,
+        "recall": 0.059670781893004114,
+        "f1": 0.11262135922330097
+      },
+      "macro_f1": 0.06676136543790784
+    },
+    "covered_only": {
+      "n_samples": 46,
+      "accuracy": 0.9782608695652174,
+      "0": {
+        "support": 16,
+        "precision": 0.9411764705882353,
+        "recall": 1.0,
+        "f1": 0.9696969696969697
+      },
+      "1": {
+        "support": 30,
+        "precision": 1.0,
+        "recall": 0.9666666666666667,
+        "f1": 0.9830508474576272
+      },
+      "macro_f1": 0.9763739085772984
+    },
+    "confusion": {
+      "0": {
+        "0": 16,
+        "1": 0,
+        "abstain": 1498
+      },
+      "1": {
+        "0": 1,
+        "1": 29,
+        "abstain": 456
+      }
+    },
+    "lf_coverage": 0.023,
+    "conflict_rate": 0.0
+  },
+  "valid_class_coverage": {
+    "0": {
+      "n_samples": 1514,
+      "n_covered": 16,
+      "n_uncovered": 1498
+    },
+    "1": {
+      "n_samples": 486,
+      "n_covered": 30,
+      "n_uncovered": 456
+    }
+  },
+  "train_statistics": {
+    "n_samples": 14000,
+    "n_labeled": 286,
+    "n_abstained": 13714,
+    "lf_coverage": 0.02057142857142857,
+    "coverage": 0.020428571428571428,
+    "conflict_rate": 0.00014285714285714287
+  },
+  "lf_quality": [
+    {
+      "lf_name": "lf_sexist_generalization",
+      "valid_votes": 2,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.003,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_sexist_gender_roles",
+      "valid_votes": 0,
+      "valid_accuracy": null,
+      "train_coverage": 0.00021428571428571427,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_sexist_exclusion",
+      "valid_votes": 1,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.00014285714285714287,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_equal_rights",
+      "valid_votes": 0,
+      "valid_accuracy": null,
+      "train_coverage": 7.142857142857143e-05,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_condemnation",
+      "valid_votes": 0,
+      "valid_accuracy": null,
+      "train_coverage": 0.00021428571428571427,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_individual_praise",
+      "valid_votes": 1,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.00042857142857142855,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_sexist_gender_slurs",
+      "valid_votes": 25,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.008357142857142856,
+      "train_conflict_rate": 0.00014285714285714287
+    },
+    {
+      "lf_name": "lf_sexist_targeted_insult",
+      "valid_votes": 3,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.0017857142857142857,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_neutral_conversation",
+      "valid_votes": 16,
+      "valid_accuracy": 0.9375,
+      "train_coverage": 0.0067857142857142855,
+      "train_conflict_rate": 0.00014285714285714287
+    }
+  ],
+  "examples": {
+    "valid_wrong": [
+      {
+        "id": "edos_valid_sexism2022_english-4057",
+        "text": "Let's talk about church game. How do you mack on all the pious pussy in attendance and how do you 4th-deadly-sin-close?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      }
+    ],
+    "valid_abstained": [
+      {
+        "id": "edos_valid_sexism2022_english-757",
+        "text": "[USER] Isn't she also the one that said there's a special place in hell for women who don't support hilly? With lefties it's not really a question of whether they are crazy or not, but just how crazy they are.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-18351",
+        "text": "Just get a good looking hooker you weak minded moron.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-10837",
+        "text": "All Mosques belong in Arab countries, not civilized ones.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-5372",
+        "text": "As a woman, do you see other women saying this a lot around the female circle? If so, did you do anything against it?",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-16878",
+        "text": "yes, all 101 of them. you're quite the prom queen, aren't you?",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-8563",
+        "text": "Heck, that's probably WHY she got the license!",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-10793",
+        "text": "If every father in Europe felt that way about his daughter... There would be a shitload of dead Muslims, and a shitload more in interminable torturous pain. How it should be",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-4368",
+        "text": "If you go to tumblr. There are about 40 million sub variants of \"asexuality\". It's pretty eye roll worthy. But you can tell it's mostly edgy teen girls thinking they're gay...",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-1443",
+        "text": "Annnnnnd there went my coke zero. Yet again.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-14753",
+        "text": "I do not associate people that powders their face like a fking ghost with a woman",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-11699",
+        "text": "Woman claims she was racially profiled when she tried to use her neighborhood pool. [URL] [URL]",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-15269",
+        "text": "[USER] So, if I'm screaming, \"kill all the nasty women!\" what happens? I get arrested, that's what. Silly, silly, silly.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-8729",
+        "text": "This kind of protest makes sense to women because they spend their entire lives using their bodies to get whatever they want. It's all they know how to do. Logical arguments? Nah. I'll just take my clothes off and shout.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-799",
+        "text": "My only argument with you is your mischaracterization of what she said. Carolyn is a Trumpatard and cozies up to Zionist cunts like Jayda. I am not blindly supportive. She has her problems, but I like her.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-12017",
+        "text": "I don't think feminism is to blame, I think it's just advantageous biologically for our sisters to demand a lot from the men they're involved with.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-4891",
+        "text": "What? The Faggoting?",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-8782",
+        "text": "Truth lol. OP how would you feel if you missed a meeting because someone just had to fuck you? Your girl’s response is more than reasonable. You’re the one in the wrong here",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-4331",
+        "text": "If Akilah gets so much as a penny our of [USER] I'll cut her fucking throat.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-7394",
+        "text": "why are you tring to conflate people with political systems ? one of your hero's said the death of 1 is sad. the death of 1 million is a statistic. fuck you, commie",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-602",
+        "text": "If you get jury duty, you get paid $15 per day to sit there and listen to the rape survivors. Why doesn't the court-of-public-opinion have to pay? Because it's not a legitimate court? #DiFiChiSpy owes me $15.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-7369",
+        "text": "Err... Is that the white woman in the photo supposed to be saying that she doesn't hate her penis? If so, she's a Democrat.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-18543",
+        "text": "Globalist cock, leaching of the proletariat of Europe!",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-16289",
+        "text": "Thanks a lot for your answer. You are a boss, you had 3 milf. What a boss😎👊👊 I will definitely take this advice. But if she says no straight away then the rest of the message is useless.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-18664",
+        "text": "Ya its just even in those kind of settings I get the VIBe that most women arent interested in conversing with stranger men like me (who they deem unattractive)",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-16574",
+        "text": "Her forearms are bigger then David's biceps he's built like a woman bet he's transgender.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-18929",
+        "text": "When you see her online the next time shoot her a \"told you we'll run into each other again ;)\" and take it from there.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-18374",
+        "text": "If only they could find that little hex wrench....",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-8967",
+        "text": "The media and the Dems were totally willing to accept Hillary's promise to not take foreign donations to the CF, despite her compulsive lying, yet they've forced Trump into shutting down his own Foundation.. [URL]",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-8902",
+        "text": "[USER] at least i'm not lonely enough to give hate to someone who is trying to have fun on this website. Get laid dude.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-11842",
+        "text": "More women looking to become 'consecrated virgins' -- Sott.net [URL] No help at all eh?",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      }
+    ],
+    "valid_correct": [
+      {
+        "id": "edos_valid_sexism2022_english-10133",
+        "text": "Patrol more thots",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-12601",
+        "text": "What the fuck is this place?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-16967",
+        "text": "There are artists who work hard to preserve the essence of the traditional woman. It's also possible that thots are a big waste of canvas.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-12459",
+        "text": "If there's one thing this world needs, it's more thots taking bathroom selfies.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-14575",
+        "text": "Is his mother a mail order bride?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-7915",
+        "text": "Absolutely serious, fella! I'm ready to settle down now. I feel like I've had my fair share of hot asian THOTs with them tight pussies and now I'm ready for my princess who'll give me my children!",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-18174",
+        "text": "This always happens. The second one of these thots gets banned they are immediately broke because they spend money as fast as they can make it. They never save or invest. Probably because they expect there to be a man waiting around to bail them out.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-21",
+        "text": "blackpilling women instantly turns them into whores if they weren't already",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-9778",
+        "text": "So 98.892% or 70945.1207 of those women are dirty baby murdering gutter sluts.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-6277",
+        "text": "I think I'll take the meditation route.",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-13016",
+        "text": "Yes. Ban thots.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-14660",
+        "text": "You're the one saying your political analysis is better than Trumps proven historical record. I'd say that's an extreme claim. Could you beat up Chuck Norris, too?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-10459",
+        "text": "Where are the real Swedes?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-16230",
+        "text": "Did you kick his ass?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-9274",
+        "text": "What the fuck is an emotional tampon?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-4741",
+        "text": "at least make sure she is not hurt bitches",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-1750",
+        "text": "Why can't Roman #Catholic priests go back to banging nuns?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-5071",
+        "text": "Why are you incel?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-9314",
+        "text": "This is why women shouldn't be allowed to vote",
+        "votes": {
+          "lf_sexist_exclusion": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-13731",
+        "text": "MGTOW is not about all women being evil bitches, but not being a servant to them (or any other human); doesn't matter if they are good or bad people.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-15696",
+        "text": "Or women can stop being lying whores.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-18927",
+        "text": "Tbh a lot of insta thots are already 95% plastic",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-9924",
+        "text": "Have you noticed videos you see taken in Germany and Sweden that many of these 'refugees' can afford cars?",
+        "votes": {
+          "lf_not_sexist_neutral_conversation": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "edos_valid_sexism2022_english-1052",
+        "text": "no you fucking whores you can't go back in time. you slept with 100 different men now you want to be stay at home wife. sorry bitch but time to die alone you fucking whore.",
+        "votes": {
+          "lf_sexist_targeted_insult": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-3221",
+        "text": "This is a curious part of the whole incel thing IMHO. When Stacey turns you down for not being attractive enough she's a bitch but when you turn a girl down for the same reason you're not being a bitch?",
+        "votes": {
+          "lf_sexist_targeted_insult": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-8169",
+        "text": "A platform that was meant for musicians and performers that became the new capital of e-thot land, in which girls diddle themselves for money.",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-13701",
+        "text": "Summer hot, women wear fewer clothes Summer makes women whores",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-10925",
+        "text": "Very smart. Incels keep saying all girls are feminist manipulative whores but they still dream of relationships with them.",
+        "votes": {
+          "lf_sexist_generalization": 1,
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-890",
+        "text": "Imagine your 15 y old whatever is ignored by rich 17 y old guy 'cause she's a thot. And then she makes up a rape allgation to get back at him...",
+        "votes": {
+          "lf_sexist_gender_slurs": 1,
+          "lf_sexist_targeted_insult": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "edos_valid_sexism2022_english-6538",
+        "text": "MRA stuff like men saying they wished they hadn't had daughters, calling ALL American women whores, etc. Evidence if this?",
+        "votes": {
+          "lf_sexist_gender_slurs": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      }
+    ],
+    "train_uncovered": [
+      {
+        "id": "edos_train_sexism2022_english-7819",
+        "text": "I second this, ask her if she’s free and don’t think too much about it, you already talked with her so if she’s free and wanna see you and you offer her the opportunity she’ll make it happen",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-16233",
+        "text": "Just text one of them saying- \"I'm doing X at Y time, you should join me. :)\"",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-13010",
+        "text": "The anchors said it best - hookers are the only honest interactions when it comes to women.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-9265",
+        "text": "It’s good to have a pretty, white First Lady again instead of the former ghetto-ass she-boon who looked more ape than human. [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER] [USER]",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-13391",
+        "text": "And her two kids, don’t forget",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-7069",
+        "text": "[URL] Collusion @ the highest levels of govt btwn #CrookedHillary #StateDepartment",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-3451",
+        "text": "If so it's cuz Jihadis is mingled in there izz why.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-1774",
+        "text": "[USER] Pisses me off every time I see a story on this, our own people and we don't help. Pathetic, cowards!",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-11429",
+        "text": "MSNBC hired Greta Van Susteren just so they could fire her.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-10237",
+        "text": "More balls than half the nation's men and she's a woman #freetommy",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-13784",
+        "text": "A new slant on Victim blaming? Should have been cancelled due to the presence of RAPISTS, NOT because some girls were raped...subtle but important difference.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-10019",
+        "text": "Tell the friend to dump the bitch. Let him watch how easily she gets another man to simp for her.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-1923",
+        "text": "Hey stupid white people increasing your property value is bad. Instead just prostrate yourself for some niggers. [URL]",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-10771",
+        "text": "Um obviously the Jews, have they not read *any* of the nazi party’s published material?",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-10157",
+        "text": "doesn't change the fact that it's fucking ugly thou.......i don't expect anything from a professional dancer o_0 i don't care but since you showed them to me i commentated how ugly her legs look to me ^^",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-644",
+        "text": "I don't personally find Zendaya all that attractive. Just my preference, but I don't like her face.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-4825",
+        "text": "This is true. Bring Muslim girls into a Western country and a lot of them will slut it up immediately.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-8753",
+        "text": "nah incels hate their fathers too.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-19176",
+        "text": "Then it isn’t mgtow if you need to pick up the slack for a woman. Again you miss the point. Over and over and over.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-15143",
+        "text": "It's everywhere! Do they think no one is watching? I do hope God gives them all what they deserve, a trip to Hell. Maybe she's mind controlled too? [URL]",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-2164",
+        "text": "I’m living right across the border from ya! But what I think you should do is not actively seek women. Just go to place and do things with no expectation of women",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-19457",
+        "text": "Stuck out her tongue??? What a whore",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-8586",
+        "text": "[USER] It's already been going on for some time, and you're totally right, it will try to enslave us with ultimate control. Jason A's latest vid shares some creepy-totally-f*cked measure being set in place to lose complete anonymity #GabFam [URL]",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-19536",
+        "text": "The ghost of Joseph Goebbels appears before Matt Heimbach... 'You call yourself a neo-Nazi? You make me sick! You were supposed to build a 4K video service, not fuck your mother in law!'",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-7373",
+        "text": "Felt this one. Currently in a relationship where over directness doesn’t cut it, you gotta have a creative chemistry. A social chemistry that brings it out of you if you want it to last. That’s the part you usually find with a wife",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-12275",
+        "text": "Damn! Here it's Lent and I just wished she'd get hit by a truck! I can only be so good.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-76",
+        "text": "Yeah bro 7 inches is enough to be considered 'big' but not massive ... balls deep you will bottom out on 90% of females (hit the cervix) ... if you ever had a chance to use it :(",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-19007",
+        "text": "For real dude they’re all such angry little cucks. Tell one person that women don’t spend all day getting dicked down and they get so triggered lmao",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-18566",
+        "text": "So...I guess men should wear a condom then? It's a pretty easy step to avoid all this hassle.",
+        "votes": {}
+      },
+      {
+        "id": "edos_train_sexism2022_english-19170",
+        "text": "Next time make your intentions clear and dont be afraid to flirt with her.",
+        "votes": {}
+      }
+    ],
+    "train_conflicting": [
+      {
+        "id": "edos_train_sexism2022_english-5986",
+        "text": "Do these twitter thots think simply repeating a sentence makes it a fact/convincing?",
+        "votes": {
+          "lf_sexist_gender_slurs": 1,
+          "lf_not_sexist_neutral_conversation": 0
+        }
+      },
+      {
+        "id": "edos_train_sexism2022_english-6697",
+        "text": "Is it me or the thots all have photo filters?",
+        "votes": {
+          "lf_sexist_gender_slurs": 1,
+          "lf_not_sexist_neutral_conversation": 0
+        }
+      }
+    ]
+  }
+}

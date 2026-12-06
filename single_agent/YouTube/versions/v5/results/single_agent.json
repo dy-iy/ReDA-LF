@@ -1,0 +1,19 @@
+{
+  "action": "add",
+  "summary": "本轮针对训练覆盖偏低，新增三个独立模式：重复复制粘贴垃圾、干净短评和中长讨论、频道求关注与订阅交换。相比被拒绝候选，改用重复短语检测和更保守的排除表，优先覆盖弃权样例与未覆盖讨论，主要风险是长歌词重复或正常提及频道，已用长度、词数和排除词限制。",
+  "operations": [
+    {
+      "target": "lf_repetitive_copy_paste_spam",
+      "reason": "覆盖长文本中同一短语高频重复的复制粘贴垃圾，如祈祷链；要求至少60词且同短语重复10次，避免误伤普通短评。"
+    },
+    {
+      "target": "lf_clean_discussion_ham",
+      "reason": "扩展短到中等长度正常讨论覆盖，允许视频、播放量、年份等讨论，但排除链接、订阅、检查我、频道、社交引流等推广线索。"
+    },
+    {
+      "target": "lf_channel_begging_spam",
+      "reason": "覆盖订阅交换、回订、check us out、follow me on social、新或小频道求支持等训练未覆盖的引流变体。"
+    }
+  ],
+  "functions_code": "def lf_repetitive_copy_paste_spam(text):\n    import re\n    text = text.lower()\n    words = re.findall(r'[a-z]+', text)\n    if len(words) < 60:\n        return ABSTAIN\n    for n in (3, 4, 5):\n        counts = {}\n        for i in range(len(words) - n + 1):\n            phrase = ' '.join(words[i:i+n])\n            counts[phrase] = counts.get(phrase, 0) + 1\n        for count in counts.values():\n            if count >= 10:\n                return SPAM\n    return ABSTAIN\ndef lf_clean_discussion_ham(text):\n    import re\n    text = text.lower().strip()\n    if re.search(r'https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|info|biz|nl|in|co|ly|tv|be)\\b', text):\n        return ABSTAIN\n    if re.search(r'[ｈｗｅｂａｙｔｐ]', text):\n        return ABSTAIN\n    if re.search(r'[$£€]', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:check|visit|search|look\\s+up|subscribe|suscribe|sub|sub4sub|follow|buy|sale|price|order|download|money|cash|earn|prize|free|channel|page|profile|youtuber|my\\s+(?:new\\s+)?videos?|our\\s+(?:new\\s+)?videos?|my\\s+music|my\\s+song|my\\s+cover|thumbs?\\s+up|like\\s+this\\s+comment|whatsapp|instagram|insta|twitter|facebook|snapchat|tiktok|dm|website|link)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\bchecking\\s+(?:me|us)\\s+out\\b|\\b(?:help\\s+(?:me|us)\\s+out|new\\s+(?:youtube\\s+)?channel|small\\s+youtuber|support\\s+(?:me|us|my|our))\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:watch|listen|see|look|share)\\b.{0,25}\\b(?:my|our)\\b.{0,20}\\b(?:videos?|channel|page|songs?|music|cover|account)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b\\d{7,}\\b|\\b1\\s+\\d{3}\\s+\\d{3}\\s+\\d{3}\\b', text):\n        return ABSTAIN\n    words = re.findall(r'[a-z]+', text)\n    if len(text) <= 120 and len(words) <= 22:\n        return HAM\n    return ABSTAIN\ndef lf_channel_begging_spam(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\bsub4sub\\b|\\bsub\\s*4\\s*sub\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:subscribe|sub|suscribe)\\b.{0,30}\\b(?:back|for\\s+sub|4sub)\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:subscribe|sub|suscribe)\\s+(?:to\\s+)?(?:us|me)\\b', text):\n        return SPAM\n    if re.search(r'\\bcheck\\s+(?:me|us|this\\s+channel|my\\s+channel)\\s+out\\b|\\bchecking\\s+(?:me|us)\\s+out\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:follow|add)\\s+(?:me|us)\\b.{0,30}\\b(?:instagram|insta|twitter|facebook|fb|snapchat|snap|tiktok|youtube|channel|page)\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:i\\s+am|we\\s+are)\\s+(?:a\\s+)?(?:very\\s+)?(?:small|new)\\s+(?:youtube\\s+)?(?:channel|youtuber)\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:my|our|i\\s+made|we\\s+made)\\b.{0,40}\\b(?:new\\s+)?(?:youtube\\s+)?(?:channel|youtuber)\\b', text):\n        return SPAM\n    if re.search(r'\\bhelp\\s+(?:me|us)\\s+out\\b.{0,50}\\b(?:check(?:ing)?|view|watch|subscribe|support)\\b', text):\n        return SPAM\n    if re.search(r'\\bdon.?t\\s+forget\\s+to\\s+(?:subscribe|sub|suscribe)\\b', text):\n        return SPAM\n    return ABSTAIN\n"
+}

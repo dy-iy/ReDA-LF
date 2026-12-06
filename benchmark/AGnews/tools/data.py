@@ -9,10 +9,20 @@ import sys
 
 sys.dont_write_bytecode = True
 
+RESCO_ROOT = Path(__file__).resolve().parents[2]
+if str(RESCO_ROOT) not in sys.path:
+    sys.path.insert(0, str(RESCO_ROOT))
+
+from core.dataset_paths import dataset_input_hashes, dataset_path
+
 if __package__:
     from .task import CLASS_TITLES, DATASET, LABEL_IDS, SPLIT_COUNTS
 else:
-    from benchmark.AGnews.tools.task import CLASS_TITLES, DATASET, LABEL_IDS, SPLIT_COUNTS
+    from task import CLASS_TITLES, DATASET, LABEL_IDS, SPLIT_COUNTS
+
+
+def data_directory():
+    return dataset_path(DATASET)
 
 
 class DataSplitError(ValueError):
@@ -25,7 +35,7 @@ def split_identity(metadata):
 
 
 def load_data(folder):
-    data_dir = Path(folder) / "data"
+    data_dir = data_directory()
     try:
         metadata = json.loads((data_dir / "split.json").read_text(encoding="utf-8"))
         if not isinstance(metadata, dict):
@@ -67,7 +77,7 @@ def load_data(folder):
             splits[split] = rows
         return splits
     except (OSError, UnicodeError, json.JSONDecodeError, csv.Error) as error:
-        raise DataSplitError(f"冻结数据读取失败（{type(error).__name__}），请检查 data 下的三个 CSV 和 split.json") from error
+        raise DataSplitError(f"冻结数据读取失败（{type(error).__name__}），请检查 {data_dir} 下的三个 CSV 和 split.json") from error
 
 
 def read_csv(path):

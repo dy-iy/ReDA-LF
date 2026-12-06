@@ -19,8 +19,8 @@ import numpy as np
 
 FOLDER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(FOLDER))
-from benchmark.AGnews.tools.data import split_identity
-from benchmark.AGnews.tools.task import CLASS_NAMES, CLASS_TITLES, DATASET, LABELS
+from tools.data import data_directory, split_identity
+from tools.task import CLASS_NAMES, CLASS_TITLES, DATASET, LABELS
 AGGREGATOR = "Snorkel"
 COLORS = {"valid": "#2563EB", "test": "#0D9488", "train": "#D97706"}
 NAMES = {"valid": "验证集（开发反馈）", "test": "独立测试集", "train": "训练集"}
@@ -45,7 +45,7 @@ def setup_style():
 
 
 def load_versions():
-    manifest = FOLDER / "data/split.json"
+    manifest = data_directory() / "split.json"
     if not manifest.is_file():
         raise ValueError("尚未导入官方数据划分，不能绘制新实验指标")
     metadata = json.loads(manifest.read_text(encoding="utf-8"))

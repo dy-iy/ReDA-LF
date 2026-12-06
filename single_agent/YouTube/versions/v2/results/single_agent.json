@@ -1,0 +1,23 @@
+{
+  "action": "add",
+  "summary": "当前验证覆盖约31%，主要缺口是大量短正常评论以及明确的“查看/搜索/订阅”号召和价格商品清单垃圾。本轮新增4个独立LF：两个高精度垃圾模式覆盖行动号召与商品清单，两个正常评论模式覆盖短评和一般情绪评价；所有正常评论规则都先排除链接、订阅、商业和引流词，主要误标风险是“check out”被用于正常推荐，以及情绪词出现在未显式推广的可疑文本中。",
+  "operations": [
+    {
+      "target": "lf_promo_call_to_action_spam",
+      "reason": "覆盖未被现有自我宣传规则识别的“check out this video”“check my channel”“subscribe to my page”“view like subscribe”“search up”等引流号召。"
+    },
+    {
+      "target": "lf_sales_listing_spam",
+      "reason": "覆盖多条价格、商品清单并配合 visit site、purchase online、website 等商业引导的垃圾评论。"
+    },
+    {
+      "target": "lf_short_harmless_ham",
+      "reason": "增加对短评、表情、艺人名或简短正面反应的正常评论覆盖，并排除链接、订阅、价格、频道和长数字串等垃圾线索。"
+    },
+    {
+      "target": "lf_general_public_sentiment_ham",
+      "reason": "扩展对较长情绪评价、怀旧和人物/作品评价的正常评论覆盖，同时排除明确推广、联系和商业引导。"
+    }
+  ],
+  "functions_code": "def lf_promo_call_to_action_spam(text):\n    '''要求查看、搜索他人内容或请求订阅的推广式号召。'''\n    import re\n    text = text.lower()\n    if re.search(r'\\bcheck\\s*(?:out|this\\s+out)\\b', text):\n        return SPAM\n    if re.search(r'\\bcheck\\s+(?:my|our)\\b.{0,30}\\b(?:channel|page|video|music|profile|out)\\b', text):\n        return SPAM\n    if re.search(r'\\bsearch\\s+up\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:subscribe|sub)\\s+(?:to\\s+)?(?:my|me)\\b|\\bsub\\s+for\\s+sub\\b|\\bsub4sub\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:view|like)\\b.{0,25}\\bsubscribe\\b', text):\n        return SPAM\n    return ABSTAIN\n\ndef lf_sales_listing_spam(text):\n    '''多条价格或商品清单配合购买、网站等商业引导。'''\n    import re\n    text = text.lower()\n    prices = re.findall(r'[$£€]\\s*\\d+', text)\n    if len(prices) >= 2 and re.search(r'\\b(?:visit|website|site|purchase|buy|order|online|price)\\b', text):\n        return SPAM\n    if re.search(r'\\bprice\\s*:\\s*[$£€]\\s*\\d+', text) and re.search(r'\\b(?:website|online|purchase|visit|buy|order)\\b', text):\n        return SPAM\n    if re.search(r'\\bvisit\\s+(?:the\\s+)?site\\b', text) and re.search(r'[$£€]', text):\n        return SPAM\n    return ABSTAIN\n\ndef lf_short_harmless_ham(text):\n    '''不含推广或链接的短评和表情，通常是正常互动。'''\n    import re\n    text = text.lower().strip()\n    if re.search(r'https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|info|biz|nl|in|co|ly|tv)\\b', text):\n        return ABSTAIN\n    if re.search(r'[$£€]', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:check|visit|search|look\\s+up|subscribe|sub|follow|buy|sale|price|order|download|money|cash|earn|prize|free|channel|page|profile|video)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b\\d{3,}\\b', text):\n        return ABSTAIN\n    words = re.findall(r'[a-z]+', text)\n    if len(text) <= 50 and len(words) <= 7:\n        return HAM\n    return ABSTAIN\n\ndef lf_general_public_sentiment_ham(text):\n    '''对歌曲、表演或人物的情绪评价，排除商业或订阅引导。'''\n    import re\n    text = text.lower()\n    if re.search(r'https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|info|biz|nl|in|co|ly|tv)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:subscribe|sub|my\\s+channel|my\\s+page|check\\s*(?:out|this\\s+out)|check\\s+my|visit|search\\s+up|download|buy|sale|price|order|money|cash|earn|prize|free|follow\\s+me|thumbs?\\s+up|like\\s+this\\s+comment)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:love|like|enjoy|happy|great|amazing|awesome|beautiful|best|nice|cool|perfect|wonderful|cute|funny|miss|remember|nostalgic|favorite|favourite|good|weird|boring|worst|hate|bad|different|epic|angel|talented|gorgeous|pretty|classic|masterpiece)\\b', text):\n        return HAM\n    if re.search(r'\\b(?:felt\\s+old|years?\\s+old|still\\s+watching|takes\\s+me\\s+back)\\b', text):\n        return HAM\n    return ABSTAIN\n"
+}

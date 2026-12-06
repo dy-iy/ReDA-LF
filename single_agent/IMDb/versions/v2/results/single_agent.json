@@ -1,0 +1,27 @@
+{
+  "action": "add",
+  "summary": "当前覆盖率仅约13%，但已覆盖样本准确率很高，说明应先增加高精度、可复用的整体评价模式，而不是放宽现有规则。本轮新增5个独立LF，分别覆盖直接负面影片评价、直接正面影片评价、第一人称喜爱/推荐、明确不推荐/避雷，以及推荐语与值得一看表达；主要风险是评论中引用其他影片或评价局部元素导致误标，因此新规则尽量要求 this/the movie/film 等整体指向并加入否定保护。",
+  "operations": [
+    {
+      "target": "lf_negative_direct_verdict",
+      "reason": "补充直接的负面整体判断，如 this movie is bad/boring/dull、I didn't like this film、was disappointed by this movie，覆盖现有强负面规则未命中的常见表达。"
+    },
+    {
+      "target": "lf_positive_direct_verdict",
+      "reason": "补充直接的正面整体判断，如 this movie is good/great/entertaining、this film is worth watching、one of the best movies，同时对 not bad 等明确肯定表达给正票。"
+    },
+    {
+      "target": "lf_positive_personal_enjoyment",
+      "reason": "增加第一人称整体喜好模式，覆盖 I liked/loved/enjoyed this film、had a great time watching it、this is my favorite movie 等高频正面信号，并避免仅靠局部褒义词。"
+    },
+    {
+      "target": "lf_negative_not_recommend",
+      "reason": "覆盖明确的避雷和不推荐表达，如 do not recommend this movie、don't waste your time、skip this film、not worth your time，不依赖宽泛负面词。"
+    },
+    {
+      "target": "lf_positive_recommended",
+      "reason": "补充推荐类表达，如 highly recommended、worth a watch/look/rental、must-watch，并对 not recommended、not worth 做弃权保护以减少反转误标。"
+    }
+  ],
+  "functions_code": "def lf_negative_direct_verdict(text):\n    import re\n    text = text.lower()\n    patterns = [\n        r'\\b(?:this|the) (?:movie|film) (?:is|was) (?:a |an )?(?:total |complete |utter |really |just |very |so |quite )?(?:bad|terrible|awful|horrible|dreadful|boring|dull|disappointing|rubbish|garbage|trash|stupid|pointless)\\b',\n        r'\\b(?:this|the) (?:movie|film) (?:is|was) (?:not|never) (?:even |really |very )?(?:good|interesting|entertaining|worth)\\b',\n        r'\\b(?:this|the) (?:movie|film) (?:isn.t|wasn.t) (?:a |an )?(?:very |really |that )?(?:good|great|interesting|entertaining|worth)\\b',\n        r'\\b(?:i|we) (?:really |absolutely |honestly )?(?:didn.t|did not|don.t|do not) (?:like|enjoy|recommend) (?:this|the) (?:movie|film)\\b',\n        r'\\b(?:i|we) (?:really |absolutely |honestly )?(?:hated|disliked) (?:this|the) (?:movie|film|it)\\b',\n        r'\\b(?:i|we) (?:was|were|felt) (?:very |really |so |quite )?(?:disappointed|bored) (?:by|with) (?:this|the) (?:movie|film|it)\\b',\n    ]\n    if any(re.search(pattern, text) for pattern in patterns):\n        return 0\n    return ABSTAIN\ndef lf_positive_direct_verdict(text):\n    import re\n    text = text.lower()\n    patterns = [\n        r'\\b(?:this|the) (?:movie|film) (?:is|was) (?:a |an )?(?:really |very |so |quite |just |genuinely |surprisingly |actually )?(?:good|great|excellent|wonderful|brilliant|fantastic|superb|entertaining|enjoyable|fun)\\b',\n        r'\\b(?:this|the) (?:movie|film) (?:is|was) (?:really |very |so |quite |well |definitely )?worth (?:watching|seeing|the time)\\b',\n        r'\\b(?:this|the) (?:movie|film) (?:is|was) one of the (?:best|finest|greatest) (?:movies|films)\\b',\n        r'\\b(?:this|the) (?:movie|film) (?:is|was) not (?:bad|boring|disappointing)\\b',\n    ]\n    if any(re.search(pattern, text) for pattern in patterns):\n        return 1\n    return ABSTAIN\ndef lf_positive_personal_enjoyment(text):\n    import re\n    text = text.lower()\n    patterns = [\n        r'\\bi (?:really |absolutely |thoroughly |quite |very much )?(?:liked|loved|enjoyed) (?:this|the) (?:movie|film)\\b',\n        r'\\bi (?:really |absolutely |thoroughly )?(?:liked|loved|enjoyed) it\\b',\n        r'\\bi (?:had|have) (?:a )?(?:great|good|fun|wonderful|blast) time (?:watching|with) (?:this|it|the (?:movie|film))\\b',\n        r'\\bi (?:would|.d) (?:definitely |highly |strongly )?(?:recommend|suggest) (?:this|it|the (?:movie|film))\\b',\n        r'\\bi (?:can|could) (?:definitely |highly |strongly )?recommend (?:this|it|the (?:movie|film))\\b',\n        r'\\b(?:this|it) (?:is|was) (?:one of )?my (?:all-time )?favorite (?:movie|film|movies|films)\\b',\n    ]\n    if any(re.search(pattern, text) for pattern in patterns):\n        return 1\n    return ABSTAIN\ndef lf_negative_not_recommend(text):\n    import re\n    text = text.lower()\n    patterns = [\n        r'\\b(?:i|we) (?:wouldn.t|would not|can.t|cannot|don.t|do not) (?:really |honestly )?(?:recommend|suggest) (?:this|it|the (?:movie|film))\\b',\n        r'\\b(?:don.t|do not) (?:waste|bother) (?:your |the )?(?:time|money) (?:on (?:this|it|the movie|the film))?\\b',\n        r'\\b(?:avoid|skip) (?:this|the) (?:movie|film)\\b',\n        r'\\b(?:avoid|skip) this one\\b',\n        r'\\bnot worth (?:the|your|anyone.s|anybody.s) (?:time|money)\\b',\n        r'\\b(?:i|we) (?:really |absolutely )?(?:hated|disliked) (?:this|the) (?:movie|film|it)\\b',\n    ]\n    if any(re.search(pattern, text) for pattern in patterns):\n        return 0\n    return ABSTAIN\ndef lf_positive_recommended(text):\n    import re\n    text = text.lower()\n    if re.search(r'\\bnot (?:highly |really |strongly )?recommended\\b|\\bnot worth\\b', text):\n        return ABSTAIN\n    patterns = [\n        r'\\b(?:highly|definitely|strongly|thoroughly|well) recommended\\b',\n        r'\\b(?:this|the) (?:movie|film) (?:is|was) (?:definitely |really |well |certainly )?worth (?:a watch|a look|a rental)\\b',\n        r'\\bworth (?:a|the) (?:watch|look|rental)\\b',\n        r'\\b(?:a )?must[- ](?:see|watch)\\b',\n        r'\\b(?:definitely |really |well )?worth (?:checking out|a try)\\b',\n    ]\n    if any(re.search(pattern, text) for pattern in patterns):\n        return 1\n    return ABSTAIN\n"
+}

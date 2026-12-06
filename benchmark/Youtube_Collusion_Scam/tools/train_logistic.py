@@ -17,12 +17,12 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
 if __package__:
-    from .data import load_data, write_csv
+    from .data import data_directory, load_data, write_csv
     from .downstream import AGGREGATORS, EXPLICIT_VERSION, input_hashes, score, select_versions, training_data
     from .task import CARDINALITY, CLASS_NAMES, CLASS_TITLES, TFIDF_CONFIG
 else:
     from task import CARDINALITY, CLASS_NAMES, CLASS_TITLES, TFIDF_CONFIG
-    from data import load_data, write_csv
+    from data import data_directory, load_data, write_csv
     from downstream import AGGREGATORS, EXPLICIT_VERSION, input_hashes, score, select_versions, training_data
 
 
@@ -124,7 +124,7 @@ def main():
     if args.version is not None and not re.fullmatch(EXPLICIT_VERSION, args.version):
         parser.error("版本格式应为 v5 或 gpt_lfs")
     splits = load_data(TASK_DIR)
-    metadata = json.loads((TASK_DIR / "data" / "split.json").read_text(encoding="utf-8"))
+    metadata = json.loads((data_directory() / "split.json").read_text(encoding="utf-8"))
     for selection in select_versions(TASK_DIR, args.aggregator, metadata, args.version):
         aggregator, version = selection["aggregator"], selection["version"]
         version_dir = TASK_DIR / "versions" / version

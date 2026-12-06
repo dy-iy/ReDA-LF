@@ -1,0 +1,786 @@
+{
+  "version": "v2",
+  "aggregator": "simple_vote",
+  "label_values": {
+    "-1": "abstain",
+    "0": "ham",
+    "1": "spam"
+  },
+  "lf_code": "\"\"\"六个 YouTube 评论冷启动 LF；只接收正文，未命中返回弃权。\"\"\"\r\n\r\nABSTAIN = -1\r\nHAM = 0\r\nSPAM = 1\r\n\r\n\r\ndef lf_self_promotion(text):\r\n    \"\"\"引导访问或订阅自己的频道、视频或页面。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"\\b(?:check\\s+out|visit|look\\s+at|watch|subscribe\\s+to|follow)\\b.{0,60}\\b(?:my|our)\\b.{0,25}\\b(?:channel|videos?|page|music|profile)\\b\", text):\r\n        return SPAM\r\n    if re.search(r\"\\b(?:subscribe|sub)\\s+(?:to\\s+)?(?:me|my\\s+channel)\\b\", text):\r\n        return SPAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_promotional_link(text):\r\n    \"\"\"外部链接同时带有访问、下载或营销引导。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    link = re.search(r\"https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|info|biz)\\b\", text)\r\n    action = re.search(r\"\\b(?:check\\s+out|visit|click|download|sign\\s+up|subscribe|earn|free)\\b\", text)\r\n    if link and action:\r\n        return SPAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_money_offer(text):\r\n    \"\"\"承诺赚钱、现金收益或奖品领取。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"\\b(?:earn|make|get)\\b.{0,35}(?:\\bmoney\\b|\\bcash\\b|[$£€]\\s*\\d)\", text):\r\n        return SPAM\r\n    if re.search(r\"\\b(?:claim|win)\\b.{0,30}\\b(?:prize|gift\\s+card|cash)\\b\", text):\r\n        return SPAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_video_opinion(text):\r\n    \"\"\"对视频、音乐或表演的直接评价，排除推广线索。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|check\\s+out|my\\s+channel|follow\\s+me|earn|prize)\\b\", text):\r\n        return ABSTAIN\r\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\r\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\r\n    if re.search(opinion, text) and re.search(subject, text):\r\n        return HAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_view_discussion(text):\r\n    \"\"\"讨论当前视频的观看次数，排除推广与赚钱线索。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|my\\s+channel|check\\s+out|earn|money|cash|prize)\\b\", text):\r\n        return ABSTAIN\r\n    if re.search(r\"\\bviews?\\b\", text) and re.search(r\"\\b(?:checking|check|count|million|billion|watch|watching|reach|reached|hit)\\b\", text):\r\n        return HAM\r\n    return ABSTAIN\r\n\r\n\r\ndef lf_personal_reaction(text):\r\n    \"\"\"个人观看或聆听反应，排除自我宣传。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|my\\s+channel|check\\s+out|follow\\s+me|earn|money|prize)\\b\", text):\r\n        return ABSTAIN\r\n    if re.search(r\"\\b(?:i|we)\\b.{0,25}\\b(?:watching|listening|dancing|singing|remember|enjoy|enjoyed)\\b\", text):\r\n        return HAM\r\n    return ABSTAIN\r\n\r\n\r\n\n\ndef lf_promo_call_to_action_spam(text):\n    '''要求查看、搜索他人内容或请求订阅的推广式号召。'''\n    import re\n    text = text.lower()\n    if re.search(r'\\bcheck\\s*(?:out|this\\s+out)\\b', text):\n        return SPAM\n    if re.search(r'\\bcheck\\s+(?:my|our)\\b.{0,30}\\b(?:channel|page|video|music|profile|out)\\b', text):\n        return SPAM\n    if re.search(r'\\bsearch\\s+up\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:subscribe|sub)\\s+(?:to\\s+)?(?:my|me)\\b|\\bsub\\s+for\\s+sub\\b|\\bsub4sub\\b', text):\n        return SPAM\n    if re.search(r'\\b(?:view|like)\\b.{0,25}\\bsubscribe\\b', text):\n        return SPAM\n    return ABSTAIN\n\ndef lf_sales_listing_spam(text):\n    '''多条价格或商品清单配合购买、网站等商业引导。'''\n    import re\n    text = text.lower()\n    prices = re.findall(r'[$£€]\\s*\\d+', text)\n    if len(prices) >= 2 and re.search(r'\\b(?:visit|website|site|purchase|buy|order|online|price)\\b', text):\n        return SPAM\n    if re.search(r'\\bprice\\s*:\\s*[$£€]\\s*\\d+', text) and re.search(r'\\b(?:website|online|purchase|visit|buy|order)\\b', text):\n        return SPAM\n    if re.search(r'\\bvisit\\s+(?:the\\s+)?site\\b', text) and re.search(r'[$£€]', text):\n        return SPAM\n    return ABSTAIN\n\ndef lf_short_harmless_ham(text):\n    '''不含推广或链接的短评和表情，通常是正常互动。'''\n    import re\n    text = text.lower().strip()\n    if re.search(r'https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|info|biz|nl|in|co|ly|tv)\\b', text):\n        return ABSTAIN\n    if re.search(r'[$£€]', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:check|visit|search|look\\s+up|subscribe|sub|follow|buy|sale|price|order|download|money|cash|earn|prize|free|channel|page|profile|video)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b\\d{3,}\\b', text):\n        return ABSTAIN\n    words = re.findall(r'[a-z]+', text)\n    if len(text) <= 50 and len(words) <= 7:\n        return HAM\n    return ABSTAIN\n\ndef lf_general_public_sentiment_ham(text):\n    '''对歌曲、表演或人物的情绪评价，排除商业或订阅引导。'''\n    import re\n    text = text.lower()\n    if re.search(r'https?://|www\\.|\\b[\\w-]+\\.(?:com|net|org|info|biz|nl|in|co|ly|tv)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:subscribe|sub|my\\s+channel|my\\s+page|check\\s*(?:out|this\\s+out)|check\\s+my|visit|search\\s+up|download|buy|sale|price|order|money|cash|earn|prize|free|follow\\s+me|thumbs?\\s+up|like\\s+this\\s+comment)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:love|like|enjoy|happy|great|amazing|awesome|beautiful|best|nice|cool|perfect|wonderful|cute|funny|miss|remember|nostalgic|favorite|favourite|good|weird|boring|worst|hate|bad|different|epic|angel|talented|gorgeous|pretty|classic|masterpiece)\\b', text):\n        return HAM\n    if re.search(r'\\b(?:felt\\s+old|years?\\s+old|still\\s+watching|takes\\s+me\\s+back)\\b', text):\n        return HAM\n    return ABSTAIN\n\nLFS = [lf_self_promotion, lf_promotional_link, lf_money_offer, lf_video_opinion, lf_view_discussion, lf_personal_reaction, lf_promo_call_to_action_spam, lf_sales_listing_spam, lf_short_harmless_ham, lf_general_public_sentiment_ham]\r\n",
+  "lf_names": [
+    "lf_self_promotion",
+    "lf_promotional_link",
+    "lf_money_offer",
+    "lf_video_opinion",
+    "lf_view_discussion",
+    "lf_personal_reaction",
+    "lf_promo_call_to_action_spam",
+    "lf_sales_listing_spam",
+    "lf_short_harmless_ham",
+    "lf_general_public_sentiment_ham"
+  ],
+  "valid_metrics": {
+    "method": "simple_vote",
+    "n_samples": 120,
+    "n_labeled": 103,
+    "n_abstained": 17,
+    "coverage": 0.8583333333333333,
+    "correct": 100,
+    "incorrect_labeled": 3,
+    "all_samples": {
+      "n_samples": 120,
+      "accuracy": 0.8333333333333334,
+      "ham": {
+        "support": 64,
+        "precision": 0.9516129032258065,
+        "recall": 0.921875,
+        "f1": 0.9365079365079365
+      },
+      "spam": {
+        "support": 56,
+        "precision": 1.0,
+        "recall": 0.7321428571428571,
+        "f1": 0.845360824742268
+      },
+      "macro_f1": 0.8909343806251022
+    },
+    "covered_only": {
+      "n_samples": 103,
+      "accuracy": 0.970873786407767,
+      "ham": {
+        "support": 59,
+        "precision": 0.9516129032258065,
+        "recall": 1.0,
+        "f1": 0.9752066115702479
+      },
+      "spam": {
+        "support": 44,
+        "precision": 1.0,
+        "recall": 0.9318181818181818,
+        "f1": 0.9647058823529412
+      },
+      "macro_f1": 0.9699562469615945
+    },
+    "confusion": {
+      "ham": {
+        "ham": 59,
+        "spam": 0,
+        "abstain": 5
+      },
+      "spam": {
+        "ham": 3,
+        "spam": 41,
+        "abstain": 12
+      }
+    },
+    "lf_coverage": 0.8583333333333333,
+    "conflict_rate": 0.0
+  },
+  "valid_class_coverage": {
+    "ham": {
+      "n_samples": 64,
+      "n_covered": 59,
+      "n_uncovered": 5
+    },
+    "spam": {
+      "n_samples": 56,
+      "n_covered": 44,
+      "n_uncovered": 12
+    }
+  },
+  "train_statistics": {
+    "n_samples": 1686,
+    "n_labeled": 1177,
+    "n_abstained": 509,
+    "lf_coverage": 0.699288256227758,
+    "coverage": 0.6981020166073547,
+    "conflict_rate": 0.0017793594306049821
+  },
+  "lf_quality": [
+    {
+      "lf_name": "lf_self_promotion",
+      "valid_votes": 8,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.11209964412811388,
+      "train_conflict_rate": 0.0017793594306049821
+    },
+    {
+      "lf_name": "lf_promotional_link",
+      "valid_votes": 3,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.04033214709371293,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_money_offer",
+      "valid_votes": 8,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.018386714116251483,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_video_opinion",
+      "valid_votes": 18,
+      "valid_accuracy": 0.9444444444444444,
+      "train_coverage": 0.08600237247924081,
+      "train_conflict_rate": 0.0005931198102016608
+    },
+    {
+      "lf_name": "lf_view_discussion",
+      "valid_votes": 1,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.03499406880189798,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_personal_reaction",
+      "valid_votes": 1,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.005931198102016607,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_promo_call_to_action_spam",
+      "valid_votes": 31,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.28410438908659547,
+      "train_conflict_rate": 0.0005931198102016608
+    },
+    {
+      "lf_name": "lf_sales_listing_spam",
+      "valid_votes": 2,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.0,
+      "train_conflict_rate": 0.0
+    },
+    {
+      "lf_name": "lf_short_harmless_ham",
+      "valid_votes": 45,
+      "valid_accuracy": 0.9777777777777777,
+      "train_coverage": 0.23606168446026096,
+      "train_conflict_rate": 0.0005931198102016608
+    },
+    {
+      "lf_name": "lf_general_public_sentiment_ham",
+      "valid_votes": 45,
+      "valid_accuracy": 0.9777777777777777,
+      "train_coverage": 0.21826809015421114,
+      "train_conflict_rate": 0.0005931198102016608
+    }
+  ],
+  "examples": {
+    "valid_wrong": [
+      {
+        "id": "youtube_valid_51",
+        "text": "I WILL NEVER FORGET THIS SONG IN MY LIFE LIKE THIS COMMENT OF YOUR HEARING THIS SONG FOR LIKE A YEAR!!!!!",
+        "votes": {
+          "lf_video_opinion": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_24",
+        "text": "Fuck it was the best ever 0687119038 nummber of patrik kluivert his son share !﻿",
+        "votes": {
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_114",
+        "text": "ｈｔｔｐ://ｗｗｗ.ｅｂａｙ.ｃｏｍ/ｕｓｒ/ｓｈｏｅｃｏｌｌｅｃｔｏｒ314",
+        "votes": {
+          "lf_short_harmless_ham": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      }
+    ],
+    "valid_abstained": [
+      {
+        "id": "youtube_valid_38",
+        "text": "1 753 682 421 GANGNAM STYLE ^^",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_100",
+        "text": "i watched this because of the large amount of views and now i am convinced it is because that girl is so hot",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_98",
+        "text": "adf.ly / KlD3Y",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_68",
+        "text": "Every time I hear this song, I think about Iniesta&#39;s goal against the Netherlands...﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_119",
+        "text": "Thumbs up if your watching in 2015﻿",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_64",
+        "text": "Being paid to respond to fast paid surveys from home has enabled me to give up working and make more than 4500 bucks monthly.  To read more go to this web site bit.ly\\1bSefQe",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_101",
+        "text": "Still amazing this song!! I did a French Kpop Parody. Please come on my Channel to watch it. Share, suscribe, comment Thanks",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_0",
+        "text": "860,000,000 lets make it first female to reach one billion!! Share it and replay it! ﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_44",
+        "text": "Part 5. Comforter of the afflicted, pray for us Help of Christians, pray for us Queen of Angels, pray for us Queen of Patriarchs, pray for us Queen of Prophets, pray for us Queen of Apostles, pray for us Queen of Martyrs, pray for us Queen of Confessors, pray for us Queen of Virgins, pray for us Queen of all Saints, pray for us Queen conceived without original sin, pray for us Queen of the most holy Rosary, pray for us Queen of the family, pray for us Queen of peace, pray for us ",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_86",
+        "text": "Pleas subscribe GamezZ MTA my channel<br />﻿",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_112",
+        "text": "There are beautiful songs please subscribe﻿",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_95",
+        "text": "coby this USL and past :<br /><a href=\"http://adf.ly\">http://adf.ly</a> /1HmVtX<br />delete space after y﻿",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_9",
+        "text": "WOW muslims are really egoistic..... 23% of the World population and not in this video or donating 1 dollar to the poor ones in Africa :( shame on those terrorist muslims",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_6",
+        "text": "Hey Youtubers and All Music lover&#39;s, Guess most of you all skip these comments, but for you who is still reading this, thanks ! I dont have any money for advertisiments, no chance of getting heard, nothing. All that&#39;s left is spam, sorry. Im 17, Rapper/Singer from Estonia. Please listen my new cover on my account. You wont regret it. Give me just a chance, please. Take half a second of your life and thumb this comment up. It will maybe change my life, for real. Thank you Wafence ",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_11",
+        "text": "Whose watching this in 2015. If so hi-5﻿",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_105",
+        "text": "god she is so sexy! drives me crazy!",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "youtube_valid_103",
+        "text": "Please go in and see our Channel and subscribe :-). It would be Nice mate.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      }
+    ],
+    "valid_correct": [
+      {
+        "id": "youtube_valid_25",
+        "text": "Check out this video on YouTube:﻿",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_47",
+        "text": "like!!!!!",
+        "votes": {
+          "lf_short_harmless_ham": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_10",
+        "text": "Recommend:  Apple iPad 4th Gen 32GB Unlocked Wi-Fi+4G 9.7in White Price:$390  Apple iPhone 5 (Latest Model) - 32GB - Black Price:$385  Samsung Galaxy S4 S IV 4 with 16GB New White Price:$360  Sony 60-inch 3D LED HDTV Price:$510  All-in-One PCs: Apple MacBook Pro: Apple MacBook Air Price:$320  Camera :Nikon D90 SLR Camera /18-55mm /55-200mm 32GB  Price:$390   Ultrabooks: SONY VAIO Pro 13 Intel Core i5 4GB 128GB Price:$515  +++++++++++++++    Purchase online Website is:  Taaee.com",
+        "votes": {
+          "lf_sales_listing_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_23",
+        "text": "Shakira u are so wiredo",
+        "votes": {
+          "lf_short_harmless_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_108",
+        "text": "Earn money for being online with 0 efforts!    bit.ly\\14gKvDo",
+        "votes": {
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_3",
+        "text": "Check out  these Irish guys cover  of Avicii&#39;s  Wake Me Up!  Just search...  &quot;wake me up Fiddle Me Silly&quot; Worth a listen  for the gorgeous fiddle player!",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_41",
+        "text": "**CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE****",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_7",
+        "text": "**CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE******CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE**** **CHECK OUT MY NEW MIXTAPE*** ***CHECK OUT MY NEW MIXTAPE****",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_5",
+        "text": "Love it",
+        "votes": {
+          "lf_short_harmless_ham": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_96",
+        "text": "This makes me miss the world cup",
+        "votes": {
+          "lf_short_harmless_ham": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_19",
+        "text": "i love this song thumsb up to you﻿",
+        "votes": {
+          "lf_video_opinion": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_102",
+        "text": "Nice love itttttttt wurkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk﻿",
+        "votes": {
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_32",
+        "text": "wanna earn money online without investment.....just visit this link .....therglove.blogspot.in/2013/08/blog-post_10.html",
+        "votes": {
+          "lf_money_offer": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_116",
+        "text": "I love song ﻿",
+        "votes": {
+          "lf_video_opinion": 0,
+          "lf_short_harmless_ham": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_21",
+        "text": "Hi.Check out and share our songs.",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_54",
+        "text": "I Know Y&#39;all Can Check Out Amy Music Because Yall Got Me Go To Da Channel",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_31",
+        "text": "Hi. Check out and share our songs.",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_48",
+        "text": "subscribe to my pagee please.",
+        "votes": {
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_55",
+        "text": "Shakira is different :) She is so happy all the time and she is spending for Africa :)<br />She can dance , sing and she speaks 4 languages﻿",
+        "votes": {
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_71",
+        "text": "Check out my channel :)",
+        "votes": {
+          "lf_self_promotion": 1,
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_85",
+        "text": "i love her﻿",
+        "votes": {
+          "lf_short_harmless_ham": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_59",
+        "text": "Where are Shakifans?",
+        "votes": {
+          "lf_short_harmless_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_49",
+        "text": "shakira is the best!",
+        "votes": {
+          "lf_short_harmless_ham": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_83",
+        "text": "waka waka﻿",
+        "votes": {
+          "lf_short_harmless_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_88",
+        "text": "she is sooooo beautiful!",
+        "votes": {
+          "lf_short_harmless_ham": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_115",
+        "text": "It makes me happy instantly, and makes me forgot everything bad happening!﻿",
+        "votes": {
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_37",
+        "text": "SUBSCRIBE MY CHANNEL",
+        "votes": {
+          "lf_self_promotion": 1,
+          "lf_promo_call_to_action_spam": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "youtube_valid_87",
+        "text": "I love this song &amp;I love shakira&lt;333♡♡♡♡♡♡♡♡♡♡♡《33☆☆☆﻿",
+        "votes": {
+          "lf_video_opinion": 0,
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_111",
+        "text": "To help shakira become the first female to hit 1billiom views, I&#39;ve decided to watch this Video at least one a day. Everyday! Shakifans we r so close just hit the replay button !!!﻿",
+        "votes": {
+          "lf_view_discussion": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "youtube_valid_13",
+        "text": "Her voice sounds weird and plus she&#39;s cute for a blonde﻿",
+        "votes": {
+          "lf_general_public_sentiment_ham": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      }
+    ],
+    "train_uncovered": [
+      {
+        "id": "youtube_train_645",
+        "text": "http://www.bubblews.com/news/6401116-vps-solutions﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_901",
+        "text": "At 500 subscribers i&#39;m sky diving help me reach my goal &lt;3<br />Trust me, i&#39;m a doctor.  :)﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_132",
+        "text": "need money?Enjoy https://www.tsu.co/emerson_zanol﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_320",
+        "text": "https://soundcloud.com/jackal-and-james/wrap-up-the-night﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1667",
+        "text": "like this comment then type 1337",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1621",
+        "text": "Hello from Russia comes to the channel subscribe﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1175",
+        "text": "Look and shares my video please :D",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_45",
+        "text": "Please do buy these new Christmas shirts! You can buy at any time before  December 4th and they are sold worldwide! Don't miss out:  http://teespring.com/treechristmas﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_392",
+        "text": "https://vimeo.com/107297364﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1589",
+        "text": "they Shuffle hard that they made an Earthquake in Nepal﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_626",
+        "text": "Put famous people in the jungle for an hour and look what happens.﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_687",
+        "text": "Your going to hear me Roar !!!! :-))))   #soundsofsunday ﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_424",
+        "text": "http://www.wattpad.com/story/26032883-she-can-love-you-good﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1386",
+        "text": "Eminem is the greatest artist to ever touch the mic.﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_198",
+        "text": "Lol this youtuber (officialpsy) is getting so much money lol﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_457",
+        "text": "Hi guys i sell Jack Daniel's Hard Back Cover Case for iPhone 5 5S 5C 4S 4   6'' Old Time with only 3 Dollars on Ebay:  http://www.ebay.com/itm/251638183951?ssPageName=STRK:MESELX:IT&amp;_trksid=p3984.m1555.l2649 ﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_298",
+        "text": "With the korean girl more slut and bitch : Hyuna :'33﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_576",
+        "text": "Katy Perry can't sing for shit. All i hear it autotune.﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_73",
+        "text": "https://www.facebook.com/eeccon/posts/733949243353321?comment_id=734237113324534&amp;offset=0&amp;total_comments=74   please like frigea marius gabriel comment :D﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_79",
+        "text": "There is one video on my channel about my brother...﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_508",
+        "text": "https://www.facebook.com/pages/Komedi-burda-gel/775510675841486﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_90",
+        "text": "Add me here...https://www.facebook.com/TLouXmusic﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_507",
+        "text": "Please Subscribe In My Channel →﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_1159",
+        "text": "I shared my first song &quot;I Want You&quot;, and I hope you&#39;ll like it. Take a listen!✌️😊 <a href=\"https://youtu.be/-YfUY4gKr1c\">https://youtu.be/-YfUY4gKr1c</a>﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_43",
+        "text": "If i reach 100 subscribers i will tazz my self and my friend﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_71",
+        "text": "everyone please come check our newest song in memories of Martin Luther  King Jr.﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_538",
+        "text": "I'd rather hear some propa explicit gangsta rap insted of this garbage.  This song is trash !﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_861",
+        "text": "everyday i&#39;m subscribe﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_420",
+        "text": "http://shhort.com/a?r=G8iX5cTKd﻿",
+        "votes": {}
+      },
+      {
+        "id": "youtube_train_282",
+        "text": "Check me out I'm all about gaming ﻿",
+        "votes": {}
+      }
+    ],
+    "train_conflicting": [
+      {
+        "id": "youtube_train_542",
+        "text": "Watch my videos xx﻿",
+        "votes": {
+          "lf_self_promotion": 1,
+          "lf_short_harmless_ham": 0
+        }
+      },
+      {
+        "id": "youtube_train_458",
+        "text": "♫I know someone will see this ♥ I have a dream… I don’t have the greatest videos or the best quality Right now I feel like i'm not getting anywhere and I need your help ♫ If you could possibly watch my videos it means the world to me ♥ Please thumbs this up so others can see… I appreciate it so much ♥♫ Please listen before you hate. Honestly i  appreciate it so much  You don’t have to love me just give this 17 year old a chance﻿",
+        "votes": {
+          "lf_self_promotion": 1,
+          "lf_general_public_sentiment_ham": 0
+        }
+      },
+      {
+        "id": "youtube_train_117",
+        "text": "sub me if you dont like the song﻿",
+        "votes": {
+          "lf_self_promotion": 1,
+          "lf_video_opinion": 0,
+          "lf_promo_call_to_action_spam": 1
+        }
+      }
+    ]
+  }
+}

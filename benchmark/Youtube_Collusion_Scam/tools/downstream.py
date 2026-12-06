@@ -9,13 +9,13 @@ import numpy as np
 from sklearn.metrics import confusion_matrix
 
 if __package__:
-    from .data import CSV_FILENAMES, read_csv
+    from .data import data_directory, dataset_input_hashes, CSV_FILENAMES, read_csv
     from .decision import was_rejected
     from .evaluate import classification_metrics
     from .impact import AGGREGATORS
     from .task import CARDINALITY, CLASS_NAMES, label_id
 else:
-    from data import CSV_FILENAMES, read_csv
+    from data import data_directory, dataset_input_hashes, CSV_FILENAMES, read_csv
     from decision import was_rejected
     from evaluate import classification_metrics
     from impact import AGGREGATORS
@@ -93,10 +93,11 @@ def training_data(version_dir, aggregator, splits, metadata):
 
 def input_hashes(folder, version_dir, aggregator):
     output = version_dir / aggregator
-    paths = [output / "weak_labels.csv", output / "metrics.json", version_dir / "lfs.py",
-             folder / "data" / "split.json", *[folder / "data" / name for name in CSV_FILENAMES.values()]]
-    return {path.relative_to(folder).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in paths}
+    paths = (output / "weak_labels.csv", output / "metrics.json", version_dir / "lfs.py")
+    return {
+        **{path.relative_to(folder).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in paths},
+        **dataset_input_hashes(data_directory(), CSV_FILENAMES.values()),
+    }
 
 
 def score(rows, predictions):

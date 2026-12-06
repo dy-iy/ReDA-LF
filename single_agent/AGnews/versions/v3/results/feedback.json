@@ -1,0 +1,1384 @@
+{
+  "version": "v2",
+  "aggregator": "simple_vote",
+  "label_values": {
+    "-1": "abstain",
+    "0": "World",
+    "1": "Sports",
+    "2": "Business",
+    "3": "Sci/Tech"
+  },
+  "lf_code": "\"\"\"AGnews 冷启动文本规则；不读取任何金标或已有弱标签，未命中时弃权。\"\"\"\n\nABSTAIN = -1\n\n\ndef lf_world_politics(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:ceo|chief executive|executive vice president|board of directors|shareholders?|share price|stock|profit|revenue|earnings|takeover|merger|acquisition|company|corp\\.?|inc\\.?|firm|pension fund|corporate governance|oil price|opec|monetary policy|dollar|euro|retail sales|consumer spending|exporters?|import quotas?|trade talks)\\b', t):\n        if not re.search(r'\\b(?:war|troops|insurgents|ceasefire|parliament|elections?|diplomats?|united nations|ambassador|treaty|summit|military|security council)\\b', t):\n            return ABSTAIN\n    if re.search(r'\\b(?:appointed|named|promoted|resigned|stepping down)\\b', t) and re.search(r'\\b(?:company|corp\\.?|inc\\.?|firm|network|group|executive|ceo|chief executive|board)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:president|prime minister|parliament|elections?|diplomats?|united nations|senate|congress|government|minister|ambassador|treaty|summit|political parties?|communist party|security council|authorities|policy makers?)\\b', t):\n        return 0\n    return ABSTAIN\n\n\ndef lf_world_conflict(text):\n    import re\n    text = text.lower()\n    if re.search('\\\\b(?:troops|insurgents|ceasefire|peace talks|suicide bomb|militants|hostages)\\\\b', text):\n        return 0\n    return ABSTAIN\n\n\ndef lf_sports_competition(text):\n    import re\n    text = text.lower()\n    if re.search('\\\\b(?:olympic|olympics|grand slam|world cup|championship|tournament|playoffs)\\\\b', text):\n        return 1\n    return ABSTAIN\n\n\ndef lf_sports_results(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:soccer|baseball|basketball|football|tennis|cricket|golf|hockey|nfl|nba|mlb|nhl|pga|quarterback|touchdown|striker|pitcher|goalkeeper|home run|innings?|wickets?|coach|playoffs?|championship|tournament|grand slam|world series|super bowl|stanley cup|serie a|premier league|la liga|ncaa|olympic|olympics|fed cup)\\b', t):\n        return 1\n    if re.search(r'\\b(?:milan|juventus|internazionale|celtic|barcelona|real madrid|manchester united|arsenal|chelsea|liverpool|yankees|red sox|patriots|packers|cowboys|dolphins|knicks|lakers|pistons|pacers|ravens|seahawks|browns|jets|angels|cubs|mets|braves|giants|eagles|steelers|raiders|chargers|bruins|rangers|canadiens|maple leafs)\\b', t):\n        return 1\n    if re.search(r'\\b(?:win over|victory over|defeated|defeats|scored|shutout|shut out|routed|tied|draw)\\b', t) and re.search(r'\\b(?:team|club|game|match|season|fans?|points?|league|final|semifinal|quarterfinal)\\b', t):\n        return 1\n    return ABSTAIN\n\n\ndef lf_business_earnings(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:quarterly (?:profit|earnings|revenue|sales)|net (?:profit|income|loss)|profit|revenue|earnings|same-store sales|retail sales|consumer spending|share price|stock|shareholders?|wall street|nasdaq|nyse|takeover|merger|acquisition|buyout|bankruptcy|joint venture|trade deficit|trade talks|exporters?|import quotas?|interest rates?|federal reserve|inflation|unemployment|oil price|opec|crude oil|retailers?|sales at|energy prices|oil company|oil giant)\\b', t):\n        return 2\n    if re.search(r'\\b(?:company|corp\\.?|inc\\.?|firm|group|retailer|airline|bank)\\b', t) and re.search(r'\\b(?:buy|bought|acquire|acquisition|takeover|take over|takes over|merger|sold|contract|deal)\\b', t):\n        return 2\n    if re.search(r'\\b(?:ceo|chief executive|board of directors)\\b', t):\n        return 2\n    if re.search(r'\\b(?:appointed|named|promoted|elected)\\b', t) and re.search(r'\\b(?:company|corp\\.?|inc\\.?|firm|network|group|executive|board|ceo|chief executive)\\b', t):\n        return 2\n    return ABSTAIN\n\n\ndef lf_business_economy(text):\n    import re\n    text = text.lower()\n    if re.search('\\\\b(?:interest rates?|federal reserve|inflation|trade deficit|crude oil|unemployment|merger|acquisition)\\\\b', text):\n        return 2\n    return ABSTAIN\n\n\ndef lf_technology_computing(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:stock|share price|shareholders?|profit|revenue|earnings|takeover|merger|acquisition|analyst|investors?|ceo|chief executive|board of directors|quarterly (?:profit|revenue)|net income)\\b', t):\n        if not re.search(r'\\b(?:browser|operating system|software program|computer virus|cybersecurity|file-sharing|download|new software|product|device|chip|semiconductor|internet security)\\b', t):\n            return ABSTAIN\n    if re.search(r'\\b(?:tax|taxation|taxing|ban|bill|congress|senate|lawmakers|government)\\b', t):\n        if not re.search(r'\\b(?:software|computer virus|cybersecurity|browser|operating system|download|chip|semiconductor|internet security)\\b', t):\n            return ABSTAIN\n    if re.search(r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor|browser|website|web site|file-sharing|download|mp3|digital music|e-mail|email|computer virus|malware|spyware|network security|smartphone|wireless|hardware|gadget|chipmaker|software maker)\\b', t):\n        return 3\n    return ABSTAIN\n\n\ndef lf_technology_science(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:satellite radio|satellite operator|satellite television|satellite tv|satellite network|share price|shareholders?|stock|profit|revenue|earnings|takeover|merger|acquisition|sold|buy|investors?|analyst|contractor|million|billion)\\b', t):\n        if not re.search(r'\\b(?:nasa|spacecraft|astronomers|space telescope|mars rover|genome|stem cells|scientists|research|study|physics|nuclear fusion|particle|fossil|species|space station)\\b', t):\n            return ABSTAIN\n    if re.search(r'\\b(?:nasa|spacecraft|satellite|astronomers|scientists|genome|mars rover|stem cells|space station|space telescope|telescope|physics|nuclear fusion|particle|fossil|species|research|study)\\b', t):\n        return 3\n    return ABSTAIN\n\n\nLFS = [\n    lf_world_politics,\n    lf_world_conflict,\n    lf_sports_competition,\n    lf_sports_results,\n    lf_business_earnings,\n    lf_business_economy,\n    lf_technology_computing,\n    lf_technology_science,\n]\n",
+  "lf_names": [
+    "lf_world_politics",
+    "lf_world_conflict",
+    "lf_sports_competition",
+    "lf_sports_results",
+    "lf_business_earnings",
+    "lf_business_economy",
+    "lf_technology_computing",
+    "lf_technology_science"
+  ],
+  "valid_metrics": {
+    "method": "simple_vote",
+    "n_samples": 12000,
+    "n_labeled": 6190,
+    "n_abstained": 5810,
+    "coverage": 0.5158333333333334,
+    "correct": 5414,
+    "incorrect_labeled": 776,
+    "all_samples": {
+      "n_samples": 12000,
+      "accuracy": 0.45116666666666666,
+      "0": {
+        "support": 2968,
+        "precision": 0.8202792956891317,
+        "recall": 0.455188679245283,
+        "f1": 0.5854821235102925
+      },
+      "1": {
+        "support": 3271,
+        "precision": 0.9621672115833723,
+        "recall": 0.6297768266585142,
+        "f1": 0.7612712490761271
+      },
+      "2": {
+        "support": 3054,
+        "precision": 0.8398994132439229,
+        "recall": 0.3280943025540275,
+        "f1": 0.4718624911702378
+      },
+      "3": {
+        "support": 2707,
+        "precision": 0.8279569892473119,
+        "recall": 0.3697820465459919,
+        "f1": 0.5112359550561798
+      },
+      "macro_f1": 0.5824629547032093
+    },
+    "covered_only": {
+      "n_samples": 6190,
+      "accuracy": 0.8746365105008077,
+      "0": {
+        "support": 1480,
+        "precision": 0.8202792956891317,
+        "recall": 0.9128378378378378,
+        "f1": 0.8640869843300287
+      },
+      "1": {
+        "support": 2091,
+        "precision": 0.9621672115833723,
+        "recall": 0.9851745576279293,
+        "f1": 0.9735349716446124
+      },
+      "2": {
+        "support": 1367,
+        "precision": 0.8398994132439229,
+        "recall": 0.7329919531821507,
+        "f1": 0.7828125
+      },
+      "3": {
+        "support": 1252,
+        "precision": 0.8279569892473119,
+        "recall": 0.799520766773163,
+        "f1": 0.8134904510361641
+      },
+      "macro_f1": 0.8584812267527013
+    },
+    "confusion": {
+      "0": {
+        "0": 1351,
+        "1": 47,
+        "2": 35,
+        "3": 47,
+        "abstain": 1488
+      },
+      "1": {
+        "0": 9,
+        "1": 2060,
+        "2": 18,
+        "3": 4,
+        "abstain": 1180
+      },
+      "2": {
+        "0": 183,
+        "1": 25,
+        "2": 1002,
+        "3": 157,
+        "abstain": 1687
+      },
+      "3": {
+        "0": 104,
+        "1": 9,
+        "2": 138,
+        "3": 1001,
+        "abstain": 1455
+      }
+    },
+    "lf_coverage": 0.53575,
+    "conflict_rate": 0.024166666666666666
+  },
+  "valid_class_coverage": {
+    "0": {
+      "n_samples": 2968,
+      "n_covered": 1498,
+      "n_uncovered": 1470
+    },
+    "1": {
+      "n_samples": 3271,
+      "n_covered": 2137,
+      "n_uncovered": 1134
+    },
+    "2": {
+      "n_samples": 3054,
+      "n_covered": 1438,
+      "n_uncovered": 1616
+    },
+    "3": {
+      "n_samples": 2707,
+      "n_covered": 1356,
+      "n_uncovered": 1351
+    }
+  },
+  "train_statistics": {
+    "n_samples": 96000,
+    "n_labeled": 49748,
+    "n_abstained": 46252,
+    "lf_coverage": 0.5435729166666666,
+    "coverage": 0.5182083333333334,
+    "conflict_rate": 0.030197916666666668
+  },
+  "lf_quality": [
+    {
+      "lf_name": "lf_world_politics",
+      "valid_votes": 1665,
+      "valid_accuracy": 0.745945945945946,
+      "train_coverage": 0.12473958333333333,
+      "train_conflict_rate": 0.0110625
+    },
+    {
+      "lf_name": "lf_world_conflict",
+      "valid_votes": 212,
+      "valid_accuracy": 1.0,
+      "train_coverage": 0.0253125,
+      "train_conflict_rate": 0.0011041666666666667
+    },
+    {
+      "lf_name": "lf_sports_competition",
+      "valid_votes": 348,
+      "valid_accuracy": 0.9712643678160919,
+      "train_coverage": 0.04355208333333333,
+      "train_conflict_rate": 0.0011875
+    },
+    {
+      "lf_name": "lf_sports_results",
+      "valid_votes": 2161,
+      "valid_accuracy": 0.950485886163813,
+      "train_coverage": 0.15986458333333334,
+      "train_conflict_rate": 0.00740625
+    },
+    {
+      "lf_name": "lf_business_earnings",
+      "valid_votes": 1334,
+      "valid_accuracy": 0.8035982008995503,
+      "train_coverage": 0.13209375,
+      "train_conflict_rate": 0.021052083333333332
+    },
+    {
+      "lf_name": "lf_business_economy",
+      "valid_votes": 220,
+      "valid_accuracy": 0.8954545454545455,
+      "train_coverage": 0.022875,
+      "train_conflict_rate": 0.002979166666666667
+    },
+    {
+      "lf_name": "lf_technology_computing",
+      "valid_votes": 982,
+      "valid_accuracy": 0.8543788187372708,
+      "train_coverage": 0.09426041666666667,
+      "train_conflict_rate": 0.011510416666666667
+    },
+    {
+      "lf_name": "lf_technology_science",
+      "valid_votes": 442,
+      "valid_accuracy": 0.6493212669683258,
+      "train_coverage": 0.04683333333333333,
+      "train_conflict_rate": 0.009145833333333334
+    }
+  ],
+  "examples": {
+    "valid_wrong": [
+      {
+        "id": "agnews_valid_100584",
+        "text": "Cingular Wireless LLC is testing Audiovox #39;s Windows Mobile smart phone for use on its network, a move indicative of the complications surrounding the carrier #39;s combination with AT amp;T Wireless Services Inc.",
+        "votes": {
+          "lf_technology_computing": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_107600",
+        "text": "The United States and European Union called a temporary time-out on Thursday in a cross-Atlantic dispute over government support for Aviation rivals Boeing (BA.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 2,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_96067",
+        "text": "AFP - Finance ministers and central bank chiefs from the world's 20 most powerful nations were gathering for a weekend G20 summit in which exchange rates are expected to figure prominently.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 2,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_101147",
+        "text": "Phil Mickelson scorches round in  59 shots to win the PGA Grand Slam of Golf in Hawaii.",
+        "votes": {
+          "lf_sports_competition": 1,
+          "lf_sports_results": 1
+        },
+        "gold": 0,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_98531",
+        "text": "FIFA president Sepp Blatter last night said he would have supported England #39;s players had they staged a walk-off in Madrid last week.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 1,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_101973",
+        "text": "NOVEMBER 26, 2004 (IDG NEWS SERVICE) - IT system failures continued to plague the UK government this week, when as many as 80,000 civil servants working for the Department of Work and Pensions (DWP) had to deal with what is being described in the local ",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 3,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_106284",
+        "text": "&lt;p&gt; &lt;/p&gt;&lt;p&gt; LOS ANGELES (Reuters) - Walt Disney Co.'s &lt;DIS.N&gt; ESPN sports television network is launching its own brand of mobile phone service in a deal with Sprint Corp. &lt;FON.N&gt; intended to lure new users with sports news sent over a next-generation network, the companies said on Wednesday.&lt;/p&gt;",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 3,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_103233",
+        "text": "The nation #39;s home builders, real estate salespeople and mortgage bankers stood by their man in the presidential election, and now they hope he stands by his housing agenda during the next four years.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 2,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_100733",
+        "text": "Lauren and Patrick Vieira are sent off as Arsenal draw against PSV Eindhoven in the Champions League.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 0,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_102363",
+        "text": "Thousands of American players are using protective headgear, but some soccer officials question whether it reduces the risk of head injuries.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 0,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_100231",
+        "text": "World cricket boss Ehsan Mani hints England could pull out of Zimbabwe without penalty.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 0,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_96498",
+        "text": "AFP - Scottish Football Association (SFA) officials confirmed they interviewed Walter Smith for the vacant national managerial job.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 0,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_101318",
+        "text": "TORONTO - Ontario is launching 10 new projects to create electricity from renewable resources, Energy Minister Dwight Duncan said Wednesday.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 2,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_104949",
+        "text": "LOS ANGELES - Univision Communications Inc. said Monday it dropped a lawsuit against Nielsen Media Research Inc. over the firm #39;s new TV rating system, which the Spanish-language broadcaster claimed miscounts its viewers.",
+        "votes": {
+          "lf_technology_science": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_101215",
+        "text": "Lastminute.com Plc, the UK #39;s largest Internet travel company, said its fourth-quarter loss more than doubled as costs for closing offices and cutting jobs exceeded forecasts.",
+        "votes": {
+          "lf_technology_computing": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_97045",
+        "text": "Reuters - Oracle Corp. Friday said 61 percent of PeopleSoft Inc. shares were tendered for its  #36;24-a-share offer, strengthening Oracle's hostile bid position as it waits to see if PeopleSoft's board will remove the final barrier to a deal.",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 3,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_100567",
+        "text": "Homing pigeons use the Earth's magnetic field to navigate their way home over long distances, scientists claim.",
+        "votes": {
+          "lf_technology_science": 3
+        },
+        "gold": 0,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_99317",
+        "text": "For years, experts have argued over who killed President John Kennedy and whether it was the work of a lone gunman. Now, after four decades of endless speculation, a ",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 3,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_103055",
+        "text": " WASHINGTON (Reuters) - World Bank President James  Wolfensohn told the Bush administration on Monday that he will  leave his post at mid-year, triggering a hunt for a replacement  for the top job at the global lender.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 2,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_104098",
+        "text": "NEW YORK -- Spanish-language broadcaster Univision Communications Inc. on Monday said it has dropped its lawsuit against Nielsen Media Research over a new TV rating system Univision claimed miscounts its viewers.",
+        "votes": {
+          "lf_technology_science": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_100250",
+        "text": "The judge considering Microsoft Corp. #39;s appeal against European Union sanctions has convened a closed meeting for Thursday after two more major opponents of the US software giant withdrew from the case, a court spokesman said on ",
+        "votes": {
+          "lf_technology_computing": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_99297",
+        "text": "Reuters - U.S. stocks closed higher on Monday as a dramatically raised price target for Apple Computer Inc. shares spilled over to other technology stocks, and a rally in crude oil stalled as traders took profits.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_business_economy": 2,
+          "lf_technology_computing": 3
+        },
+        "gold": 3,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_98669",
+        "text": "Starbucks Corp. (SBUX.O: Quote, Profile, Research) said on Monday it now owns 100 percent of its German operations after buying KarstadtQuelle AG #39;s (KARG.",
+        "votes": {
+          "lf_technology_science": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_100968",
+        "text": "Citrix Systems, Inc. a global leader in access infrastructure solutions has announced that it has signed a definitive agreement to acquire privately held Net6 Inc.",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 3,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_96645",
+        "text": "WASHINGTON - The U.S. House of Representatives on Friday approved a compromise version of a moratorium on Internet-only taxes, the last step needed before the bill is sent to President George Bush.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 3,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_98416",
+        "text": "MORGAN HILL, Calif. -- In the lobby of Alien Technology, giant statues of Robbie the Robot and Klaatu from  quot;The Day the Earth Stood Still quot; stand guard over the reception area. Hanging on one doorway leading to the inner sanctum is a sign that reads:  quot;Area 52. Restricted Area. Secret Research Facility. quot;",
+        "votes": {
+          "lf_technology_science": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_107304",
+        "text": "Reuters - It is an old trick -- and one that has been used by Congolese musicians and soccer players in the past -- but it still angered many back home.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 0,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_96246",
+        "text": "SEOUL, Nov 19, 2004 (Kyodo via COMTEX) -- A World Trade Organization panel has ruled in favor of South Korea #39;s Hynix Semiconductor Inc.",
+        "votes": {
+          "lf_technology_computing": 3
+        },
+        "gold": 2,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_100353",
+        "text": " WASHINGTON (Reuters) - Orders for long-lasting U.S.-made  goods unexpectedly slipped 0.4 percent last month as demand for  computers, cars and civilian aircraft slumped, a government  report showed on Wednesday.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 2,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_96455",
+        "text": "AFP - Chinese President Hu Jintao said the booming economy in China would grow by \"around 9.0 percent\" this year as controls implemented to slow overheated sectors of the economy took effect.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 2,
+        "prediction": 0
+      }
+    ],
+    "valid_abstained": [
+      {
+        "id": "agnews_valid_96584",
+        "text": "Angered at Secretary-General Kofi Annan #39;s dismissal of allegations against the UN #39;s top investigator, union leaders representating over 5,000 UN employees met for a second day on Friday to decide what action to take.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_107029",
+        "text": "When Bode Miller sped down the Lake Louise course 14/100ths of a second faster than Hermann Maier last Sunday, it was a race for the record books. Not only had the Franconia, N.H., resident beaten Austria's famous ace and won on a course where he always has had trouble, but he also became the first male ...",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_98169",
+        "text": "MG ROVERS controversial directors pension trust is to be substantially scaled back as the company nears the final stages of a vital partnership that will give ",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_107542",
+        "text": "In the last couple of months, we have seen Google invading the Microsoft territory with GMail and Google Desktop Search. Now Microsoft is responding.",
+        "votes": {},
+        "gold": 3,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_99732",
+        "text": "Load up the kids and drive for hours. Fork out money for gas or plane tickets. Keep our cool in traffic jams and airport security lines.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_96999",
+        "text": "Eleven African countries have signed a UN-backed peace deal for the Great Lakes region, pledging an end to the genocide, war, hunger and disease that has killed 3 million over more than a decade.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_98472",
+        "text": "EU agriculture ministers are to discuss urgent reforms to Europe's heavily subsidised sugar industry.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_102102",
+        "text": "Reuters - The European wind energy industry, thriving as climate change tops the global agenda, says it could eventually supply all the continent's electricity, but must first overcome public resistance over eyesore turbines.",
+        "votes": {},
+        "gold": 3,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_99625",
+        "text": "XSTRATA saw its shares fall 1.4 per cent yesterday after the London-listed miner said it was taking its A $7.4 billion (3.12bn) offer for Australias WMC Resources hostile, following a rebuff from the WMC board last month.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_101552",
+        "text": "Last season #39;s UEFA Cup semi-finalists Newcastle United marched into the last 32 with their third successive win in the group stage on Thursday.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_102246",
+        "text": "GENEVA - The World Trade Organization on Friday approved lists of US products on which Japan, five other countries and the European Union plan to levy punitive tariffs in retaliation for a US failure to repeal an illegal antidumping measure.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_104093",
+        "text": "UnitedHealth Group Inc. (UNH.N: Quote, Profile, Research) on Monday said it would buy Definity Health Corp. for  $300 million, as the No.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_science": 3
+        },
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_105899",
+        "text": " NEW YORK (Reuters) - The dollar rebounded on Monday after a  heavy selloff last week, but analysts were uncertain if the  rally could hold as the drumbeat of expectation began for to  the December U.S. jobs report due Friday.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_102754",
+        "text": "Bryan Habana scored two intercept tries in his first start and Jaco van der Westhuyzen collected a try and three drop goals Saturday as Tri Nations champion South Africa outplayed Scotland 45-10 at Murrayfield.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_106901",
+        "text": "AP - Washington state's top polluter isn't a pulp mill, a power plant or refinery. It's the newly awakened Mount St. Helens.",
+        "votes": {},
+        "gold": 3,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_107605",
+        "text": "Two new fossilized pterosaur eggs have been discovered. The fossils suggest that the dinosaur-era flying reptiles lived in colonies and raised their young, experts say.",
+        "votes": {},
+        "gold": 3,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_101601",
+        "text": "QUEENSLANDER Rod Pampling made four birdies on the front nine to grab the outright lead in the second round of the Australian Open in Sydney.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_105585",
+        "text": " WASHINGTON (Reuters) - The United States has set final  anti-dumping duties of up to 112.81 percent on shrimp from  China and up to 25.76 percent on those from Vietnam to offset  unfair pricing, the Commerce Department said on Tuesday.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_101617",
+        "text": "WITH a minimum of drama and an economy of effort - qualities that are seldom applicable to the club -ewcastle United last night qualified for the knockout phase of the Uefa Cup.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_98633",
+        "text": "WASHINGTON (CBS.MW) -- Mylan Laboratories (MYL) , responding to the latest in a series of letters from investor Carl Icahn, reasserted its position that acquiring King Pharmaceuticals (KG) is in the long-term interest of the generic drugmaker and its ",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_100447",
+        "text": "Doughnuts, macadamia nuts, and toy nuts were in play in a short yet lively week in the market.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_106997",
+        "text": "Four consumer electronics companies are moving into production of a new 64-bit chip for non-PC devices in a bid to address the next generation of broadband services piped into the home.",
+        "votes": {},
+        "gold": 3,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_107310",
+        "text": "(Detroit-AP) Dec. 2, 2004 - The nation #39;s two largest automakers are reporting weak November sales and announcing plans to reduce production.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_107508",
+        "text": "Nearly a thousand people are dead or missing in flash floods and landslides that have devastated a large section of the northern Philippines, rescue officials said.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_100478",
+        "text": " SAN FRANCISCO (Reuters) - Computer chip demand turned  positive after a \"hiccup\" around the time of the U.S.  presidential elections, an Advanced Micro Devices Inc.  executive said on Tuesday.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_technology_computing": 3
+        },
+        "gold": 3,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_106022",
+        "text": "SAN FRANCISCO (CBS.MW) -- General Motors said Tuesday that it will lay off 950 employees at its assembly plant in Linden, NJ, due to waning demand for the Chevy Blazer and GMC Jimmy.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_96326",
+        "text": "TIMES STILL TOUGH FOR WATERFORD - Waterford Wedgwood has issued interim results for the six months to the end of September. Conditions remain tough for the group.",
+        "votes": {},
+        "gold": 2,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_107652",
+        "text": "South Africa will go into the five-Test series against England a fortnight today on the back of their worst sequence of results for three years.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_97281",
+        "text": "HOMESTEAD, Fla. - One might not think a disastrous qualifying effort alone could erase the momentum created by four victories in five weeks.",
+        "votes": {},
+        "gold": 1,
+        "prediction": -1
+      },
+      {
+        "id": "agnews_valid_105511",
+        "text": "Free trade agreements are flying around East Asia these days, with even South Asian neighbor India, getting a piece of the action.",
+        "votes": {},
+        "gold": 0,
+        "prediction": -1
+      }
+    ],
+    "valid_correct": [
+      {
+        "id": "agnews_valid_97930",
+        "text": "The U.S. military has found nearly 20 houses where intelligence officers believe hostages were tortured or killed in this city, including the house with the cage that held a British contractor who was beheaded last month.",
+        "votes": {
+          "lf_world_conflict": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_101135",
+        "text": "Tiruchirappalli: Former Australian captain Steve Waugh today described as unfortunate Brian Lara and other top West Indies players being ruled ineligible for a One-day cricket tournament in Australia in January after refusing to a sign a contract over ",
+        "votes": {
+          "lf_sports_competition": 1,
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_96672",
+        "text": "AP - Kris Benson and Al Leiter are likely to be back with the New York Mets next season.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_102728",
+        "text": "AP - A lot has changed for the San Diego Chargers since the mid-September afternoon when Drew Brees threw two interceptions, lost a fumble and sustained a concussion in a home loss to the New York Jets.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_106096",
+        "text": "When Notre Dame fired football coach Tyrone Willingham yesterday, it set into motion a series of events that many involved think will result in Utah coach Urban Meyer coming to South Bend.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_107104",
+        "text": " JERUSALEM (Reuters) - Israeli Prime Minister Ariel Sharon  said Thursday he opposed peace talks with Syria while it  continued to host Palestinian militant groups in Damascus.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_world_conflict": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_103358",
+        "text": "ADELAIDE, Nov. 28. - Glenn McGraths four wickets helped Australia take hold of the fourth day of the second cricket Test by restricting New Zealand to 251, giving the home side a first innings lead of 324.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_98880",
+        "text": "In what became a walk in the park for the world #39;s number two golfer, Tiger Woods today strolled to his first stroke-play victory since the American Express in October of 2004, when he completed a wire-to-wire victory at the Dunlop Phoenix Tournament in ",
+        "votes": {
+          "lf_sports_competition": 1,
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_103956",
+        "text": "The monster merger between Troy, Mich.-based Kmart Holding Corp. and Hoffman Estates, Ill.-based Sears Roebuck  amp; Co. may have local impact.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_business_economy": 2
+        },
+        "gold": 2,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_100660",
+        "text": "The Cassini spacecraft has returned the best-ever view of the icy Tethys, one of the moons of Saturn, depicting its battered 1060km-diameter surface in this photograph released by Nasa.",
+        "votes": {
+          "lf_technology_science": 3
+        },
+        "gold": 3,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_105604",
+        "text": "AP - Thousands of U.S. soldiers are preparing an operation against Taliban insurgents to preempt an expected spring offensive which could upset plans for Afghan parliamentary elections, a senior American general said in an interview Tuesday.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_world_conflict": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_97140",
+        "text": "Germany #39;s Finance Minister Hans Eichel said Saturday he and US Treasury Secretary John Snow had agreed on a proposal to write off as much as 80 percent of ",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_97229",
+        "text": " HOUSTON (Reuters) - World number one and defending champion  Roger Federer won an epic 20-18 tie-break to seal a 6-3, 7-6  win over Marat Safin on Saturday and place in the Masters Cup  final.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_104587",
+        "text": "NTT DoCoMo Inc., Japan #39;s largest mobile-phone operator, and MMO2 Plc will introduce a cellular- phone service in the UK, Ireland and Germany based on the Japanese carrier #39;s i-mode wireless Internet technology.",
+        "votes": {
+          "lf_technology_computing": 3
+        },
+        "gold": 3,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_97334",
+        "text": "IRAN is expected to thwart American attempts to send its nuclear dossier to the United Nations Security Council this week, despite a fresh flurry of concerns about its apparent ambitions to make a bomb.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_104534",
+        "text": "AP - Gunmen killed a newspaper photographer as he and his family ate in a restaurant in the northwestern state of Sinaloa, the home turf of nearly all of Mexico's top drug bosses, authorities said Monday.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_96651",
+        "text": "Wall Street stocks traded sharply lower Friday after Federal Reserve Chairman Alan Greenspan gave a warning over the nation #39;s spiraling trade deficit.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_business_economy": 2
+        },
+        "gold": 2,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_97083",
+        "text": "The fossil gives us a missing link, not directly between humans and an apelike ancestor, but between great apes and lesser apes such as gibbons.",
+        "votes": {
+          "lf_technology_science": 3
+        },
+        "gold": 3,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_105106",
+        "text": "LONDON, November 30 (newratings.com) - Kellogg Company (K.NYS) named James Jenness yesterday to take over as the companys Chairman and Chief Executive, if Carlos Gutierrez is appointed by the US administration as the next Commerce Secretary.",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 2,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_103221",
+        "text": "Colombo, Nov 28 : The Sri Lankan government today asked the Tamil Tigers to work for a negotiated political settlement to the decades-old ethnic strife, a day after LTTE supremo V Prabhakaran threatened to go back to war.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_100321",
+        "text": "Nortel Networks Corp. said the Toronto Stock Exchange and the New York Stock Exchange won #39;t commence suspension or delisting actions because of the company #39;s delay in filing certain financial reports.",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 2,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_106210",
+        "text": "Mozambique used canoes and helicopters to ferry ballot papers to remote rural districts for Wednesday #39;s election to pick a successor to President Joaquim Chissano who spent 18 years in office.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_101298",
+        "text": "Baghdad - An Iraqi minister said on Thursday that a chemical weapons laboratory was found in the former rebel stronghold of Fallujah, Sky News reports.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_96346",
+        "text": "Russia moved ahead Friday with plans to break up the country #39;s largest oil producer over unpaid back tax bills, announcing it would auction off a majority stake in the main production unit of oil giant OAO Yukos next month.",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 2,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_99999",
+        "text": " LONDON (Reuters) - Parliamentarians will table a motion on  Wednesday demanding a debate on Prime Minister Tony Blair's  \"gross misconduct\" in leading Britain to war against Iraq.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_103694",
+        "text": "Russia won its first Fed Cup title yesterday by edging defending champion France 3-2 when Anastasia Myskina and Vera Zvonareva beat Marion Bartoli and Emilie Loit 7-6 (5), 7-5 in the deciding doubles match.",
+        "votes": {
+          "lf_sports_results": 1
+        },
+        "gold": 1,
+        "prediction": 1
+      },
+      {
+        "id": "agnews_valid_105384",
+        "text": "Tehran, Nov 30, IRNA -- Supreme National Security Council (SNSC) secretary Hassan Rowhani said on Tuesday that Tehran #39;s commitment to freeze its uranium enrichment activities would be good only for as long as it was engaged in talks with Europe.",
+        "votes": {
+          "lf_world_politics": 0
+        },
+        "gold": 0,
+        "prediction": 0
+      },
+      {
+        "id": "agnews_valid_96921",
+        "text": "WASHINGTON (CBS.MW) -- Another group of investors hit beleaguered mortgage giant Fannie Mae with a lawsuit late Friday, charging the company hurt shareholders by deliberately misrepresenting earnings.",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 2,
+        "prediction": 2
+      },
+      {
+        "id": "agnews_valid_103296",
+        "text": " SEATTLE (Reuters) - Got an iPod during the holidays?  Chances are, you're already shopping for the perfect case or  eyeing a new kit to plug your portable digital music player  into a car stereo system, while browsing the plethora of other  accessories available for Apple Computer Inc.'s &lt;A HREF=\"http://www.reuters.co.uk/financeQuoteLookup.jhtml?ticker=AAPL.O qtype=sym infotype=info qcat=news\"&gt;AAPL.O&lt;/A&gt;  popular product.",
+        "votes": {
+          "lf_technology_computing": 3
+        },
+        "gold": 3,
+        "prediction": 3
+      },
+      {
+        "id": "agnews_valid_99017",
+        "text": "Stelco Inc., the Canadian steelmaker that #39;s in bankruptcy protection, said it lost a contract to supply steel to General Motors Corp.",
+        "votes": {
+          "lf_business_earnings": 2
+        },
+        "gold": 2,
+        "prediction": 2
+      }
+    ],
+    "train_uncovered": [
+      {
+        "id": "agnews_train_58339",
+        "text": "IT professionals could soon add the role of  quot;application configurator quot; to their job descriptions according to BEA Systems.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_70966",
+        "text": "UpSnap turns your cell phone in to a search tool, offering free directory assistance lookups using SMS text messaging.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_19731",
+        "text": "A Gainesville man, who is on business in Tokyo, says his room was  quot;rocking and rolling quot; as two strong earthquakes struck Japan Sunday.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_4658",
+        "text": "His call came at the end of his opening address to the ministerial conference of the grouping of 114 developing nations. ",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_75606",
+        "text": " RAMALLAH, West Bank (Reuters) - Foreign doctors rushed to  Yasser Arafat's side on Thursday to tend to the seriously ill  Palestinian leader, who for decades has symbolized his people's  struggle for statehood.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_8564",
+        "text": "NAJAF, Iraq - Plumes of black smoke rose above the embattled city of Najaf Tuesday after American warplanes bombed insurgent positions overnight and supporters of a radical cleric charged that shrapnel from a U.S. attack had hit parts of the Imam Ali Shrine...",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_79163",
+        "text": "NOVEMBER 01, 2004 (IDG NEWS SERVICE) - Oracle Corp. extended what it called its  quot;best and final offer quot; for rival PeopleSoft Inc.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_39295",
+        "text": "It was a smooth deflection -- as fluid as the floating, twisting, game-turning layup Nicole Ohlde had been asked about a few seconds earlier.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_31118",
+        "text": "Episode two of The Apprentice heats up with a cool treat and a surprise ego boot.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_56107",
+        "text": "PHNOM PENH: The former ballet dancer son of Cambodia #39;s king was named his likely successor yesterday, as hopes faded that his father would reverse his decision to abdicate.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_50057",
+        "text": "MOUNTAIN VIEW, CALIF - October 5, 2004 -olyFuel, a world leader in engineered membranes for fuel cells, announced today a breakthrough in technology that could ultimately make hydrogen fuel cell-powered automobiles a commercial reality.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_31292",
+        "text": "On Wednesday afternoon, Sept. 15, state District Judge John Dietz concluded a five-and-half-week trial by ruling unconstitutional the Texas system of public school finance.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_83063",
+        "text": "AP - Corp. Eugenio Mendoza, a young veteran of the Iraq war, had to carry his buddy for 50 yards, scale an 8-foot wall and crawl through a water-logged tunnel at the 4th International Sniper Competition, where the challenges are designed to simulate combat scenarios in Afghanistan and Iraq.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_70291",
+        "text": "Myanmar #39;s military ruler, Senior General Than Shwe, arrives in India on Sunday on a landmark visit to strengthen economic and political ties with one of the few friends his junta has in the world.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_25752",
+        "text": "Among soldiers and other hired gunmen, it is said that the bullet always tell the truth. Its the triggermans way of passing moral responsibility for his deed, and his good or ill fortune, from the trigger to the target.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_29402",
+        "text": "Juan Carlos Ferrero became the second major casualty of the China Open on Thursday, the number two seed losing 6-4 6-4 to American Kevin Kim in the second round.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_69131",
+        "text": "The No. 2 official at the San Francisco Department of Public Works threatened workers under contract to clean city streets with loss of pay if they didn #39;t campaign for Gavin Newsom for mayor, according to ",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_48190",
+        "text": "Richard Branson plans to fly the first commercial passengers into space. Let #39;s hope we experience delays. This week Sir Richard Branson announced his plans to fly the first commercial passengers into space.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_27625",
+        "text": " NEW YORK (Reuters) - Todd Eberhard, a former New York  stockbroker and financial television personality, pleaded  guilty on Tuesday to cheating his clients out of millions of  dollars while generating excessive commissions for himself.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_6492",
+        "text": "US tanks rumbled to within 800 metres of a holy shrine in the Iraqi city of Najaf today as fierce clashes with Shiite rebels in a nearby town killed at least 40 Iraqis, officials said.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_8435",
+        "text": "While the pediatrician worried that Beth might have a childhood muscular disorder, a grandmother made a diagnosis.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_57377",
+        "text": "Venezuela announced a dramatic increase in royalties for foreign oil companies operating in the petroleum-rich country, El Nacional reported Monday.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_16641",
+        "text": "A television grab shows a soldier helping a girl away from the scene at a school in the town of Beslan in the province of North Ossetia near Chechnya, September 1, 2004.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_12160",
+        "text": "The US Justice Department #39;s crackdown on cyber crime has brought to light illegal activities, including credit-card fraud, to the tune of over  $215 million and resulted in dozens of arrests, a senior official said.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_87232",
+        "text": "Computerworld columnist Yuval Kossovsky touts the new iMac G5 to his wife and she makes the switch from her PC -- with the help of a few migration tools.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_8444",
+        "text": "TOM HARKIN. To understand what the Bush administration is really up to, it pays to watch what it does, not what it says. Monday, as the new Bush rule governing eligibility for overtime pay went into ",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_54169",
+        "text": "AP - An Ohio candidate in a long-shot bid to unseat a 16-term House veteran has an unusual approach in deciding how to spend his campaign. He asks Web surfers: Should he sleep in? Prepare for his debate? Campaign door to door?",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_51886",
+        "text": "United Airlines management says it is  quot;substantially accelerating quot; its restructuring plans to add lucrative international routes, strengthen its hubs, and cut back on other domestic service.",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_58806",
+        "text": "Google Ad Copy that \"Clicks\"  Google Adwords are popular among many people just starting home businesses. Even many home biz veterans still use Adwords to promote their own products or supplement their income via affiliate marketing. While there is a learning curve associated with the Adwords process, it's really not difficult ...",
+        "votes": {}
+      },
+      {
+        "id": "agnews_train_70282",
+        "text": "Nine Formula 1 teams issued proposals to dramatically reduce costs in the sport next year as they turned the heat on world champions Ferrari on Saturday.",
+        "votes": {}
+      }
+    ],
+    "train_conflicting": [
+      {
+        "id": "agnews_train_40587",
+        "text": "Ingram Micro Inc. (IM.N: Quote, Profile, Research) , the world #39;s largest computer products distributor, on Monday said it would acquire Australia-based Tech Pacific for  $493 million in cash, including debt.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_26730",
+        "text": " NEW YORK (Reuters) - The U.S. government agency that  insures corporate pensions will run out of money in 2020 if  current financial conditions persist, imperiling the checks of  millions of retirees, a new independent study shows.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_34786",
+        "text": "Automaker Ford Motor Co. has signed a new contract with San Antonio-based SBC Communications Inc. for the deployment of an advanced Internet protocol (IP) telephony network at Ford facilities in Michigan, the telecommunications firm said Tuesday.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_78218",
+        "text": "The Government, which has already secured a line of confirmation on increasing prices from its key allies - the Left parties - is likely to moderate the hike in petrol and diesel prices that has become necessary due to a surge in crude oil prices.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_business_earnings": 2,
+          "lf_business_economy": 2
+        }
+      },
+      {
+        "id": "agnews_train_71987",
+        "text": "WASHINGTON (CBS) Senate Commerce Committee Chairman John McCain (R-Ariz.) says he will introduce legislation imposing drug testing standards on professional athletes if baseball players and owners do not adopt a stringent crackdown on steroids by January ",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_sports_results": 1
+        }
+      },
+      {
+        "id": "agnews_train_27160",
+        "text": "Yahoo said Tuesday that it is acquiring digital music specialist Musicmatch for  $160 million in cash. The Sunnyvale, Calif.-based company said the buyout would help it expand its presence in the simmering ",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_9036",
+        "text": "Citigroup Inc. (CN: Quote, Profile, Research) the world #39;s largest financial services company, said on Tuesday it will acquire First American Bank in the quickly-growing Texas market.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_91175",
+        "text": "Computer disk drive maker Maxtor Corp. (MXO.N: Quote, Profile, Research) on Monday said Paul Tufano has resigned as chief executive, president and acting chief financial officer, less ",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_84716",
+        "text": " NEW YORK (Reuters) - Stocks edged lower on Monday as  interest rates and a weakening dollar took center stage now  that the presidential election is over and investors took  profits after last week's rally.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_business_earnings": 2,
+          "lf_business_economy": 2
+        }
+      },
+      {
+        "id": "agnews_train_50392",
+        "text": "AP - New software at Hewlett-Packard Co. was supposed to get orders in and out the door faster at the computer giant. Instead, a botched deployment cut into earnings in a big way in August and executives got fired.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_42076",
+        "text": " RIYADH (Reuters) - After a series of spectacular suicide  attacks, militants in Saudi Arabia are now launching isolated  hit-and-run shootings of Westerners, posing fresh problems for  security forces in the world's main oil exporter.",
+        "votes": {
+          "lf_world_conflict": 0,
+          "lf_business_earnings": 2
+        }
+      },
+      {
+        "id": "agnews_train_80702",
+        "text": "Crude oil rose, erasing a 2 percent loss, after Senator John Kerry conceded the US presidential race to George W. Bush. The re-election of Bush means the US is likely to keep adding oil to its Strategic Petroleum Reserve.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_business_earnings": 2,
+          "lf_business_economy": 2
+        }
+      },
+      {
+        "id": "agnews_train_47018",
+        "text": "BERKELEY, CALIFORNIA - \"You can't go wrong in computer science,\" Microsoft Corp. Chairman and Chief Software Architect Bill Gates told University of California, Berkeley students on Friday. Some students, however, were unhappy with the way Gates responded to questions about increasing competition for jobs from China and India.&lt;p&gt;ADVERTISEMENT&lt;/p&gt;&lt;p&gt;&lt;img src=\"http://ad.doubleclick.net/ad/idg.us.ifw.general/sbcspotrssfeed;sz=1x1;ord=200301151450?\" width=\"1\" height=\"1\" border=\"0\"/&gt;&lt;a href=\"http://ad.doubleclick.net/clk;9228975;9651165;a?http://www.infoworld.com/spotlights/sbc/main.html?lpid0103035400730000idlp\"&gt;SBC Case Study: Crate   Barrel&lt;/a&gt;&lt;br/&gt;What sold them on improving their network? A system that could cut management costs from the get-go. Find out more.&lt;/p&gt;",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_27986",
+        "text": "MILAN Alitalia took a big step Tuesday toward resolving labor disputes that have threatened to push the Italian airline into bankruptcy, agreeing to new contracts with 2,300 pilots.",
+        "votes": {
+          "lf_sports_results": 1,
+          "lf_business_earnings": 2
+        }
+      },
+      {
+        "id": "agnews_train_22916",
+        "text": "SANTA CLARA, Calif. -- The National Semiconductor Corp. said Thursday profit for its latest quarter surged nearly fourfold amid a 29 percent jump in revenue.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_87266",
+        "text": "Major League Soccer plans to start a reserve league for developmental players, part of its 10-year sponsorship deal with Adidas that is the latest battleground between the Germany-based sportswear manufacturer and its US rival Nike Inc.",
+        "votes": {
+          "lf_sports_results": 1,
+          "lf_business_earnings": 2
+        }
+      },
+      {
+        "id": "agnews_train_43731",
+        "text": "MOSCOW Sept. 29, 2004 - In a deal paving the way for future joint ventures, US oil giant ConocoPhillips on Wednesday won an auction with a bid of nearly  $2 billion for the Russian government #39;s 7.6 percent stake in Russia #39;s Lukoil the world #39;s No.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_business_earnings": 2
+        }
+      },
+      {
+        "id": "agnews_train_18038",
+        "text": "Description: The South Korean government denies having any plans to develop nuclear weapons, despite the government #39;s admission Thursday that its scientists developed a small amount of weapons-grade uranium four years ago.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_12790",
+        "text": "San Francisco investment bank Thomas Weisel Partners on Thursday agreed to pay  $12.5 million to settle allegations that some of the stock research the bank published during the Internet boom was tainted by conflicts of interest.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_41340",
+        "text": " NEW YORK (Reuters) - Stocks fell on Monday, with the Dow  slipping briefly below 10,000 as a further rise in oil prices  clouded the corporate profit outlook, and a brokerage downgrade  hurt semiconductor shares.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_30179",
+        "text": "Canada #39;s government launched the sale of its remaining C $3 billion ( $2.3 billion) stake in Petro-Canada (PCA.TO: Quote, Profile, Research) (PCZ.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_9791",
+        "text": "Worldwide server revenue surpassed 11.5 billion US dollars in the second quarter of 2004, up 7.7 percent from the same quarter a year ago, according to a study released Wednesday by Gartner.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_71900",
+        "text": "Rockstar Games, the world-renowned publishing division of Take-Two Interactive Software, Inc. (NASDAQ:TTWO), is proud to announce that Grand Theft Auto: San Andreas has shipped to retail stores in North America.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_9008",
+        "text": "Eastman Kodak Co. says it #39;s agreed to buy the Imaging business of National Semiconductor Corp., which develops and manufactures complimentary metal oxide semiconductor image sensor devices.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_91848",
+        "text": "AP - Computers prefer Oklahoma over Auburn and Southern California. The Sooners held on to second place in the Bowl Championship Series standings Monday, staying ahead of third-place Auburn because of a stronger computer ranking.",
+        "votes": {
+          "lf_sports_competition": 1,
+          "lf_sports_results": 1,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_89134",
+        "text": "Leeds United, one of the great names in English soccer, said on Friday they were close to selling their Elland Road stadium after ending takeover talks with a British-American consortium.",
+        "votes": {
+          "lf_sports_results": 1,
+          "lf_business_earnings": 2
+        }
+      },
+      {
+        "id": "agnews_train_52181",
+        "text": "The research firm says the new CEO, PeopleSoft founder Dave Duffield, could rally the forces. By Laurie Sullivan. There #39;s plenty of speculation about PeopleSoft Inc.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_science": 3
+        }
+      },
+      {
+        "id": "agnews_train_85213",
+        "text": "STOCKS stayed little changed yesterday as interest rates and a weakening dollar took centre stage after last weeks US presidential election inspired rally.",
+        "votes": {
+          "lf_world_politics": 0,
+          "lf_business_earnings": 2,
+          "lf_business_economy": 2
+        }
+      },
+      {
+        "id": "agnews_train_82500",
+        "text": "BellSouth and SBC Partner to Buy YellowPages.com  SBC Communications Inc. and BellSouth Corp. announced that their directory affiliates have created an Internet yellow pages partnership that has entered into a definitive agreement to acquire the online directory publisher www.yellowpages.com, Inc. The new venture will utilize the highly recognized YellowPages.com brand and ...",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3
+        }
+      },
+      {
+        "id": "agnews_train_15763",
+        "text": "Veritas Software Corp. (VRTS.O: Quote, Profile, Research) , the largest independent US storage software provider, said on Tuesday it will buy e-mail backup company KVault Software Ltd.",
+        "votes": {
+          "lf_business_earnings": 2,
+          "lf_technology_computing": 3,
+          "lf_technology_science": 3
+        }
+      }
+    ]
+  }
+}

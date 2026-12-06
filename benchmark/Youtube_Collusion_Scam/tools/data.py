@@ -10,6 +10,12 @@ import sys
 
 sys.dont_write_bytecode = True
 
+RESCO_ROOT = Path(__file__).resolve().parents[2]
+if str(RESCO_ROOT) not in sys.path:
+    sys.path.insert(0, str(RESCO_ROOT))
+
+from core.dataset_paths import dataset_input_hashes, dataset_path
+
 if __package__:
     from .task import CLASS_NAMES, CLASS_TITLES, DATASET, SPLIT_COUNTS
 else:
@@ -18,6 +24,10 @@ else:
 
 CSV_FILENAMES = {"train": "train.csv", "valid": "validation.csv", "test": "test.csv"}
 CSV_COLUMNS = ["id", "youtube_code", "text", "label"]
+
+
+def data_directory():
+    return dataset_path(DATASET)
 
 
 class DataSplitError(ValueError):
@@ -31,7 +41,7 @@ def split_identity(metadata):
 
 def load_data(folder, *, include_test=True):
     """核验原始 CSV，再将数据投影为 LF 流程使用的字段。"""
-    data_dir = Path(folder) / "data"
+    data_dir = data_directory()
     try:
         metadata = json.loads((data_dir / "split.json").read_text(encoding="utf-8"))
         if not isinstance(metadata, dict):
@@ -80,7 +90,7 @@ def load_data(folder, *, include_test=True):
             splits[split] = rows
         return splits
     except (OSError, UnicodeError, json.JSONDecodeError, csv.Error) as error:
-        raise DataSplitError(f"冻结数据读取失败（{type(error).__name__}），请检查 data 下的三个 CSV 和 split.json") from error
+        raise DataSplitError(f"冻结数据读取失败（{type(error).__name__}），请检查 {data_dir} 下的三个 CSV 和 split.json") from error
 
 
 def read_csv(path):

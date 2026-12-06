@@ -13,13 +13,13 @@ sys.dont_write_bytecode = True
 import numpy as np
 
 if __package__:
-    from .data import CSV_FILENAMES, load_data
+    from .data import CSV_FILENAMES, data_directory, load_data
     from .evaluate import classification_metrics
     from .patcher import _read_lfs
     from .task import CARDINALITY, CLASS_NAMES, LABELS, VALID_VOTES, label_id
 else:
     from task import CARDINALITY, CLASS_NAMES, LABELS, VALID_VOTES, label_id
-    from data import CSV_FILENAMES, load_data
+    from data import CSV_FILENAMES, data_directory, load_data
     from evaluate import classification_metrics
     from patcher import _read_lfs
 
@@ -264,7 +264,8 @@ def record_impact(folder, old_version, new_version, aggregator="Snorkel", *, inc
     if old_version == new_version:
         raise ValueError("前后版本必须不同")
     data = load_data(folder, include_test=False)
-    data_hashes = {split: _digest(folder / "data" / CSV_FILENAMES[split]) for split in SPLITS}
+    data_dir = data_directory()
+    data_hashes = {split: _digest(data_dir / CSV_FILENAMES[split]) for split in SPLITS}
     old, new = [_load_version(folder, version_name, data, data_hashes, aggregator)
                 for version_name in (old_version, new_version)]
     if old["data_source"] != new["data_source"]:
