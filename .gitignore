@@ -1,1 +1,36 @@
+# 本地环境配置
 .env
+.env.*
+!.env.example
+
+# Python 虚拟环境和缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# 编辑器和系统临时文件
+/.vscode/*
+!/.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.tmp
+~$*
+
+# 可重新生成的模型文件和训练检查点
+snorkel_model.pkl
+**/tfidf_lr_results/model.joblib
+**/bert_base_*_results/model/
+.bert_base_*_results-*/
+checkpoint-*/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
