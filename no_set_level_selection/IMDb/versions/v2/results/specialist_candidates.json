@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "双类召回均落后：三条词典净极性/转折尾段覆盖长评混合态度，两条精准裁决短语补高精度边界",
+    "PrecisionSurgeon": "三个LF删除均亏分；统一加否定、假设与负面语境守卫，收紧误触发。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_net_polarity",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面显著词表净分占优，尾段加倍权重判负面",
+      "code": "def lf_neg_net_polarity(text):\n    import re\n    words = re.findall(r\"[a-z]+\", text.lower())\n    if len(words) < 45:\n        return -1\n    neg = set([\"bad\",\"badly\",\"worst\",\"worse\",\"awful\",\"boring\",\"bored\",\"stupid\",\"waste\",\"wasted\",\"terrible\",\"horrible\",\"ridiculous\",\"crap\",\"dull\",\"pointless\",\"lame\",\"disappointing\",\"disappointed\",\"predictable\",\"annoying\",\"mess\",\"fails\",\"failed\",\"failure\",\"weak\",\"painful\",\"pathetic\",\"cheesy\",\"nonsense\",\"poorly\",\"poor\",\"tedious\",\"worthless\",\"unwatchable\",\"laughable\",\"cliche\",\"cliched\",\"forgettable\",\"mediocre\"])\n    pos = set([\"good\",\"great\",\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"superb\",\"perfect\",\"enjoyed\",\"enjoyable\",\"enjoy\",\"love\",\"loved\",\"loves\",\"best\",\"charming\",\"delightful\",\"impressive\",\"solid\",\"beautiful\",\"touching\",\"favorite\",\"recommend\",\"clever\",\"engaging\",\"entertaining\",\"hilarious\",\"gem\",\"memorable\",\"outstanding\"])\n    cut = int(len(words) * 0.65)\n    ns = 0\n    ps = 0\n    for i, w in enumerate(words):\n        wt = 2 if i >= cut else 1\n        if w in neg:\n            ns += wt\n        elif w in pos:\n            ps += wt\n    if ns + ps < 4:\n        return -1\n    if ns - ps >= 3 and ns >= 2 * ps:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_net_polarity",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面显著词净分占优且尾段强化，判正面",
+      "code": "def lf_pos_net_polarity(text):\n    import re\n    words = re.findall(r\"[a-z]+\", text.lower())\n    if len(words) < 45:\n        return -1\n    pos = set([\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"superb\",\"perfect\",\"masterpiece\",\"enjoyed\",\"enjoyable\",\"enjoy\",\"loved\",\"love\",\"best\",\"charming\",\"delightful\",\"impressive\",\"beautiful\",\"touching\",\"favorite\",\"recommend\",\"clever\",\"engaging\",\"entertaining\",\"hilarious\",\"gem\",\"outstanding\",\"memorable\",\"refreshing\",\"fun\",\"solid\"])\n    neg = set([\"bad\",\"worst\",\"awful\",\"boring\",\"stupid\",\"waste\",\"terrible\",\"horrible\",\"dull\",\"pointless\",\"lame\",\"disappointing\",\"disappointed\",\"predictable\",\"annoying\",\"mess\",\"weak\",\"pathetic\",\"cheesy\",\"tedious\",\"worthless\",\"poor\",\"ridiculous\",\"crap\"])\n    cut = int(len(words) * 0.65)\n    ps = 0\n    ns = 0\n    for i, w in enumerate(words):\n        wt = 2 if i >= cut else 1\n        if w in pos:\n            ps += wt\n        elif w in neg:\n            ns += wt\n    if ps + ns < 4:\n        return -1\n    if ps - ns >= 3 and ps >= 2 * ns and ps >= 4:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_contrast_tail_negative",
+      "paradigm": "lexicon_balance",
+      "rationale": "先褒后贬：末尾转折词之后负面占优判负面",
+      "code": "def lf_contrast_tail_negative(text):\n    import re\n    words = re.findall(r\"[a-z]+\", text.lower())\n    n = len(words)\n    if n < 50:\n        return -1\n    marks = set([\"but\",\"however\",\"unfortunately\",\"though\",\"although\",\"yet\",\"sadly\",\"regrettably\"])\n    idx = -1\n    for i in range(n - 1, -1, -1):\n        if words[i] in marks:\n            idx = i\n            break\n    if idx < 0 or idx < int(n * 0.4):\n        return -1\n    neg = set([\"bad\",\"worst\",\"awful\",\"boring\",\"stupid\",\"waste\",\"terrible\",\"horrible\",\"ridiculous\",\"crap\",\"dull\",\"pointless\",\"lame\",\"disappointing\",\"disappointed\",\"predictable\",\"annoying\",\"mess\",\"fails\",\"failed\",\"weak\",\"pathetic\",\"cheesy\",\"nonsense\",\"tedious\",\"worthless\",\"unwatchable\",\"poorly\"])\n    pos = set([\"good\",\"great\",\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"superb\",\"perfect\",\"enjoyed\",\"love\",\"loved\",\"best\",\"charming\",\"delightful\",\"impressive\",\"beautiful\",\"touching\",\"favorite\",\"recommend\",\"clever\",\"engaging\",\"entertaining\",\"hilarious\"])\n    ns = 0\n    ps = 0\n    for w in words[idx + 1:]:\n        if w in neg:\n            ns += 1\n        elif w in pos:\n            ps += 1\n    if ns >= 2 and ns >= ps + 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_verdict_phrase",
+      "paradigm": "pattern",
+      "rationale": "显式劝退/浪费/最差短语，高精度负面结论",
+      "code": "def lf_neg_verdict_phrase(text):\n    import re\n    t = \" \" + re.sub(r\"[^a-z0-9]+\", \" \", text.lower()) + \" \"\n    phrases = [\"waste of time\",\"waste of money\",\"waste of two hours\",\"complete waste\",\"total waste\",\"not worth watching\",\"not worth your time\",\"not worth the time\",\"not worth a look\",\"worst movie\",\"worst film\",\"one of the worst\",\"save your money\",\"don t waste\",\"do not waste\",\"stay away from\",\"avoid this\",\"don t bother\",\"do not bother\",\"wouldn t recommend\",\"cannot recommend\",\"can t recommend\",\"utterly unwatchable\"]\n    for p in phrases:\n        if p not in t:\n            continue\n        if p in (\"worst movie\", \"worst film\") and (\"not the worst\" in t or \"isn t the worst\" in t):\n            continue\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_verdict_phrase",
+      "paradigm": "pattern",
+      "rationale": "强烈推荐/必看/杰作等结论短语，带否定前置守卫",
+      "code": "def lf_pos_verdict_phrase(text):\n    import re\n    t = \" \" + re.sub(r\"[^a-z0-9]+\", \" \", text.lower()) + \" \"\n    phrases = [\"highly recommend\",\"strongly recommend\",\"two thumbs up\",\"blew me away\",\"a must see\",\"must see\",\"must watch\",\"loved it\",\"love this movie\",\"love this film\",\"a masterpiece\",\"don t miss it\",\"do not miss\",\"one of the best\",\"one of my favorite\",\"one of my favourites\",\"a joy to watch\",\"worth every minute\",\"did not disappoint\",\"didn t disappoint\",\"never disappoints\",\"a real gem\",\"an absolute gem\",\"well worth watching\"]\n    for p in phrases:\n        start = 0\n        while True:\n            i = t.find(p, start)\n            if i == -1:\n                break\n            pre = t[max(0, i - 12):i]\n            if \"not\" in pre or \"never\" in pre or \"n t\" in pre:\n                start = i + 1\n                continue\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "加否定收缩、负面词窗口与假设语气守卫，防止正面短语出现在负面综述中。",
+      "code": "def lf_positive_recommendation(text):\n    import re\n\n    text = text.lower().replace('’', chr(39))\n    pattern = (\n        r'\\b((?:not|never|hardly|would ?n.?t|would not|wo ?n.?t|do ?n.?t|do not|does ?n.?t|does not|did ?n.?t|did not|can.?t|cannot|could ?n.?t|should ?n.?t|is ?n.?t|was ?n.?t|are ?n.?t|were ?n.?t|ai ?n.?t|anything but|far from)(?:\\s+\\w+){0,2}\\s+)?'\n        r'(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b'\n    )\n    neg_cues = re.compile(r'\\b(?:worst|waste|avoid|boring|dull|awful|terrible|horrible|disappoint\\w*|embarrass\\w*|mess|poor|bad|miscast|could ?n.?t be bothered|one star|only \\w+ star)\\b')\n    for match in re.finditer(pattern, text):\n        if match.group(1) is not None:\n            continue\n        start, end = match.span()\n        window = text[max(0, start - 80):min(len(text), end + 80)]\n        if neg_cues.search(window):\n            continue\n        before = text[max(0, start - 30):start]\n        if re.search(r'\\b(?:if|unless|whether|would|could|might|maybe|perhaps)\\b', before):\n            continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_negative_waste",
+      "paradigm": "surgery",
+      "rationale": "补强否定/条件守卫，并对非影视的waste of money及周边强正面语境弃权。",
+      "code": "def lf_negative_waste(text):\n    import re\n\n    text = text.lower().replace('’', chr(39))\n    pattern = (\n        r'\\b((?:not|never|is ?n.?t|was ?n.?t|are ?n.?t|were ?n.?t|do ?n.?t|does ?n.?t|did ?n.?t|can.?t|cannot|could ?n.?t|far from|anything but|hardly|barely)(?:\\s+\\w+){0,2}\\s+)?'\n        r'(?:waste of (?:my |your |the )?(?:time|money)|worst (?:movie|film)|unwatchable)\\b'\n    )\n    strong_pos = re.compile(r'\\b(?:excellent|wonderful|brilliant|fantastic|superb|outstanding|glorious|enjoyed|worth (?:watching|seeing)|recommend)\\b')\n    film_cues = re.compile(r'\\b(?:movie|film|dvd|show|sequel|plot|acting|director|actor|actress|watch|seen|screen|cinema)\\b')\n    for match in re.finditer(pattern, text):\n        if match.group(1) is not None:\n            continue\n        start, end = match.span()\n        before = text[max(0, start - 35):start]\n        if re.search(r'\\b(?:unless|if you|whether|suppose|supposing)\\b', before):\n            continue\n        window = text[max(0, start - 70):min(len(text), end + 70)]\n        if strong_pos.search(window):\n            continue\n        if 'waste of' in match.group(0) and 'money' in match.group(0) and not film_cues.search(window):\n            continue\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_strong_review",
+      "paradigm": "surgery",
+      "rationale": "加否定/假设前缀与负面词窗口，避免把假设或他片好评当作本片好评。",
+      "code": "def lf_positive_strong_review(text):\n    import re\n\n    text = text.lower().replace('’', chr(39))\n    pattern = (\n        r'\\b((?:not|never|hardly|far from|anything but|is ?n.?t|was ?n.?t|are ?n.?t|were ?n.?t|do ?n.?t|does ?n.?t|did ?n.?t|can.?t|cannot|could ?n.?t|wo ?n.?t)(?:\\s+\\w+){0,2}\\s+)?'\n        r'(?:excellent|wonderful|brilliant|fantastic|superb|outstanding)\\s+(?:movie|film|cinema)\\b'\n    )\n    neg_cues = re.compile(r'\\b(?:worst|waste|avoid|boring|dull|awful|terrible|horrible|disappoint\\w*|embarrass\\w*|mess|poor|bad|miscast|rubbish|redundant|not worth)\\b')\n    for match in re.finditer(pattern, text):\n        if match.group(1) is not None:\n            continue\n        start, end = match.span()\n        before = text[max(0, start - 45):start]\n        if re.search(r'\\b(?:would|could|should|might|maybe|perhaps|potential|basis of|if|unless|whether)\\b', before):\n            continue\n        window = text[max(0, start - 80):min(len(text), end + 80)]\n        if neg_cues.search(window):\n            continue\n        return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

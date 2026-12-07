@@ -1,0 +1,179 @@
+{
+  "selection_mode": "independent_top_b",
+  "parent_q": 0.606027,
+  "compiled_q": 0.664062,
+  "delta_q": 0.058036,
+  "parent_obj": 0.5945,
+  "compiled_obj": 0.648002,
+  "delta_obj": 0.053503,
+  "fold_mean": 0.664161,
+  "fold_std": 0.062105,
+  "train_conflict": 0.01068,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_music_topic_balance",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "作品/听感词+情绪词净分，无推广词则判正常讨论"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_sub_exchange",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "互换订阅/回订/点赞换订阅式互推模板"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_check_my_channel",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "喊话看“我的”频道/视频/作品，自引引流；含反问式排他"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_memory_nostalgia",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "回忆/童年/循环听等个人叙事，排除自我推广"
+    }
+  ],
+  "selection_trace": [
+    {
+      "rank": 1,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_music_topic_balance:3",
+      "action": "add",
+      "target": "lf_ham_music_topic_balance",
+      "independent_delta_obj": 0.025656,
+      "independent_delta_q": 0.03125
+    },
+    {
+      "rank": 2,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_sub_exchange:1",
+      "action": "add",
+      "target": "lf_spam_sub_exchange",
+      "independent_delta_obj": 0.017781,
+      "independent_delta_q": 0.017857
+    },
+    {
+      "rank": 3,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_check_my_channel:0",
+      "action": "add",
+      "target": "lf_spam_check_my_channel",
+      "independent_delta_obj": 0.008925,
+      "independent_delta_q": 0.008929
+    },
+    {
+      "rank": 4,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_memory_nostalgia:4",
+      "action": "add",
+      "target": "lf_ham_memory_nostalgia",
+      "independent_delta_obj": 0.007955,
+      "independent_delta_q": 0.007812
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_check_my_channel:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_check_my_channel",
+      "paradigm": "pattern",
+      "rationale": "喊话看“我的”频道/视频/作品，自引引流；含反问式排他",
+      "selected": true,
+      "atomic_delta_q": 0.008929,
+      "atomic_delta_obj": 0.008925,
+      "valid_hits": 10,
+      "valid_correct": 10,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 167,
+      "train_new_cov_hits": 33,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_sub_exchange:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_sub_exchange",
+      "paradigm": "pattern",
+      "rationale": "互换订阅/回订/点赞换订阅式互推模板",
+      "selected": true,
+      "atomic_delta_q": 0.017857,
+      "atomic_delta_obj": 0.017781,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 78,
+      "train_new_cov_hits": 19,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_social_follow_link:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_social_follow_link",
+      "paradigm": "pattern",
+      "rationale": "外链+关注/订阅/加我等社交涨粉话术，非单纯链接",
+      "selected": false,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": 0.0,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 56,
+      "train_new_cov_hits": 13,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_music_topic_balance:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_music_topic_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "作品/听感词+情绪词净分，无推广词则判正常讨论",
+      "selected": true,
+      "atomic_delta_q": 0.03125,
+      "atomic_delta_obj": 0.025656,
+      "valid_hits": 23,
+      "valid_correct": 23,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 175,
+      "train_new_cov_hits": 39,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_memory_nostalgia:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_memory_nostalgia",
+      "paradigm": "pattern",
+      "rationale": "回忆/童年/循环听等个人叙事，排除自我推广",
+      "selected": true,
+      "atomic_delta_q": 0.007812,
+      "atomic_delta_obj": 0.007955,
+      "valid_hits": 1,
+      "valid_correct": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 8,
+      "train_new_cov_hits": 5,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

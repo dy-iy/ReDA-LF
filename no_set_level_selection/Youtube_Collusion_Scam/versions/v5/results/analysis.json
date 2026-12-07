@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补0类：山寨币社群闲聊、法币通胀辩论、亏损自嘲；补1类：追回资金见证、私信引流。；PrecisionSurgeon: 收紧两LF：遇联络/引流即弃权；另给删除备选。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_altcoin_organic_chat_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "0类：多币种社群闲聊+行情自语，无引流即投0"
+    },
+    {
+      "action": "add",
+      "target": "lf_fiat_inflation_debate_balance",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "加求助、推荐、私聊等通用线索守卫，冲突时弃权而非判0。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_asset_technical_debate",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "技术多空讨论遇联系方式或招商话术即弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_private_channel_solicitation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "1类：投资话题下引导私信/WhatsApp/Telegram引流"
+    },
+    {
+      "action": "delete",
+      "target": "lf_market_mechanics_discussion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "删除收益为正，覆盖有限，直接删除可减少误伤"
+    }
+  ]
+}

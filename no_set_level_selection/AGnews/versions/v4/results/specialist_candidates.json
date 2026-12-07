@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补齐Business假日零售与并购、World外交与亚洲议题、科技设备格式残差",
+    "PrecisionSurgeon": "三人均需保留并收紧边界：科技LF加商业/观点守卫，体育LF加财经守卫，任命LF要求任命事件并排除体育/科技语境。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_holiday_retail",
+      "paradigm": "lexicon_balance",
+      "rationale": "假日购物/零售消费多线索，补Business零售子簇",
+      "code": "def lf_business_holiday_retail(text):\n    t = text.lower()\n    retail = [\"holiday shopping\", \"shopping season\", \"retail sales\", \"retailers\", \"shoppers\", \"consumer spending\", \"consumer confidence\", \"thanksgiving\", \"black friday\", \"merchandise\", \"markdown\", \"price cuts\", \"same-store\", \"store sales\", \"big-box\"]\n    hits = sum(1 for w in retail if w in t)\n    if hits >= 2:\n        if not any(w in t for w in [\"touchdown\", \"quarterback\", \"inning\", \"home run\", \"blu-ray\", \"semiconductor\"]):\n            return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_deal_finance",
+      "paradigm": "pattern",
+      "rationale": "并购IPO分红等交易词+公司语境，补Business公司行动",
+      "code": "def lf_business_deal_finance(text):\n    t = text.lower()\n    deal = [\"acquisition\", \"merger\", \"takeover\", \"buyout\", \"tender offer\", \"initial public offering\", \"share repurchase\", \"buyback\", \"joint venture\", \"spinoff\", \"spin-off\", \"leveraged buyout\", \"private equity\", \"dividend\", \"stake in\", \"controlling interest\", \"bid for\"]\n    ctx = [\"company\", \"companies\", \"corp\", \"shares\", \"stock\", \"investors\", \"billion\", \"million\", \"firm\", \"shareholders\", \"board of directors\"]\n    if any(w in t for w in deal) and any(w in t for w in ctx):\n        if not any(w in t for w in [\"touchdown\", \"quarterback\", \"inning\", \"goalkeeper\", \"home run\"]):\n            return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_diplomacy_org",
+      "paradigm": "pattern",
+      "rationale": "联合国/外交/使馆等国际政治语篇，补World外交子簇",
+      "code": "def lf_world_diplomacy_org(text):\n    t = text.lower()\n    cues = [\"united nations\", \"security council\", \"foreign minister\", \"foreign ministry\", \"diplomat\", \"diplomatic\", \"embassy\", \"consulate\", \"treaty\", \"sanctions\", \"peace talks\", \"peacekeeping\", \"envoy\", \"bilateral talks\", \"state visit\", \"international community\", \"world trade organization\", \"wto\", \"general assembly\"]\n    if any(w in t for w in cues):\n        if not any(w in t for w in [\"acquisition\", \"merger\", \"buyout\", \"earnings\", \"dividend\"]):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_asia_trade_disaster",
+      "paradigm": "structural",
+      "rationale": "China/亚洲+贸易或矿难词，补World中国贸易与灾害簇",
+      "code": "def lf_world_asia_trade_disaster(text):\n    t = text.lower()\n    asia = [\"china\", \"chinese\", \"beijing\", \"shanghai\", \"taiwan\", \"hong kong\", \"asia\"]\n    incidents = [\"coal mine\", \"gas explosion\", \"mine explosion\", \"mine blast\", \"mine disaster\", \"trapped underground\", \"free trade\", \"tariff\", \"trade agreement\", \"trade talks\", \"trade deficit\", \"trade surplus\", \"wto\", \"trade sanctions\", \"export ban\", \"import quota\"]\n    if any(a in t for a in asia) and any(i in t for i in incidents):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_device_format",
+      "paradigm": "pattern",
+      "rationale": "蓝光/半导体/手持设备等硬件格式词，补科技消费电子簇",
+      "code": "def lf_tech_device_format(text):\n    t = text.lower()\n    strong = [\"blu-ray\", \"hd dvd\", \"semiconductor\", \"chipmaker\", \"microprocessor\", \"mp3 player\", \"digital camera\", \"flat-panel\", \"plasma tv\", \"lcd tv\", \"high-definition\", \"optical disc\", \"gadget\", \"handset\", \"mobile phone\", \"cell phone\", \"broadband\", \"wireless network\", \"video game console\"]\n    weak = [\"dvd\", \"format\", \"device\", \"player\", \"pixel\", \"console\", \"processor\", \"chip\", \"camera\", \"phone\"]\n    s = sum(1 for w in strong if w in t)\n    k = sum(1 for w in weak if w in t)\n    if s >= 2 or (s >= 1 and k >= 1):\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "加商业财经与观点栏守卫，避免软件/互联网落入商业报道。",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    tech = r'\\b(?:software|computer|computers|internet|cybersecurity|operating system|search engine|microchip|semiconductor)\\b'\n    if not re.search(tech, t):\n        return ABSTAIN\n    biz = r'\\b(?:shares?|stocks?|stock|ipo|initial public offering|takeover|bid|billion|million|revenue|profit|earnings|tax|taxing|sales|market|investors?|shareholders?|acquisition|merger|wall street)\\b'\n    if re.search(biz, t):\n        return ABSTAIN\n    opinion = r'\\b(?:column|opinion|i suggested|my advice)\\b'\n    if re.search(opinion, t):\n        return ABSTAIN\n    return 3\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_score_context",
+      "paradigm": "surgery",
+      "rationale": "加财经词守卫，避免beat/points等词误触商业报道。",
+      "code": "def lf_sports_score_context(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:shares?|stocks?|revenue|profit|earnings|wall street|estimates?|interest rates?|loans?|basis points?|ipo|takeover|merger|market|investors?|shareholders?|sales|tax)\\b', t):\n        return ABSTAIN\n    strong = ['coach', 'scored', 'victory', 'league', 'cup', 'football', 'goal', 'touchdown', 'innings', 'cricket', 'wicket', 'batsman', 'bowler', 'pitcher', 'quarterback', 'tournament', 'playoff', 'semifinal', 'shutout', 'rebound', 'goalkeeper', 'penalty', 'kick', 'scoring', 'defeated']\n    medium = ['team', 'points', 'win', 'won', 'game', 'season', 'title', 'final', 'test', 'play', 'player', 'players', 'sport', 'sports']\n    s = 0\n    m = 0\n    for term in strong:\n        if re.search(r'\\b' + re.escape(term) + r'\\b', t):\n            s += 1\n    for term in medium:\n        if re.search(r'\\b' + re.escape(term) + r'\\b', t):\n            m += 1\n    if re.search(r'\\b\\d{1,3}\\s*[-–]\\s*\\d{1,3}\\b', t) and re.search(r'\\b(win|won|beat|loss|lost|defeat|victory|score|scored|points)\\b', t):\n        return 1\n    if s >= 2:\n        return 1\n    if s >= 1 and m >= 2:\n        return 1\n    if re.search(r'\\b(first|second|third|fourth|fifth) test\\b', t) and re.search(r'\\b(india|australia|england|pakistan|sri lanka|south africa|new zealand|west indies)\\b', t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_executive_appointment",
+      "paradigm": "surgery",
+      "rationale": "要求任命事件近邻，排除体育与科技高管语境。",
+      "code": "def lf_business_executive_appointment(text):\n    import re\n    t = text.lower()\n    role = r\"(?:chief executive(?: officer)?|ceo|president|chairman|executive vice president|corporate president)\"\n    event = r\"(?:appointed|named|promoted|elected|hired|resigned|stepped down|retired|announced as|selected as|takes over|to head)\"\n    if not (re.search(r'\\b' + event + r'\\b.{0,80}\\b' + role + r'\\b', t) or re.search(r'\\b' + role + r'\\b.{0,80}\\b' + event + r'\\b', t)):\n        return ABSTAIN\n    if re.search(r'\\b(?:football|soccer|sport|sports|coach|league|team|club|match|tournament|championship|olympic|premier)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:software|computer|computers|internet|technology|tech|semiconductor|microchip|cybersecurity|operating system|search engine|browser)\\b', t):\n        return ABSTAIN\n    return 2\n"
+    }
+  ]
+}

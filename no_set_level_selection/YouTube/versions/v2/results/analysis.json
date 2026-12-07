@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补 spam 分享样板/求赞链接/刷屏重复，ham 情感短评与第一人称共鸣",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_affection_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "短评净正面情感且无推广线索，覆盖love/nice簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_share_boilerplate",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖分享默认文案与check out自有作品，指向spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_repetition_flood",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "星号刷屏与同句反复堆砌，典型推广噪声"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_feeling",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称共鸣/情绪反应且无引流，覆盖ham反应簇"
+    }
+  ]
+}

@@ -1,0 +1,1029 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": false,
+  "is_long_text": true,
+  "avg_chars": 726.2,
+  "parent_q": 0.4339510665727234,
+  "priority_target_classes": [
+    "0:Negative",
+    "1:Positive"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_lexpos_net",
+    "lf_positive_return",
+    "lf_neg_verdict_phrase"
+  ],
+  "synthesizer_payload": {
+    "version": "v2",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": true,
+      "avg_chars": 726.2,
+      "n_valid": 3800,
+      "n_train": 30400,
+      "train_uncovered_count": 13717,
+      "valid_abstained_count": 1690
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.43395,
+      "valid_coverage": 0.5553,
+      "valid_covered_acc": 0.8943,
+      "train_lf_coverage": 0.5488,
+      "train_conflict_rate": 0.0171
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "Negative",
+        "support": 1873,
+        "correct": 506,
+        "wrong": 213,
+        "abstain": 1154,
+        "recall": 0.2702,
+        "net_q": 0.1564,
+        "per_sample_q_gain": 0.00027
+      },
+      {
+        "class_id": 1,
+        "class_title": "Positive",
+        "support": 1927,
+        "correct": 1381,
+        "wrong": 10,
+        "abstain": 536,
+        "recall": 0.7167,
+        "net_q": 0.7115,
+        "per_sample_q_gain": 0.00026
+      }
+    ],
+    "priority_target_classes": [
+      "0:Negative",
+      "1:Positive"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_positive_service",
+        "valid_votes": 165,
+        "valid_acc": 0.83,
+        "train_cov": 0.0389,
+        "train_conflict": 0.0026,
+        "valid_vote_classes": {
+          "1:Positive": 165
+        }
+      },
+      {
+        "name": "lf_positive_product",
+        "valid_votes": 162,
+        "valid_acc": 0.846,
+        "train_cov": 0.0366,
+        "train_conflict": 0.0026,
+        "valid_vote_classes": {
+          "1:Positive": 162
+        }
+      },
+      {
+        "name": "lf_positive_return",
+        "valid_votes": 278,
+        "valid_acc": 0.928,
+        "train_cov": 0.0486,
+        "train_conflict": 0.0018,
+        "valid_vote_classes": {
+          "1:Positive": 278
+        }
+      },
+      {
+        "name": "lf_negative_service",
+        "valid_votes": 84,
+        "valid_acc": 0.988,
+        "train_cov": 0.0292,
+        "train_conflict": 0.0032,
+        "valid_vote_classes": {
+          "0:Negative": 84
+        }
+      },
+      {
+        "name": "lf_negative_quality",
+        "valid_votes": 9,
+        "valid_acc": 1.0,
+        "train_cov": 0.0026,
+        "train_conflict": 0.0003,
+        "valid_vote_classes": {
+          "0:Negative": 9
+        }
+      },
+      {
+        "name": "lf_negative_return",
+        "valid_votes": 157,
+        "valid_acc": 0.981,
+        "train_cov": 0.0394,
+        "train_conflict": 0.005,
+        "valid_vote_classes": {
+          "0:Negative": 157
+        }
+      },
+      {
+        "name": "lf_lexpos_net",
+        "valid_votes": 1376,
+        "valid_acc": 0.845,
+        "train_cov": 0.343,
+        "train_conflict": 0.0122,
+        "valid_vote_classes": {
+          "1:Positive": 1376
+        }
+      },
+      {
+        "name": "lf_pos_short_praise",
+        "valid_votes": 497,
+        "valid_acc": 0.968,
+        "train_cov": 0.1234,
+        "train_conflict": 0.0006,
+        "valid_vote_classes": {
+          "1:Positive": 497
+        }
+      },
+      {
+        "name": "lf_neg_verdict_phrase",
+        "valid_votes": 295,
+        "valid_acc": 0.936,
+        "train_cov": 0.0766,
+        "train_conflict": 0.0103,
+        "valid_vote_classes": {
+          "0:Negative": 295
+        }
+      },
+      {
+        "name": "lf_lexneg_net",
+        "valid_votes": 226,
+        "valid_acc": 0.991,
+        "train_cov": 0.0591,
+        "train_conflict": 0.0016,
+        "valid_vote_classes": {
+          "0:Negative": 226
+        }
+      },
+      {
+        "name": "lf_neg_complaint_arc",
+        "valid_votes": 61,
+        "valid_acc": 1.0,
+        "train_cov": 0.018,
+        "train_conflict": 0.0017,
+        "valid_vote_classes": {
+          "0:Negative": 61
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:Negative": [
+        {
+          "cluster_id": 0,
+          "size": 540,
+          "top_terms": [
+            "food",
+            "good",
+            "place",
+            "just",
+            "like",
+            "service"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_31768",
+              "text": "I really wanted to like SOL Cocina but for me it was a big misfire. I know I know they've only been open 9 days but there were rookie [...] ses because you'll need them.\\n\\nOn to food and drinks. The appetizers were really good. We had the Guacamole Sol whic [...] s etc.\\n\\nI know the restaurant is only 8 days old but it may be 8 months before we give it another try. Hopefully by then they will have worked out all their problems.",
+              "votes": {
+                "lf_negative_service": 0,
+                "lf_lexpos_net": 1
+              },
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_31348",
+              "text": "I know I've given them multiple chances since it is conveniently located near work for me and I keep thinking that this is going to ge [...] only been for lunch. I think that the food is always good so that's the reason that I go back but the service is not [...] those things that have happened to me.\\n\\nI just hope that they can step up their game because I do enjoy their food but their service just really needs a lot of work.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_31765",
+              "text": "We went here for Christmas dinner. Before anyone says anything I know. People who go out for Christmas must be hated by their families [...] one batting an eye. \\n\\nHonestly? The food was okay. Not worth the $50 though. I enjoyed my entire night even with th [...] skip this and try one of the many MANY other places right around the area for dinner. Just a few blocks up is McDonald's open 24 hours...that might be a better choice.",
+              "votes": {
+                "lf_lexpos_net": 1,
+                "lf_neg_verdict_phrase": 0
+              },
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 504,
+          "top_terms": [
+            "just",
+            "time",
+            "place",
+            "don't",
+            "service",
+            "told"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_33332",
+              "text": "It's unfortunate because I really wanted to make Banner the health provider for my families needs. Having said that after seeing them [...] d I can sense that we are no more than just a number. After a bad experience where I was told to wait for over 45 minu [...] ey do business and treat people. \\n\\nBut hey... don't take my word for it... go check out their FB page and the bad experiences posted there... I guess we're not alone.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_32417",
+              "text": "Well I'm reviewing this place and I have not even had the opportunity to work out there. I called to get some info on pricing and clas [...] was rude. I asked at least 5 different times and he literally would not give me any pricing over the phone. Not a rang [...] $19.99 a month. How hard was that?! He didn't say bye he literally hung up. Wow exceptional customer service makes me really want to come frequent your gym... NOT!!!!!",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_31945",
+              "text": "I feel like this is a case of a restaurant with great potential but customer service that will ultimately lead to its demise. The food [...] t WOW.....grumpy and rude don't do her justice. She kept telling the guy running the register that she was going to hu [...] e with the customer service. The food isn't half bad....this place would be doing a lot better if they had people working in there that didn't clearly hate their lives.",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 110,
+          "top_terms": [
+            "sushi",
+            "buffet",
+            "bbq",
+            "closed",
+            "good",
+            "place"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_34195",
+              "text": "We were so excited to go to Teharu Sushi as we love \\\"\"Conveyor\\\"\" sushi and the reviews were great. Maybe we were just spoiled with S [...] ly be a better value to go to a normal sushi place than eat here. Since the rolls were so small and thin they had virt [...] and lack of cleanliness.\\n\\nOur search for a good conveyor sushi place continues. The best sushi we have had thus far in Phoenix is Harumi Sushi but they are not cheap.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_32170",
+              "text": "I ate here when they first opened and it was a great buffet for $6.95. Went back last week and was very disappointed. Arrived a little [...] re tough and overcooked. The pasta was good but just basically spaghetti with a thin tomatoey sauce. There was a shrim [...] equenting local places instead of chains but probably won't return. Also the price has gone up to $7.95. The only saving grace is the owner is very nice and personable.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_33076",
+              "text": "Wicked spoon is by far by favorite Vegas buffet but after reading reviews about how it's \\\"\"fallen off\\\"\" we decided to try Cesar's. I [...] get bored easily so I usually opt for sushi or tapas so I can try a few things at once. \\n\\nFinally when we were seat [...] bly won't be returning for $110 after tax and tip for a party of two - the juice and dessert weren't THAT good. I'd rather go to wicked spoon or the buffet at m resort.",
+              "votes": {
+                "lf_lexpos_net": 1,
+                "lf_neg_verdict_phrase": 0
+              },
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:Positive": [
+        {
+          "cluster_id": 2,
+          "size": 338,
+          "top_terms": [
+            "good",
+            "like",
+            "it's",
+            "time",
+            "just",
+            "food"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_33014",
+              "text": "I was in town last week and wanted to try a new place for breakfast so around 11 on saturday i started going through yelp to find some [...] place out. When you actually walk its like you're in a different part of town. Inside its clean and new and actually [...] e in here and wonder why bacon and eggs at a restaurant tasted like bacon and eggs made by everybody everywhere EVER.\\n\\nI would definitely come back to eat here again.",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_30734",
+              "text": "First of all you have to go to this restaurant for the entertainment factor. Nobody goes to Disneyland for the great hot dogs right? Y [...] hard!\\\"\" She was spanked normally just like everyone else. When it was my turn the waitress insisted on spanking me 3 [...] ll her that you want one of her special pina colada jello shots. Trust me you'll laugh until you cry. Get a burger try to finish it... or don't try if you're into that.",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_32022",
+              "text": "Located by Ft Apache and Tropicana in the plaza with Tropical Smoothie (actually right next to it) and Perfect Scoop & Boba. \\n\\nIt is [...] a lot of meat in each of them which is good but I would rather have more soup since I don't eat a lot of meat. I fill [...] gh extremely hot). \\n\\nI definitely like coming here and then over to Perfect scoop for dessert if I have room (I usually don't but I'll do take out for the ice cream).",
+              "votes": {
+                "lf_lexpos_net": 1,
+                "lf_neg_verdict_phrase": 0
+              },
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 162,
+          "top_terms": [
+            "service",
+            "place",
+            "great",
+            "food",
+            "nice",
+            "did"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_34189",
+              "text": "I stumbled on this place while out and about. My wife and I were looking for a new bed (just headboard footboard and rails) We stopped [...] me say if you are expecting five star service then this is not your place. You get what you pay for. If you want to g [...] stores such as this one. I honestly would not recommend purchasing unless they do not have it in stock though. It could cause a long wait and much stress on your part.",
+              "votes": {
+                "lf_lexpos_net": 1,
+                "lf_neg_verdict_phrase": 0
+              },
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_32605",
+              "text": "After you read my review you might be laughing so hard and pee in your pants. Not kidding. \\nMy son and I decided to come here after v [...] gly because there are so many cool and nice people in the world the waitress said don't worry about it. The chick was [...] name to give her credit here. \\nIn case the management is reading this review she had long black hair with bangs. Know what a great person you have working for you! XO",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_32597",
+              "text": "This review is for the head shampoo service only.\\n\\nMaster Spa is one of the few places in town that advertise this service. (Of cour [...] se this is not to be confused with the service also known as body shampoos found at places with questionable intention [...] d shampoo and 30 minute reflexology)\\n\\nThey are located exactly next door to Ichiza. Great if you're waiting to dine there bad when you're looking for a parking space!",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 36,
+          "top_terms": [
+            "best",
+            "pizza",
+            "try",
+            "delivery",
+            "restaurant",
+            "awesome"
+          ],
+          "examples": [
+            {
+              "id": "yelp_valid_32724",
+              "text": "the best!!!!",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_30501",
+              "text": "Best restaurant I've been to in awhile. You'll not be dissapointed. Try the Foie Gras.",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_33545",
+              "text": "My best and I tried the Margherita pizza w/ the Mister Mister. -- Couldn't go wrong. I'm a fan!",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 1,
+        "size": 1380,
+        "top_terms": [
+          "place",
+          "like",
+          "good",
+          "time",
+          "just",
+          "really"
+        ],
+        "examples": [
+          {
+            "id": "yelp_train_23166",
+            "text": "I have to use one star?\\n\\nI used to be a regular customer at Calistro California Bistro. We discovered this place one day because we [...] wanted a new happy hour place. I love flatbreads and this place had (key word had) awesome flatbread. Things have rece [...] hink they would want to keep regular customers (2-3 times a week) happy. But I guess they really don't want me dining there anyway. I take service like this personally."
+          },
+          {
+            "id": "yelp_train_8169",
+            "text": "The thunderstorms should've been a foretelling of what was to come.....\\n\\nWe have been to the location in Downtown Disney (and everyt [...] ature. \\n\\nYou'd think that since this place is supposed to be about the experience and appeal to children that the ki [...] who really tried to be accommodating. \\n\\nThough we like the Restaurant Row available at the MGM/Signature - this place really takes the fun and convenience out of it."
+          }
+        ]
+      },
+      {
+        "cluster_id": 0,
+        "size": 620,
+        "top_terms": [
+          "food",
+          "it's",
+          "place",
+          "service",
+          "great",
+          "just"
+        ],
+        "examples": [
+          {
+            "id": "yelp_train_4514",
+            "text": "Overall this place is the definition of \\\"\"Just okay\\\"\". The food is actually pretty cheap and on the whole is not that bad toss in fr [...] worse places to eat when you want bar food. The wings are my favorite thing to get but they are only good (I.e. Not d [...] n was closed and we found out that she didn't have to stay at all after all so she was rude to us for no reason.\\n\\nThe service is bad the food is okay avoid if you can"
+          },
+          {
+            "id": "yelp_train_3745",
+            "text": "I hate to do this -- but here goes . . . . I was totally craving local food (aka Mom's cooking) and thought I'd get my fix at Aloha Ki [...] disappointed with the hard dry rice - it's not hard to cook rice!! Even my 8 year old makes better rice - cmon now!! [...] d I'd love to say I would. But nope. Place was pretty crowded though and I've been told to \\\"\"order breakfast next time\\\"\" but I wasn't feeling breakfast at 12:00 Noon."
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:Negative": [
+        {
+          "term": "told",
+          "valid_res_hits": 159,
+          "valid_prec": 0.805,
+          "wilson_lb": 0.778,
+          "train_uncov_hits": 1292,
+          "train_uncov_rate": 0.0942
+        },
+        {
+          "term": "bad",
+          "valid_res_hits": 164,
+          "valid_prec": 0.768,
+          "wilson_lb": 0.739,
+          "train_uncov_hits": 1497,
+          "train_uncov_rate": 0.1091
+        },
+        {
+          "term": "said",
+          "valid_res_hits": 182,
+          "valid_prec": 0.744,
+          "wilson_lb": 0.717,
+          "train_uncov_hits": 1548,
+          "train_uncov_rate": 0.1129
+        },
+        {
+          "term": "asked",
+          "valid_res_hits": 151,
+          "valid_prec": 0.798,
+          "wilson_lb": 0.77,
+          "train_uncov_hits": 1161,
+          "train_uncov_rate": 0.0846
+        },
+        {
+          "term": "didn't",
+          "valid_res_hits": 206,
+          "valid_prec": 0.697,
+          "wilson_lb": 0.672,
+          "train_uncov_hits": 1939,
+          "train_uncov_rate": 0.1414
+        },
+        {
+          "term": "minutes",
+          "valid_res_hits": 137,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.721,
+          "train_uncov_hits": 1340,
+          "train_uncov_rate": 0.0977
+        },
+        {
+          "term": "ok",
+          "valid_res_hits": 114,
+          "valid_prec": 0.811,
+          "wilson_lb": 0.777,
+          "train_uncov_hits": 926,
+          "train_uncov_rate": 0.0675
+        },
+        {
+          "term": "left",
+          "valid_res_hits": 122,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.715,
+          "train_uncov_hits": 942,
+          "train_uncov_rate": 0.0687
+        },
+        {
+          "term": "worst",
+          "valid_res_hits": 50,
+          "valid_prec": 0.958,
+          "wilson_lb": 0.934,
+          "train_uncov_hits": 519,
+          "train_uncov_rate": 0.0378
+        },
+        {
+          "term": "horrible",
+          "valid_res_hits": 58,
+          "valid_prec": 0.959,
+          "wilson_lb": 0.932,
+          "train_uncov_hits": 373,
+          "train_uncov_rate": 0.0272
+        },
+        {
+          "term": "manager",
+          "valid_res_hits": 90,
+          "valid_prec": 0.812,
+          "wilson_lb": 0.774,
+          "train_uncov_hits": 615,
+          "train_uncov_rate": 0.0448
+        },
+        {
+          "term": "money",
+          "valid_res_hits": 79,
+          "valid_prec": 0.802,
+          "wilson_lb": 0.767,
+          "train_uncov_hits": 654,
+          "train_uncov_rate": 0.0477
+        }
+      ],
+      "1:Positive": [
+        {
+          "term": "great",
+          "valid_res_hits": 99,
+          "valid_prec": 0.709,
+          "wilson_lb": 0.691,
+          "train_uncov_hits": 1728,
+          "train_uncov_rate": 0.126
+        },
+        {
+          "term": "definitely",
+          "valid_res_hits": 58,
+          "valid_prec": 0.734,
+          "wilson_lb": 0.704,
+          "train_uncov_hits": 802,
+          "train_uncov_rate": 0.0585
+        },
+        {
+          "term": "delicious",
+          "valid_res_hits": 27,
+          "valid_prec": 0.866,
+          "wilson_lb": 0.84,
+          "train_uncov_hits": 306,
+          "train_uncov_rate": 0.0223
+        },
+        {
+          "term": "love",
+          "valid_res_hits": 33,
+          "valid_prec": 0.712,
+          "wilson_lb": 0.684,
+          "train_uncov_hits": 665,
+          "train_uncov_rate": 0.0485
+        },
+        {
+          "term": "friendly",
+          "valid_res_hits": 31,
+          "valid_prec": 0.727,
+          "wilson_lb": 0.698,
+          "train_uncov_hits": 569,
+          "train_uncov_rate": 0.0415
+        },
+        {
+          "term": "amazing",
+          "valid_res_hits": 24,
+          "valid_prec": 0.819,
+          "wilson_lb": 0.789,
+          "train_uncov_hits": 318,
+          "train_uncov_rate": 0.0232
+        },
+        {
+          "term": "awesome",
+          "valid_res_hits": 27,
+          "valid_prec": 0.799,
+          "wilson_lb": 0.765,
+          "train_uncov_hits": 306,
+          "train_uncov_rate": 0.0223
+        },
+        {
+          "term": "quick",
+          "valid_res_hits": 24,
+          "valid_prec": 0.736,
+          "wilson_lb": 0.678,
+          "train_uncov_hits": 391,
+          "train_uncov_rate": 0.0285
+        },
+        {
+          "term": "fun",
+          "valid_res_hits": 20,
+          "valid_prec": 0.73,
+          "wilson_lb": 0.682,
+          "train_uncov_hits": 448,
+          "train_uncov_rate": 0.0327
+        },
+        {
+          "term": "spot",
+          "valid_res_hits": 24,
+          "valid_prec": 0.714,
+          "wilson_lb": 0.663,
+          "train_uncov_hits": 370,
+          "train_uncov_rate": 0.027
+        },
+        {
+          "term": "favorite",
+          "valid_res_hits": 14,
+          "valid_prec": 0.824,
+          "wilson_lb": 0.783,
+          "train_uncov_hits": 272,
+          "train_uncov_rate": 0.0198
+        },
+        {
+          "term": "reasonable",
+          "valid_res_hits": 17,
+          "valid_prec": 0.815,
+          "wilson_lb": 0.754,
+          "train_uncov_hits": 197,
+          "train_uncov_rate": 0.0144
+        }
+      ]
+    },
+    "overfit_warning_terms": {
+      "0:Negative": [
+        "stay away",
+        "horrible service",
+        "don't waste",
+        "won't returning",
+        "ramsay's",
+        "wouldn't recommend"
+      ],
+      "1:Positive": [
+        "great staff",
+        "scallop",
+        "great friendly",
+        "fresh fruit",
+        "beef wellington"
+      ]
+    },
+    "structural_profile_by_class": {
+      "0:Negative": {
+        "n_samples": 1154,
+        "avg_chars": 686.4,
+        "p90_chars": 1448,
+        "rate_exclaim": 0.325,
+        "rate_question": 0.206,
+        "rate_hashtag": 0.008,
+        "rate_mention": 0.003,
+        "rate_url": 0.011,
+        "rate_digits": 0.406,
+        "rate_quotes": 0.201,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.068,
+        "rate_first_person": 0.885
+      },
+      "1:Positive": {
+        "n_samples": 536,
+        "avg_chars": 524.1,
+        "p90_chars": 1167,
+        "rate_exclaim": 0.494,
+        "rate_question": 0.101,
+        "rate_hashtag": 0.006,
+        "rate_mention": 0.006,
+        "rate_url": 0.006,
+        "rate_digits": 0.256,
+        "rate_quotes": 0.103,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.043,
+        "rate_first_person": 0.8
+      }
+    },
+    "recent_rejections": [
+      {
+        "version": "v3",
+        "delta_q": 0.0010678056593699946,
+        "targets": [
+          "lf_positive_return"
+        ],
+        "note": "编译选中 1 项但 ΔQ=+0.0011 未超门槛 0.01"
+      }
+    ]
+  },
+  "surgeon_payload": {
+    "version": "v2",
+    "parent_valid_q": 0.43395,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 11,
+    "existing_lf_names": [
+      "lf_positive_service",
+      "lf_positive_product",
+      "lf_positive_return",
+      "lf_negative_service",
+      "lf_negative_quality",
+      "lf_negative_return",
+      "lf_lexpos_net",
+      "lf_pos_short_praise",
+      "lf_neg_verdict_phrase",
+      "lf_lexneg_net",
+      "lf_neg_complaint_arc"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_lexpos_net",
+        "stats": {
+          "valid_votes": 1376,
+          "valid_wrong": 213,
+          "valid_precision": 0.8452,
+          "train_coverage": 0.343,
+          "train_conflict_rate": 0.0122,
+          "delete_delta_q": -0.104592
+        },
+        "source_code": "def lf_lexpos_net(text):\n    t = text.lower()\n    n = len(t)\n    tail = t[int(n * 0.6):]\n    pos = [\"great\", \"delicious\", \"amazing\", \"friendly\", \"love\", \"excellent\", \"perfect\", \"fantastic\", \"awesome\", \"tasty\", \"fresh\", \"recommend\", \"enjoy\", \"wonderful\", \"impressed\", \"favorite\", \"best\", \"helpful\", \"attentive\", \"glad\", \"superb\", \"outstanding\", \"generous\", \"must try\", \"will be back\"]\n    neg = [\"worst\", \"horrible\", \"terrible\", \"awful\", \"rude\", \"bland\", \"overpriced\", \"soggy\", \"disappoint\", \"not worth\", \"waste of\", \"dirty\", \"mediocre\", \"unfortunately\", \"gross\", \"stale\", \"burnt\", \"unacceptable\", \"refund\", \"never again\", \"won't be back\", \"don't recommend\", \"waited\", \"wrong order\"]\n    ps = 0\n    ns = 0\n    for w in pos:\n        ps += t.count(w) + tail.count(w)\n    for w in neg:\n        ns += t.count(w) + tail.count(w)\n    if ps >= 3 and ps - ns >= 3:\n        return 1\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_34125",
+            "text": "I'm just gonna have to stop and call this place out.\\n\\nFirst I typically love $2 tacos. I'm all [...] about that. But this place is scum.\\n\\nWe waited in line for 20 minutes. Not becaus [...] ttest salsa they have on our tacos. I asked for mild not suicide hot. Couldn't even eat my damn taco.\\n\\nI am so pissed.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_33840",
+            "text": "Butterjoint has the space and atmosphere of a dive. Which is great right? Well in a word no. But [...] not the dive that you love but rather the dive that you never want to go back to. I [...] for a cocktail I'm sure you can find a place that combines an inviting and comfortable ambiance with tasty concoctions.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "yelp_valid_33864",
+            "text": "Foodies beware!! This place is bad bad bad!! I don't even know where to begin! For starters when [...] the steamed Manila clams. I hated them the sauce was really salty and it tasted like [...] things to say but it was just so terrible. No wonder they had such a great deal on groupon. We will never return. Yuck.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "yelp_valid_32632",
+            "text": "company that is run by fucking idiots that hire fucking idiots that are still wearing diapers al [...] ider. it was good back then but i got fed up when they started making all those chan [...] ce when it works can be great. its when it doesn't work that just give you the urge to kill..\\n\\nfuture customer beware!",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_18139",
+            "text": "For the love of pete and moss don't waste your time standing around waiting for this burlesque t [...] the show due to high winds. But no they go about five minutes late. It is not even c [...] some special effects thrown in. That is why I threw an extra star at it because some people do enjoy whatever that was.",
+            "votes": {
+              "lf_lexpos_net": 1,
+              "lf_neg_verdict_phrase": 0
+            }
+          },
+          {
+            "id": "yelp_train_10993",
+            "text": "I was so excited to try this place such great reviews. As soon as we got there the excitement tu [...] minutes was not enough time but we wanted pizza. We got a pepperoni like pizza and a [...] y this place and it was a disappointment. I know there are a lot of good reviews but this is my view which is not great.",
+            "votes": {
+              "lf_positive_return": 1,
+              "lf_negative_service": 0,
+              "lf_lexpos_net": 1
+            }
+          },
+          {
+            "id": "yelp_train_17574",
+            "text": "I'll start by saying this review is entirely based upon the food/wine quality not the service. T [...] \\n\\nHaving said that don't waste your time or your money coming here coupon or conv [...] t enough.\\n\\nOverall skip this place and seek other options ESPECIALLY if you're not staying at the Palazzo or Venetian.",
+            "votes": {
+              "lf_lexpos_net": 1,
+              "lf_neg_verdict_phrase": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_positive_return",
+        "stats": {
+          "valid_votes": 278,
+          "valid_wrong": 20,
+          "valid_precision": 0.9281,
+          "train_coverage": 0.0486,
+          "train_conflict_rate": 0.0018,
+          "delete_delta_q": -0.004321
+        },
+        "source_code": "def lf_positive_return(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:highly recommend|will (?:definitely |certainly )?(?:be back|return)|\"\n        r\"can't wait to (?:go back|return)|love this place)\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_33714",
+            "text": "Disappointed with the service and the time it took to be served. Food was mediocre lacked flavor [...] ent however the portions were very small. I highly recommend for you to go elsewhere. Cafe Rio or Leticia's...Oooh Yeah!",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_33647",
+            "text": "Okay so this is the second year I've gone to Foodie Fest. Last year we went on a Friday night th [...] wasn't bad when we arrived but our friends came 15 min. later and the line was down [...] (Downtown) and Vegas StrEATs (at El Cortez). MUCH better and most of the trucks are at these locations anyway. \\n\\nBoo.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "yelp_valid_31242",
+            "text": "If you like to go out to dinner to be ignored by the hostess and the wait staff then I highly re [...] ppear at the desk. When she finally appeared she was on the phone and did not even a [...] o get our water glasses filled as well. \\n\\nGiven the state of our economy don't waste your money at this establishment.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_32121",
+            "text": "I have been to this location a handful of times but idk if I will be coming back mainly because [...] 2 watch it with out volume but I will see what we can do.\\n\\nBy this time our burge [...] s 530 on a Sunday with 3 other people in the restaurant and they were not even facing the tv.\\n\\nI doubt we will return.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_8668",
+            "text": "Let me start by saying that I rarely leave negative reviews for restaurants let alone rate them [...] 1 star but I feel that I need to share my experience at Casa Don Juan.\\n\\nI've visit [...] is check if we did not pay for it when I started complaining so I just paid for it as to not cause a scene. What a joke!",
+            "votes": {
+              "lf_positive_return": 1,
+              "lf_negative_return": 0
+            }
+          },
+          {
+            "id": "yelp_train_8976",
+            "text": "I am a huge steak fan. I love eating it out and I love grilling it at home. however a general di [...] i am giving this review two stars instead of one). The oysters Rockefeller were amaz [...] ibeye). This was fatty in the \\\"\"I bought the cheap one at Wal-Mart kinda way. For a 166 dollar bill I will not be back.",
+            "votes": {
+              "lf_positive_return": 1,
+              "lf_negative_return": 0,
+              "lf_lexpos_net": 1
+            }
+          },
+          {
+            "id": "yelp_train_25298",
+            "text": "So last Saturday my friends and I flew out to Vegas to have some fun and decided on The Cosmopol [...] to have a drink at the bar but quickly decided to go elsewhere because the 2 ladies [...] uld never go back to Chandelier. And it kind of makes me wonder what else happens behind the scenes at the other venues.",
+            "votes": {
+              "lf_positive_return": 1,
+              "lf_negative_return": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_neg_verdict_phrase",
+        "stats": {
+          "valid_votes": 295,
+          "valid_wrong": 19,
+          "valid_precision": 0.9356,
+          "train_coverage": 0.0766,
+          "train_conflict_rate": 0.0103,
+          "delete_delta_q": -0.035365
+        },
+        "source_code": "def lf_neg_verdict_phrase(text):\n    import re\n    t = text.lower()\n    if \"highly recommend\" in t or \"will be back\" in t:\n        return -1\n    pats = [r\"never (?:be )?(?:coming |going )?back\", r\"won'?t be (?:back|returning)\", r\"will not (?:be back|return|go back)\", r\"not worth (?:the|it|my)\", r\"save (?:your|my) money\", r\"don'?t (?:waste|bother)\", r\"would ?n'?o?t? ?recommend\", r\"don'?t recommend\", r\"avoid (?:this|it)\", r\"stay away\", r\"steer clear\", r\"never again\", r\"waste of (?:time|money)\"]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_33570",
+            "text": "Their tacos really are pretty great. Their choices of margaritas are very plentiful and I don't [...] r drink menu. Their fajitas though seemed old (not even sizzling when brought out al [...] y recommend getting tacos when you come here but steer clear of the steak! The blood orange margarita is now a favorite.",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "yelp_valid_32234",
+            "text": "Our PHX airport dining options are getting better and better...\\n\\nI purchased food from this ai [...] While their food isn't five star worthy it's pretty damn good for the price and the [...] over Sky Harbor - today I noticed that they also opened a Modern Burger and Blanco between gates A4 and A5 (terminal 4).",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "yelp_valid_33969",
+            "text": "ok so there are two aspects that i have to take into account here:\\n\\n1) as a store this just is [...] 't excel at. So i would not recommend this store for somebody who was just going for [...] n\\nso in all i'm happy with this place but only because i can mail any item I want off the website for pick-up for free.",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "yelp_valid_30826",
+            "text": "Everything is always great service food and atmosphere. My only complaint is I came back from vacation and my bartender Matt is not longer here. I won't be back as often now that he is gone.",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_12496",
+            "text": "I've been coming to this Kobe Sushi Bistro for the last few months. Over the course of the last [...] ord saying that the food is excellent and the service is mediocre at best. The thing [...] cards. I won't be returning any time soon and I'm actually sad to say that to a place I've spent hundreds of dollars on.",
+            "votes": {
+              "lf_positive_product": 1,
+              "lf_neg_verdict_phrase": 0
+            }
+          },
+          {
+            "id": "yelp_train_9812",
+            "text": "This place is so over rated. It started off pretty crappy for the fact that I was charged $15/pe [...] re of. I know it's not much but if you are staying there for almost a week it's pret [...] ix as well... But I guess you get what you pay for...\\n\\nI wouldn't go back here and I would not recommend this place...",
+            "votes": {
+              "lf_lexpos_net": 1,
+              "lf_neg_verdict_phrase": 0
+            }
+          },
+          {
+            "id": "yelp_train_22465",
+            "text": "Wish I could say better about the food-3 out of 4 dishes were not good. My burrito was huge and [...] The drinks and service was excellent. \\\"\"Carlita\\\"\" the cashier/waitress/bartender [...] new\\\"\" Mexican despite the numerous Mexican items. Go for the food stay for the service come back for the drinks. Enjoy!",
+            "votes": {
+              "lf_lexpos_net": 1,
+              "lf_neg_verdict_phrase": 0
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": [
+      {
+        "version": "v3",
+        "delta_q": 0.0010678056593699946,
+        "targets": [
+          "lf_positive_return"
+        ],
+        "note": "编译选中 1 项但 ΔQ=+0.0011 未超门槛 0.01"
+      }
+    ]
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_lexpos_net",
+      "valid_votes": 1376,
+      "valid_wrong": 213,
+      "valid_precision": 0.8452,
+      "train_coverage": 0.343,
+      "train_conflict_rate": 0.0122,
+      "delete_delta_q": -0.104592,
+      "severity": 2.4919
+    },
+    {
+      "lf_name": "lf_positive_return",
+      "valid_votes": 278,
+      "valid_wrong": 20,
+      "valid_precision": 0.9281,
+      "train_coverage": 0.0486,
+      "train_conflict_rate": 0.0018,
+      "delete_delta_q": -0.004321,
+      "severity": 2.4356
+    },
+    {
+      "lf_name": "lf_neg_verdict_phrase",
+      "valid_votes": 295,
+      "valid_wrong": 19,
+      "valid_precision": 0.9356,
+      "train_coverage": 0.0766,
+      "train_conflict_rate": 0.0103,
+      "delete_delta_q": -0.035365,
+      "severity": 2.3966
+    },
+    {
+      "lf_name": "lf_pos_short_praise",
+      "valid_votes": 497,
+      "valid_wrong": 16,
+      "valid_precision": 0.9678,
+      "train_coverage": 0.1234,
+      "train_conflict_rate": 0.0006,
+      "delete_delta_q": -0.031047,
+      "severity": 2.2666
+    },
+    {
+      "lf_name": "lf_positive_service",
+      "valid_votes": 165,
+      "valid_wrong": 28,
+      "valid_precision": 0.8303,
+      "train_coverage": 0.0389,
+      "train_conflict_rate": 0.0026,
+      "delete_delta_q": -0.000414,
+      "severity": 1.7143
+    },
+    {
+      "lf_name": "lf_positive_product",
+      "valid_votes": 162,
+      "valid_wrong": 25,
+      "valid_precision": 0.8457,
+      "train_coverage": 0.0366,
+      "train_conflict_rate": 0.0026,
+      "delete_delta_q": -0.002512,
+      "severity": 1.5084
+    },
+    {
+      "lf_name": "lf_negative_service",
+      "valid_votes": 84,
+      "valid_wrong": 1,
+      "valid_precision": 0.9881,
+      "train_coverage": 0.0292,
+      "train_conflict_rate": 0.0032,
+      "delete_delta_q": -0.009351,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_negative_quality",
+      "valid_votes": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0026,
+      "train_conflict_rate": 0.0003,
+      "delete_delta_q": -0.001068,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_negative_return",
+      "valid_votes": 157,
+      "valid_wrong": 3,
+      "valid_precision": 0.9809,
+      "train_coverage": 0.0394,
+      "train_conflict_rate": 0.005,
+      "delete_delta_q": -0.012569,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_lexneg_net",
+      "valid_votes": 226,
+      "valid_wrong": 2,
+      "valid_precision": 0.9912,
+      "train_coverage": 0.0591,
+      "train_conflict_rate": 0.0016,
+      "delete_delta_q": -0.027244,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_neg_complaint_arc",
+      "valid_votes": 61,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.018,
+      "train_conflict_rate": 0.0017,
+      "delete_delta_q": -0.005072,
+      "severity": 0.0
+    }
+  ]
+}

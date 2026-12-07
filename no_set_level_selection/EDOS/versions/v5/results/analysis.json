@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 覆盖0类约会建议/描述分析/短中性回复，1类直接辱骂与集体贬低。；PrecisionSurgeon: 收紧三LF边界：特质需直接修饰女性，泛化需排除引用/否定，URL报告遇性别歧视线索改弃权。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_hostile_direct_slur",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "女性辱称叠加第二人称或命令式敌意，瞄准1类直接攻击。"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_short_neutral_reply",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "短中性回应含确认/礼貌词且无性别贬损，补充0类短文本。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_report",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "保留URL非性别歧视判定，但遇slur、泛化或归咎女性时弃权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_collective_devaluation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "全称量化女性+负面评价/贬低，瞄准1类集体贬低簇。"
+    }
+  ]
+}

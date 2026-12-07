@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻0类长串有机辩论：估值周期、价格预测嘲讽与分歧；补1类模糊导师赞誉。",
+    "PrecisionSurgeon": "收紧独立风险讨论负类：遇求助或反诈警告即弃权"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_organic_crypto_valuation_debate",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖ADA/ETH等资产估值讨论：多发言、对冲/推理词密集且无引流",
+      "code": "def lf_organic_crypto_valuation_debate(text):\n    import re\n    low = text.lower()\n    if _ADVISER.search(low) or _REFERRAL.search(low) or _CONTACT_CHANNEL.search(low) or _ENDORSEMENT.search(low):\n        return -1\n    assets = len(re.findall(r'\\b(?:ada|cardano|eth|ethereum|btc|bitcoin|crypto|altcoin|altcoins|doge|shiba|coin|token)\\b', low))\n    hedge = len(re.findall(r'\\b(?:i think|imo|in my opinion|maybe|probably|perhaps|likely|unlikely|realistic|plausible|just|like|pretty|actually|honestly|to be honest|kind of|sort of|not sure|who knows|fair enough|good point)\\b', low))\n    valuation = len(re.findall(r'\\b(?:price target|market cap|marketcap|cycle|bull|bear|support|resistance|prediction|projection|valuation|dollar|all[- ]time high|ath|break even|target|trillion|billion|million)\\b', low))\n    convo = len(re.findall(r'(?:@\\w+|\\b(?:you are|youre|i agree|i disagree|agreed|true|fair enough|no question|good point|well said)\\b)', low))\n    if assets >= 1 and (hedge + valuation + convo) >= 6 and (valuation >= 2 or convo >= 3):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_market_cycle_realism_debate",
+      "paradigm": "pattern",
+      "rationale": "瞄准市场周期与价格目标现实性争论，多发言且无推广",
+      "code": "def lf_market_cycle_realism_debate(text):\n    import re\n    low = text.lower()\n    if _ADVISER.search(low) or _REFERRAL.search(low) or _CONTACT_CHANNEL.search(low) or _ENDORSEMENT.search(low):\n        return -1\n    cycle = re.search(r'\\b(?:this|next|previous|market)\\s+(?:bull\\s+|bear\\s+)?cycle\\b|\\bmarket cycle\\b|\\bbull run\\b|\\bbear market\\b', low)\n    realism = re.search(r'\\b(?:realistic|unrealistic|plausible|unlikely|hard to reach|not going to|can not go to|cannot go to|would be hard|no way|probably not|maybe not|let alone|on the table|price target|prediction|projection)\\b', low)\n    price = re.search(r'(?:\\$\\s*\\d+(?:[.,]\\d+)?(?:\\s*(?:k|m|b|trillion|billion|million))?|\\b\\d+(?:[.,]\\d+)?\\s*(?:x|%)\\b|\\b(?:market ?cap|marketcap|trillion|billion|million)\\b)', low)\n    speakers = len(set(re.findall(r'(?m)^\\s*([^:\\n]{1,60}):\\s', text)))\n    if cycle and (realism or price) and speakers >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_organic_disagreement_thread",
+      "paradigm": "structural",
+      "rationale": "识别多发言者围绕币价的分歧/纠正，无导师、联系方式或见证",
+      "code": "def lf_organic_disagreement_thread(text):\n    import re\n    low = text.lower()\n    if _ADVISER.search(low) or _REFERRAL.search(low) or _CONTACT_CHANNEL.search(low) or _ENDORSEMENT.search(low):\n        return -1\n    speakers = set(re.findall(r'(?m)^\\s*([^:\\n]{1,60}):\\s', text))\n    if len(speakers) < 3:\n        return -1\n    correction = re.search(r'\\b(?:actually|i disagree|not really|no offense|that is not|you are wrong|incorrect|i do not think|i doubt|fair enough)\\b', low)\n    opinion = len(re.findall(r'\\b(?:i think|imo|in my opinion|probably|maybe|perhaps|honestly|to be honest|personally|from my experience)\\b', low))\n    topic = len(re.findall(r'\\b(?:crypto|bitcoin|btc|eth|ethereum|ada|cardano|market|price|cycle|invest|trading|portfolio|coin|token)\\b', low))\n    if correction and opinion >= 2 and topic >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_prediction_mockery_organic",
+      "paradigm": "pattern",
+      "rationale": "覆盖对百倍/月球预测的嘲讽调侃，无引流与获利见证",
+      "code": "def lf_prediction_mockery_organic(text):\n    import re\n    low = text.lower()\n    if _ADVISER.search(low) or _REFERRAL.search(low) or _CONTACT_CHANNEL.search(low) or _ENDORSEMENT.search(low):\n        return -1\n    mock = re.search(r'(?:😂|🤣|😆|😅|lol|lmao|smh|funny how|joke|clown|delusional)', low)\n    hype = re.search(r'\\b(?:100x|1000x|\\$?\\d{3,}\\s*(?:k|dollars?)?|to the moon|moon|price prediction|predictions?|clickbait|views|hype|pump)\\b', low)\n    asset = re.search(r'\\b(?:ada|cardano|btc|bitcoin|eth|ethereum|crypto|coin|token|market cap)\\b', low)\n    if mock and hype and asset:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_third_party_benefit_echo",
+      "paradigm": "pattern",
+      "rationale": "补1类：多账号借第三方受益/导师美名呼应，非直接推荐",
+      "code": "def lf_third_party_benefit_echo(text):\n    import re\n    low = text.lower()\n    if _SKEPTICISM.search(low):\n        return -1\n    echo = re.search(r'\\b(?:not just me|many (?:already )?(?:benefited|benefit)|glad to know|never thought this was real|until i met|made (?:everything|it|things) easy for me|made a good name|benefited from (?:him|her|them)|changed my life|helped me get back|helped me recover|i can testify|i recommend (?:him|her|them))\\b', low)\n    helper = re.search(r'\\b(?:mentor|coach|adviser|advisor|expert|trader|him|her|them)\\b', low)\n    benefit = re.search(r'\\b(?:benefited|profit|profits|payout|withdrew|recovered|helped|made|earned|successful|blessed|grateful)\\b', low)\n    if echo and helper and benefit:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_independent_risk_discussion",
+      "paradigm": "surgery",
+      "rationale": "加求助/警告守卫，防协同串被当独立风险讨论",
+      "code": "def lf_independent_risk_discussion(text):\n    turns = _turns(text)\n    if _speakers_matching(turns, _SEEK_HELP) or _speakers_matching(turns, _SKEPTICISM):\n        return ABSTAIN\n    risk_speakers = _speakers_matching(turns, _RISK_DISCUSSION)\n    if not _promotion_present(turns) and (\n        len(risk_speakers) >= 2 or\n        (risk_speakers and _speakers_matching(turns, _INVESTMENT_DECISION) - risk_speakers)\n    ):\n        return NO_COLLUSION_SCAM\n    return ABSTAIN\n"
+    }
+  ]
+}

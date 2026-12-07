@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: ham召回极低：私人闲聊、短确认、计划提问三簇针对ham；spam用短码付费与数字密度。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_numeric_push",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "长数字串+推广动词，覆盖中奖/紧急兑现簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_chat",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "私人闲聊口吻且无推广噪声，覆盖i'm/lor子簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_plan_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "问句含行程词且无数字推广，覆盖计划类ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_premium_reply",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "发送至短码+资费+退订+奖品，付费推广短信"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_ack_ping",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "纯确认回复（ok/ok lor/yeah）短文本投ham"
+    }
+  ]
+}

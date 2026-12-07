@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮聚焦0类残差：技术/估值辩论、看空加密、持仓亏损、视频元讨论、多发言者ticker辩论；用词典净分与结构规则提升0类召回。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_organic_opinion_disclaimer",
+      "paradigm": "pattern",
+      "rationale": "显式观点/免责声明+市场词，排除推广，判0。",
+      "code": "def lf_organic_opinion_disclaimer(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:contact|message|text|whatsapp|telegram|signal|mentor|coach|financial advisor|investment advisor|broker|guaranteed|testimonial|thanks to|recommend(?:ed)? (?:him|her|them))\\b\", t):\n        return -1\n    market = re.search(r\"\\b(?:bitcoin|btc|eth|ethereum|ada|cardano|sol|solana|xrp|crypto|market|stock|portfolio|investing|trading)\\b\", t)\n    opinion = re.findall(r\"\\b(?:imo|imho|in my opinion|my opinion|just my (?:two cents|opinion)|i (?:could|may) be wrong|not financial advice|not investment advice|nfa|dyor|do your own research|take this with a grain of salt|speculation|i think|i believe)\\b\", t)\n    strong = re.search(r\"\\b(?:not financial advice|not investment advice|nfa|dyor|do your own research|i could be wrong)\\b\", t)\n    if market and (len(opinion) >= 2 or strong):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_crypto_bearish_debate_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "看空/批判加密词典净分高于推广，判0。",
+      "code": "def lf_crypto_bearish_debate_lexicon(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:mentor|coach|financial advisor|investment advisor|broker|whatsapp|telegram|contact (?:him|her|them)|message (?:him|her|them)|guaranteed profit|testimonial|thanks to|invest with (?:him|her|them)|trade with (?:him|her|them))\\b\", t):\n        return -1\n    bear_terms = [\"ponzi\", \"pyramid scheme\", \"imaginary value\", \"intrinsic value\", \"no utility\", \"worthless\", \"greater fool\", \"money laundering\", \"fraud\", \"bubble\", \"bagholder\", \"exit liquidity\", \"not backed\", \"exchange collapse\", \"ftx\", \"celsius\", \"sec lawsuit\", \"regulation\", \"volatile\", \"gambling\", \"high risk\", \"lose your money\", \"lose money\", \"no fundamentals\", \"cult\"]\n    promo_terms = [\"profit\", \"guaranteed\", \"payout\", \"withdrew\", \"made $\", \"passive income\", \"financial freedom\", \"signals\", \"pump\", \"moon\", \"100x\", \"mentor\", \"coach\", \"adviser\", \"broker\", \"contact\", \"whatsapp\", \"telegram\", \"invest with\", \"trade with\", \"account manager\"]\n    b = sum(t.count(w) for w in bear_terms)\n    p = sum(t.count(w) for w in promo_terms)\n    tail = t[-max(1, int(len(t) * 0.35)):]\n    b_tail = sum(tail.count(w) for w in bear_terms)\n    if b >= 3 and (b + b_tail) - p >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_investor_holding_loss_lexicon",
+      "paradigm": "lexicon_balance",
+      "rationale": "持仓亏损/长期持有词汇压过求助引流，判0。",
+      "code": "def lf_investor_holding_loss_lexicon(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:mentor|coach|financial advisor|investment advisor|broker|whatsapp|telegram|signal|contact (?:him|her|them)|message (?:him|her|them)|guaranteed profit|testimonial|thanks to|invest with (?:him|her|them)|trade with (?:him|her|them)|account manager|fund manager)\\b\", t):\n        return -1\n    organic = [\"my portfolio\", \"portfolio is down\", \"i'm down\", \"i am down\", \"still holding\", \"hold\", \"holding\", \"long term\", \"long-term\", \"dca\", \"dollar cost\", \"average down\", \"buy the dip\", \"bear market\", \"market cycle\", \"correction\", \"accumulate\", \"staking\", \"stake\", \"not selling\", \"never selling\", \"bagholder\", \"bags\", \"bought at\", \"entry price\", \"support level\", \"resistance\", \"market cap\", \"fundamentals\", \"tokenomics\", \"adoption\", \"halving\", \"supply\"]\n    rescue = [\"recover\", \"recovery\", \"help me\", \"i lost over $\", \"lost over $\", \"live trade\", \"demo trade\", \"mentor\", \"coach\", \"adviser\", \"broker\", \"contact\", \"message\", \"whatsapp\", \"telegram\", \"guaranteed\", \"profit\", \"payout\", \"withdrew\", \"made $\", \"signals\", \"professional\", \"account manager\", \"fund manager\", \"invest with\", \"trade with\", \"dm\", \"inbox\"]\n    o = sum(t.count(w) for w in organic)\n    r = sum(t.count(w) for w in rescue)\n    tail = t[-max(1, int(len(t) * 0.35)):]\n    o_tail = sum(tail.count(w) for w in organic)\n    if o >= 3 and (o + o_tail) - r >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_content_meta_discussion",
+      "paradigm": "structural",
+      "rationale": "视频/频道/创作者元讨论且无引流，判0。",
+      "code": "def lf_content_meta_discussion(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:mentor|coach|financial advisor|investment advisor|broker|whatsapp|telegram|signal|contact (?:him|her|them)|message (?:him|her|them)|guaranteed profit|testimonial|thanks to|invest with (?:him|her|them)|trade with (?:him|her|them)|account manager|fund manager)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:subscribe|subscribing) to (?:your|his|her) (?:youtube )?channel\\b\", t):\n        return -1\n    markers = re.findall(r\"\\b(?:this video|the video|your video|the channel|your channel|content creator|content creators|youtuber|youtubers|vlogger|vloggers|episode|podcast|interview|timestamp|timestamps|at \\d{1,2}:\\d{2}|you mentioned|mentioned in|the list|watch(?:ed|ing)? (?:this|the video)|algorithm|notifications?|guest|upload)\\b\", t)\n    if len(markers) >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_technical_ticker_debate",
+      "paradigm": "structural",
+      "rationale": "多发言者围绕ticker技术分歧且无推广，判0。",
+      "code": "def lf_technical_ticker_debate(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:mentor|coach|financial advisor|investment advisor|broker|whatsapp|telegram|signal|contact (?:him|her|them)|message (?:him|her|them)|guaranteed profit|testimonial|thanks to|invest with (?:him|her|them)|trade with (?:him|her|them)|account manager|fund manager|payout|withdrew|passive income)\\b\", t):\n        return -1\n    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]\n    speakers = []\n    for ln in lines:\n        sp, sep, body = ln.partition(\": \")\n        if sep and 0 < len(sp.strip()) <= 120:\n            speakers.append(sp.strip().lower())\n    if len(set(speakers)) < 2:\n        return -1\n    tickers = re.findall(r\"\\b(?:btc|bitcoin|eth|ethereum|ada|cardano|sol|solana|xrp|ripple|doge|dogecoin|shib|shiba|link|chainlink|dot|polkadot|matic|polygon|ltc|litecoin|avax|avalanche|bnb|usdt)\\b\", t)\n    tech = re.findall(r\"\\b(?:market cap|resistance|support|price target|chart|technical|fundamentals|tokenomics|valuation|supply|adoption|halving|staking|stake|bull|bear|cycle|correction|breakout|accumulate|entry|exit liquidity|dca|long term)\\b\", t)\n    debate = re.findall(r\"\\b(?:i disagree|you're wrong|you are wrong|that's not true|not true|actually|why do you|how do you|explain|i think|imo|in my opinion|agree|no offense|what do you mean|your point|my point|could be wrong)\\b\", t)\n    if len(set(tickers)) >= 2 and len(tech) >= 3 and len(debate) >= 2:\n        return 0\n    return -1\n"
+    }
+  ]
+}

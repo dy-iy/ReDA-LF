@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 本轮聚焦0类残差：技术/估值辩论、看空加密、持仓亏损、视频元讨论、多发言者ticker辩论；用词典净分与结构规则提升0类召回。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_investor_holding_loss_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "持仓亏损/长期持有词汇压过求助引流，判0。"
+    },
+    {
+      "action": "add",
+      "target": "lf_content_meta_discussion",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "视频/频道/创作者元讨论且无引流，判0。"
+    },
+    {
+      "action": "add",
+      "target": "lf_crypto_bearish_debate_lexicon",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "看空/批判加密词典净分高于推广，判0。"
+    }
+  ]
+}

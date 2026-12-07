@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准0类休闲闲聊/分析讨论与1类绝对概括、暴力、物化，模式+结构互补覆盖；PrecisionSurgeon: 三条LF均保留修复：demeaning_trait加词边界与并列排除；url_report扩充退让守卫；women_generalization收紧触发词要求负面谓词",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_absolute_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "全称量词+女性词+负面绝对谓语，排除否定式"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_casual_banter",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "新增女性与物化/贬损/注意力词共现守卫，命中即弃权，避免敌意调侃误投0"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_report",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "放宽贬损词与性别名间距并允许逆序，补负面谓词退让，减少漏判"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sexist_demeaning_trait",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "词边界去掉dumbass类误触，加否定与男女并列泛化守卫"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_violence_deserving",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "女性词与暴力动词同现，且带deserve/should等施暴合理化"
+    }
+  ]
+}

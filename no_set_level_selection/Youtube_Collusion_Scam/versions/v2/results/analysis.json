@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补class0市场闲聊/防诈警告/标题批评，class1求助-见证链与净情感；PrecisionSurgeon: 风险讨论LF边界收紧：求助+导师语境不再放行0",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_testimonial_lexicon_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "长文本见证词净分，后段加权抓多账号获利见证"
+    },
+    {
+      "action": "add",
+      "target": "lf_antiscam_warning_block",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "识别防诈警告块，排除有见证或引流的协同串"
+    },
+    {
+      "action": "add",
+      "target": "lf_asset_technical_debate",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "多说话人围绕具体币种技术面讨论，无引流见证则判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_struggle_helper_testimony",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "财务困境/求助+他人获利见证链，瞄准1类"
+    },
+    {
+      "action": "add",
+      "target": "lf_title_thumbnail_critique",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "批评标题党/FUD标题而非投资推荐，指向0类"
+    }
+  ]
+}

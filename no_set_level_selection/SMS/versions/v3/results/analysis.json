@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 主攻ham残差：情感词净分、多问句私人结构、道歉软化模式；另补URL推广与短码扣费两类spam。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_multi_question_personal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "多问句+人称代词且无URL/短码/促销，覆盖ham情感追问。"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_url_promo",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "URL搭配点击/下载/获奖/铃声等推广动词，识别引流spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_apology_personal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "道歉/软化词+第一二人称且无促销，覆盖ham歉疚闲聊。"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_shortcode_charge",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "发短信/回复到4-6位短码或出现扣费/订阅话术，识别收费spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_affection_net",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "情感/亲昵词净分高且无促销词，覆盖ham亲昵簇。"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "selection_mode": "independent_top_b",
+  "parent_q": 0.291295,
+  "compiled_q": 0.510045,
+  "delta_q": 0.21875,
+  "parent_obj": 0.25954,
+  "compiled_obj": 0.475733,
+  "delta_obj": 0.216192,
+  "fold_mean": 0.507751,
+  "fold_std": 0.136655,
+  "train_conflict": 0.00297,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_affection_balance",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短评净正面情感且无推广线索，覆盖love/nice簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_share_boilerplate",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖分享默认文案与check out自有作品，指向spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_repetition_flood",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "星号刷屏与同句反复堆砌，典型推广噪声"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_feeling",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "第一人称共鸣/情绪反应且无引流，覆盖ham反应簇"
+    }
+  ],
+  "selection_trace": [
+    {
+      "rank": 1,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_affection_balance:3",
+      "action": "add",
+      "target": "lf_ham_affection_balance",
+      "independent_delta_obj": 0.107955,
+      "independent_delta_q": 0.113839
+    },
+    {
+      "rank": 2,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_share_boilerplate:0",
+      "action": "add",
+      "target": "lf_spam_share_boilerplate",
+      "independent_delta_obj": 0.068105,
+      "independent_delta_q": 0.071429
+    },
+    {
+      "rank": 3,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_repetition_flood:2",
+      "action": "add",
+      "target": "lf_spam_repetition_flood",
+      "independent_delta_obj": 0.049885,
+      "independent_delta_q": 0.044643
+    },
+    {
+      "rank": 4,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_feeling:4",
+      "action": "add",
+      "target": "lf_ham_personal_feeling",
+      "independent_delta_obj": 0.046056,
+      "independent_delta_q": 0.046875
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_share_boilerplate:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_share_boilerplate",
+      "paradigm": "pattern",
+      "rationale": "覆盖分享默认文案与check out自有作品，指向spam",
+      "selected": true,
+      "atomic_delta_q": 0.071429,
+      "atomic_delta_obj": 0.068105,
+      "valid_hits": 10,
+      "valid_correct": 10,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 198,
+      "train_new_cov_hits": 127,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_vote_like_beg:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_vote_like_beg",
+      "paradigm": "structural",
+      "rationale": "求赞求票求订阅+链接或投票页，击中大残差簇",
+      "selected": false,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": 0.0,
+      "valid_hits": 0,
+      "valid_correct": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_hits": 10,
+      "train_new_cov_hits": 6,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_repetition_flood:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_repetition_flood",
+      "paradigm": "structural",
+      "rationale": "星号刷屏与同句反复堆砌，典型推广噪声",
+      "selected": true,
+      "atomic_delta_q": 0.044643,
+      "atomic_delta_obj": 0.049885,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 36,
+      "train_new_cov_hits": 27,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_affection_balance:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_affection_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "短评净正面情感且无推广线索，覆盖love/nice簇",
+      "selected": true,
+      "atomic_delta_q": 0.113839,
+      "atomic_delta_obj": 0.107955,
+      "valid_hits": 39,
+      "valid_correct": 35,
+      "valid_wrong": 4,
+      "valid_precision": 0.8974,
+      "train_hits": 328,
+      "train_new_cov_hits": 191,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_feeling:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_feeling",
+      "paradigm": "structural",
+      "rationale": "第一人称共鸣/情绪反应且无引流，覆盖ham反应簇",
+      "selected": true,
+      "atomic_delta_q": 0.046875,
+      "atomic_delta_obj": 0.046056,
+      "valid_hits": 13,
+      "valid_correct": 13,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 86,
+      "train_new_cov_hits": 48,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

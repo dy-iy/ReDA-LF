@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补负类期望落差/明褒暗贬/懊悔敌对，补正类情感赞美/娱乐性，3负2正",
+    "PrecisionSurgeon": "三个LF均delete_delta_q为负，宜保留并收紧边界：补否定/条件/对比守卫，避免孤立词误伤"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_expectation_gap_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "负类：抓住“本可以更好/落差/平庸”语篇，尾部加权",
+      "code": "def lf_neg_expectation_gap_lex(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    if n < 200:\n        return -1\n    cut = int(n * 0.65)\n    body, tail = t[:cut], t[cut:]\n    neg_pats = [r\"could have been\", r\"could'?ve been\", r\"should have been\", r\"had (?:so much )?potential\", r\"wasted potential\", r\"falls flat\", r\"fell flat\", r\"fail(?:s|ed)? to (?:deliver|live up|engage|impress|entertain)\", r\"doesn'?t work\", r\"didn'?t work\", r\"does not work\", r\"not worth (?:watching|your|the)\", r\"missed (?:the )?(?:opportunity|mark)\", r\"let ?down\", r\"disappoint\", r\"underwhelm\", r\"mediocre\", r\"forgettable\", r\"predictable\", r\"cliche\", r\"cliched\", r\"half[- ]baked\", r\"all over the place\", r\"goes nowhere\", r\"nothing new\", r\"by the numbers\", r\"lacks? (?:depth|focus|originality|coher)\", r\"no chemistry\", r\"poorly (?:written|directed|acted|paced)\", r\"falls? apart\", r\"drags on\", r\"too long\"]\n    pos_pats = [r\"worth (?:watching|seeing|your time)\", r\"highly recommend\", r\"one of the best\", r\"loved it\", r\"must see\", r\"great film\", r\"brilliant\"]\n    score = 0\n    hits = 0\n    for p in neg_pats:\n        c = len(re.findall(p, body))\n        ct = len(re.findall(p, tail))\n        if c:\n            score += c\n            hits += c\n        if ct:\n            score += 2 * ct\n            hits += ct\n    pen = 0\n    for p in pos_pats:\n        pen += len(re.findall(p, body)) + 2 * len(re.findall(p, tail))\n    score -= pen\n    if hits >= 2 and score >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_faint_praise_structural",
+      "paradigm": "structural",
+      "rationale": "负类：明褒暗贬/勉强的肯定，需叠负面结果词才投票",
+      "code": "def lf_neg_faint_praise_structural(text):\n    import re\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    cues = [r\"not (?:that|as|too|all that) bad\", r\"not (?:that|as) terrible\", r\"not the worst\", r\"could be worse\", r\"could have been worse\", r\"could'?ve been worse\", r\"(?:decent|okay|ok|fine|alright|passable|watchable)[^.]{0,40}but\", r\"started (?:out )?(?:well|great|okay|fine|promising)\", r\"had (?:its|some) (?:good )?moments\", r\"not without its (?:moments|charms|merits)\", r\"marginally (?:entertaining|amusing|funny|better|interesting)\", r\"(?:wanted|tried|expected) to (?:like|enjoy) (?:this|it)\"]\n    outcome = [r\"disappoint\", r\"boring\", r\"dull\", r\"tedious\", r\"waste\", r\"mess\", r\"cheated\", r\"embarrass\", r\"falls? flat\", r\"fails?\", r\"forgettable\", r\"mediocre\", r\"not worth\", r\"skip\", r\"avoid\"]\n    strong_pos = [r\"worth (?:watching|seeing|a look)\", r\"highly recommend\", r\"one of the best\", r\"must see\", r\"loved (?:it|this)\", r\"a great (?:film|movie)\"]\n    for p in strong_pos:\n        if re.search(p, t):\n            return -1\n    hits = 0\n    for p in cues:\n        if re.search(p, t):\n            hits += 1\n    oh = 0\n    for p in outcome:\n        if re.search(p, t):\n            oh += 1\n    if hits >= 2 and oh >= 1:\n        return 0\n    if hits >= 3 and oh >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_regret_hostility_pattern",
+      "paradigm": "pattern",
+      "rationale": "负类：后悔观影/浪费生命/辱骂性定论，排除反讽佳作",
+      "code": "def lf_neg_regret_hostility_pattern(text):\n    import re\n    t = text.lower()\n    if len(t) < 150:\n        return -1\n    guard_pos = [r\"guilty pleasure\", r\"so bad it'?s good\", r\"worth (?:watching|seeing)\", r\"highly recommend\"]\n    for p in guard_pos:\n        if re.search(p, t):\n            return -1\n    strong = [r\"wish i hadn'?t\", r\"wish i didn'?t\", r\"wish i could get\", r\"(?:want|give me back) my (?:two |2 )?hours\", r\"hard to sit through\", r\"couldn'?t (?:even )?finish\", r\"turned (?:it )?off\", r\"fell asleep\", r\"hated (?:this|it|every minute)\", r\"what a waste\", r\"an insult to\", r\"cheated (?:out of|me)\", r\"waste of (?:my )?(?:time|money|life)\", r\"don'?t bother\", r\"avoid (?:this|it)\", r\"skip (?:this|it)\"]\n    weak = [r\"embarrassing\", r\"pathetic\", r\"laughable\", r\"ridiculous\", r\"painful\", r\"unbearable\", r\"stupid\", r\"idiotic\", r\"awful\", r\"terrible\", r\"garbage\", r\"trash\", r\"drivel\", r\"nonsense\", r\"pointless\"]\n    s = 0\n    for p in strong:\n        if re.search(p, t):\n            s += 1\n    w = 0\n    for p in weak:\n        if re.search(p, t):\n            w += 1\n    if s >= 1 and w >= 1:\n        return 0\n    if s >= 2:\n        return 0\n    if w >= 4:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_emotional_praise_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：情感赞美与推荐语，尾部总结加权并扣负面词",
+      "code": "def lf_pos_emotional_praise_lex(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    if n < 200:\n        return -1\n    cut = int(n * 0.6)\n    body, tail = t[:cut], t[cut:]\n    pos_pats = [r\"loved (?:it|this|every minute|the film|the movie)\", r\"one of (?:my|the) (?:all time )?(?:favorites?|favourite|best)\", r\"must[- ]see\", r\"highly recommend\", r\"worth (?:watching|seeing|your time|a look)\", r\"a joy to watch\", r\"heartwarm\", r\"charming\", r\"beautifully (?:shot|made|crafted|done|acted)\", r\"brilliant\", r\"masterpiece\", r\"captivat\", r\"stunning\", r\"superb\", r\"fantastic\", r\"delightful\", r\"touching\", r\"poignant\", r\"powerful (?:film|performance|story|ending|movie)\", r\"memorable\", r\"a treat\", r\"left me (?:speechless|in tears|smiling)\", r\"truly (?:special|moving|great)\"]\n    neg_pats = [r\"not (?:that |so |very )?(?:good|great|moving|funny|worth)\", r\"n'?t (?:good|great|worth|impress)\", r\"boring\", r\"dull\", r\"disappoint\", r\"waste\", r\"terrible\", r\"awful\", r\"mediocre\", r\"forgettable\", r\"predictable\", r\"pretentious\", r\"overrated\"]\n    score = 0\n    hits = 0\n    for p in pos_pats:\n        c = len(re.findall(p, body))\n        ct = len(re.findall(p, tail))\n        if c:\n            score += c\n            hits += c\n        if ct:\n            score += 2 * ct\n            hits += ct\n    neg = 0\n    for p in neg_pats:\n        neg += len(re.findall(p, body)) + len(re.findall(p, tail))\n    score -= neg\n    if hits >= 2 and score >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_fun_entertainment_lex",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：娱乐性/趣味体验，需强线索且净正向才投票",
+      "code": "def lf_pos_fun_entertainment_lex(text):\n    import re\n    t = text.lower()\n    n = len(t)\n    if n < 250:\n        return -1\n    cut = int(n * 0.6)\n    body, tail = t[:cut], t[cut:]\n    strong = [r\"a lot of fun\", r\"so much fun\", r\"a blast\", r\"hilarious\", r\"edge of (?:my|your) seat\", r\"didn'?t want (?:it|the film|the movie) to end\", r\"keeps you (?:guessing|watching|entertained|engaged)\", r\"good time\", r\"thrilling\", r\"gripping\", r\"never a dull moment\", r\"flew by\"]\n    pos_pats = strong + [r\"fun\", r\"entertaining\", r\"enjoyable\", r\"engaging\", r\"delightful\", r\"amusing\", r\"satisfying\", r\"a treat\", r\"well worth\", r\"worth the (?:ride|watch)\", r\"charming\"]\n    neg_pats = [r\"not (?:very |that |so )?fun\", r\"n'?t (?:very |that |so )?fun\", r\"not entertaining\", r\"n'?t entertaining\", r\"not funny\", r\"n'?t funny\", r\"boring\", r\"dull\", r\"tedious\", r\"\\bdrag(?:s|ged)?\\b\", r\"\\bchore\\b\", r\"\\bwaste\\b\", r\"forgettable\"]\n    score = 0\n    hits = 0\n    for p in pos_pats:\n        c = len(re.findall(p, body))\n        ct = len(re.findall(p, tail))\n        if c or ct:\n            score += c + 2 * ct\n            hits += c + ct\n    neg = 0\n    for p in neg_pats:\n        neg += len(re.findall(p, body)) + len(re.findall(p, tail))\n    strong_hit = False\n    for p in strong:\n        if re.search(p, t):\n            strong_hit = True\n    if not strong_hit:\n        return -1\n    if hits >= 3 and score - neg >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_endorsement_pattern",
+      "paradigm": "surgery",
+      "rationale": "强褒义无条件；弱褒义加if/probably/but/疑问前置守卫，避免'probably worth'误判",
+      "code": "def lf_pos_endorsement_pattern(text):\n    import re\n    t = ' ' + text.lower().replace(chr(39), ' ').replace('-', ' ') + ' '\n    if 'not worth' in t:\n        return -1\n    strong = [\n        r'\\bhighly recommend(ed)?\\b',\n        r'\\bmust see\\b',\n        r'\\bone of the (best|greatest|finest)\\b',\n        r'\\b(can t|cannot) recommend (it )?enough\\b',\n        r'\\bpleasantly surprised\\b',\n        r'\\bbetter than (i )?expected\\b',\n        r'\\bwon t be disappointed\\b'\n    ]\n    weak = [\n        r'\\bworth (a )?(watch|watching|seeing|renting|your time|the time)\\b',\n        r'\\b(loved|really enjoyed|thoroughly enjoyed) (it|this|every minute)\\b',\n        r'\\bheld up (well|nicely)\\b',\n        r'\\bcheck (it|this) out\\b',\n        r'\\bdon t miss (it|this)\\b',\n        r'\\bgive it a (watch|try|chance)\\b'\n    ]\n    for p in strong:\n        if re.search(p, t):\n            return 1\n    for p in weak:\n        m = re.search(p, t)\n        if not m:\n            continue\n        before = t[max(0, m.start() - 45):m.start()]\n        after = t[m.end():m.end() + 45]\n        if re.search(r'\\b(if|probably|maybe|might|not sure|don t know|wonder)\\b', before):\n            continue\n        if re.search(r'\\bbut\\b', before) or re.search(r'\\bbut\\b', after):\n            continue\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_tail_verdict_lex",
+      "paradigm": "surgery",
+      "rationale": "贬义词前若有not/never等否定则不计数，避免'not bad/never dull'误伤",
+      "code": "def lf_neg_tail_verdict_lex(text):\n    import re\n    t = ' ' + text.lower().replace(chr(39), ' ').replace('-', ' ') + ' '\n    n = len(t)\n    tail = t[int(n * 0.55):]\n    neg = ['waste of time', 'waste of money', 'not worth', 'don t bother', 'do not bother', 'skip it', 'avoid this', 'avoid it', 'falls flat', 'fell flat', 'a mess', 'complete mess', 'disappointing', 'disappointment', 'pointless', 'tedious', 'dull', 'boring', 'forgettable', 'poorly written', 'bad acting', 'wooden', 'lame', 'mediocre', 'a chore', 'couldn t wait', 'wanted my money back', 'not funny', 'not scary', 'fails to', 'let down', 'underwhelming', 'cliched', 'predictable', 'annoying', 'stupid', 'ridiculous', 'too long', 'dragged']\n    pos = ['highly recommend', 'must see', 'worth watching', 'worth your time', 'a gem', 'masterpiece', 'loved it', 'great fun', 'one of the best', 'well worth', 'don t miss', 'really enjoyed', 'brilliant', 'excellent', 'wonderful', 'amazing', 'delightful', 'charming', 'superb', 'entertaining']\n    neg_hits = 0\n    tail_neg = 0\n    for p in neg:\n        m = re.search(re.escape(p), t)\n        if m:\n            pre = t[max(0, m.start() - 14):m.start()]\n            if not re.search(r'\\b(not|no|never|isn t|wasn t|aren t|don t|doesn t|hardly)\\s*$', pre):\n                neg_hits += 1\n        idx = tail.find(p)\n        if idx != -1:\n            pre2 = tail[max(0, idx - 14):idx]\n            if not re.search(r'\\b(not|no|never|isn t|wasn t|aren t|don t|doesn t|hardly)\\s*$', pre2):\n                tail_neg += 1\n    pos_hits = sum(1 for p in pos if p in t)\n    tail_pos = sum(1 for p in pos if p in tail)\n    score = 2 * (tail_neg - tail_pos) + (neg_hits - pos_hits)\n    if neg_hits >= 2 and tail_neg >= 1 and score >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_net_polarity",
+      "paradigm": "surgery",
+      "rationale": "否定前置及'my bad/worst'自贬、'bad guys'剧情反派不计贬分，降误伤",
+      "code": "def lf_neg_net_polarity(text):\n    import re\n    words = re.findall(r\"[a-z]+\", text.lower())\n    if len(words) < 45:\n        return -1\n    neg = set([\"bad\",\"badly\",\"worst\",\"worse\",\"awful\",\"boring\",\"bored\",\"stupid\",\"waste\",\"wasted\",\"terrible\",\"horrible\",\"ridiculous\",\"crap\",\"dull\",\"pointless\",\"lame\",\"disappointing\",\"disappointed\",\"predictable\",\"annoying\",\"mess\",\"fails\",\"failed\",\"failure\",\"weak\",\"painful\",\"pathetic\",\"cheesy\",\"nonsense\",\"poorly\",\"poor\",\"tedious\",\"worthless\",\"unwatchable\",\"laughable\",\"cliche\",\"cliched\",\"forgettable\",\"mediocre\"])\n    pos = set([\"good\",\"great\",\"excellent\",\"wonderful\",\"amazing\",\"brilliant\",\"superb\",\"perfect\",\"enjoyed\",\"enjoyable\",\"enjoy\",\"love\",\"loved\",\"loves\",\"best\",\"charming\",\"delightful\",\"impressive\",\"solid\",\"beautiful\",\"touching\",\"favorite\",\"recommend\",\"clever\",\"engaging\",\"entertaining\",\"hilarious\",\"gem\",\"memorable\",\"outstanding\"])\n    cut = int(len(words) * 0.65)\n    ns = 0\n    ps = 0\n    for i, w in enumerate(words):\n        wt = 2 if i >= cut else 1\n        prev = words[i - 1] if i > 0 else ''\n        pre2 = words[max(0, i - 2):i]\n        nxt = words[i + 1] if i + 1 < len(words) else ''\n        if w in neg:\n            if prev in ('not', 'no', 'never', 'isn', 'wasn', 'aren', 'don', 'doesn', 'hardly', 'isnt', 'wasnt'):\n                continue\n            if w in ('bad', 'worst') and any(x in ('my', 'our') for x in pre2):\n                continue\n            if w == 'bad' and nxt in ('guy', 'guys'):\n                continue\n            ns += wt\n        elif w in pos:\n            ps += wt\n    if ns + ps < 4:\n        return -1\n    if ns - ps >= 3 and ns >= 2 * ps:\n        return 0\n    return -1\n"
+    }
+  ]
+}

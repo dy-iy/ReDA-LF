@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补负类期望落差/明褒暗贬/懊悔敌对，补正类情感赞美/娱乐性，3负2正；PrecisionSurgeon: 三个LF均delete_delta_q为负，宜保留并收紧边界：补否定/条件/对比守卫，避免孤立词误伤",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_expectation_gap_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：抓住“本可以更好/落差/平庸”语篇，尾部加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_regret_hostility_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "负类：后悔观影/浪费生命/辱骂性定论，排除反讽佳作"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_endorsement_pattern",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "强褒义无条件；弱褒义加if/probably/but/疑问前置守卫，避免'probably worth'误判"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_emotional_praise_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：情感赞美与推荐语，尾部总结加权并扣负面词"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_faint_praise_structural",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "负类：明褒暗贬/勉强的肯定，需叠负面结果词才投票"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补齐长评中工艺吐槽、失望比较与正类赞美、瑕不掩瑜等残差子簇；PrecisionSurgeon: 收紧推荐/好评与尾部负面词的语境守卫，删除低收益LF。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_craft_praise_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面：表演与制作赞美词净分，尾段加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_craft_pacing_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "负面：节奏/剧本/演技吐槽词净分，尾段加权"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_lasting_impact_lex",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "正面：持久价值与情感冲击短语，抗轻微贬词"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_flawed_but_worth",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "正面：有瑕疵或罪恶快感式但仍值得的结构认可"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "弱肯定需无条件/否定语境且全篇无强负面词"
+    }
+  ]
+}

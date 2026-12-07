@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 补强spam的社交引流/互换/长文推销，并补ham的怀旧年龄与情感记忆短评。；PrecisionSurgeon: lf_video_opinion 删除候选+边界收紧；affection_balance 加推广/诱饵守卫",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_ham_affection_balance",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "排除推广词、链接、长数字和互动诱饵，降低误判"
+    },
+    {
+      "action": "add",
+      "target": "lf_long_solicitation_pitch",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "长文本+多推销词+自有频道/作品，覆盖长文求助式引流。"
+    },
+    {
+      "action": "add",
+      "target": "lf_age_nostalgia_years",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "短评中X年/多年+old/ago/nostalgia，判为ham。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "增加自推、投票、互动诱饵与刷屏守卫，保留观点覆盖"
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "selection_mode": "independent_top_b",
+  "parent_q": 0.152093,
+  "compiled_q": 0.500717,
+  "delta_q": 0.348624,
+  "parent_obj": 0.147132,
+  "compiled_obj": 0.48768,
+  "delta_obj": 0.340548,
+  "fold_mean": 0.499827,
+  "fold_std": 0.051928,
+  "train_conflict": 0.00109,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_numeric_push",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "长数字串+推广动词，覆盖中奖/紧急兑现簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_chat",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "私人闲聊口吻且无推广噪声，覆盖i'm/lor子簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_plan_question",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "问句含行程词且无数字推广，覆盖计划类ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_premium_reply",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "发送至短码+资费+退订+奖品，付费推广短信"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_ack_ping",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "纯确认回复（ok/ok lor/yeah）短文本投ham"
+    }
+  ],
+  "selection_trace": [
+    {
+      "rank": 1,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_numeric_push:4",
+      "action": "add",
+      "target": "lf_spam_numeric_push",
+      "independent_delta_obj": 0.244723,
+      "independent_delta_q": 0.25
+    },
+    {
+      "rank": 2,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_chat:0",
+      "action": "add",
+      "target": "lf_ham_personal_chat",
+      "independent_delta_obj": 0.066169,
+      "independent_delta_q": 0.066514
+    },
+    {
+      "rank": 3,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_plan_question:2",
+      "action": "add",
+      "target": "lf_ham_plan_question",
+      "independent_delta_obj": 0.029704,
+      "independent_delta_q": 0.029817
+    },
+    {
+      "rank": 4,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_premium_reply:3",
+      "action": "add",
+      "target": "lf_spam_premium_reply",
+      "independent_delta_obj": 0.025961,
+      "independent_delta_q": 0.03125
+    },
+    {
+      "rank": 5,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_ack_ping:1",
+      "action": "add",
+      "target": "lf_ham_ack_ping",
+      "independent_delta_obj": 0.005475,
+      "independent_delta_q": 0.005734
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_chat:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_chat",
+      "paradigm": "structural",
+      "rationale": "私人闲聊口吻且无推广噪声，覆盖i'm/lor子簇",
+      "selected": true,
+      "atomic_delta_q": 0.066514,
+      "atomic_delta_obj": 0.066169,
+      "valid_hits": 59,
+      "valid_correct": 59,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 507,
+      "train_new_cov_hits": 493,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_ack_ping:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_ack_ping",
+      "paradigm": "pattern",
+      "rationale": "纯确认回复（ok/ok lor/yeah）短文本投ham",
+      "selected": true,
+      "atomic_delta_q": 0.005734,
+      "atomic_delta_obj": 0.005475,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 28,
+      "train_new_cov_hits": 22,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_plan_question:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_plan_question",
+      "paradigm": "structural",
+      "rationale": "问句含行程词且无数字推广，覆盖计划类ham",
+      "selected": true,
+      "atomic_delta_q": 0.029817,
+      "atomic_delta_obj": 0.029704,
+      "valid_hits": 26,
+      "valid_correct": 26,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 280,
+      "train_new_cov_hits": 273,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_premium_reply:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_premium_reply",
+      "paradigm": "pattern",
+      "rationale": "发送至短码+资费+退订+奖品，付费推广短信",
+      "selected": true,
+      "atomic_delta_q": 0.03125,
+      "atomic_delta_obj": 0.025961,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 40,
+      "train_new_cov_hits": 28,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_numeric_push:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_numeric_push",
+      "paradigm": "structural",
+      "rationale": "长数字串+推广动词，覆盖中奖/紧急兑现簇",
+      "selected": true,
+      "atomic_delta_q": 0.25,
+      "atomic_delta_obj": 0.244723,
+      "valid_hits": 49,
+      "valid_correct": 49,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 458,
+      "train_new_cov_hits": 309,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

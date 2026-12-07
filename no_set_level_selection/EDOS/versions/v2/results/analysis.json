@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补足not_sexist的URL/新闻与元讨论，及非脏词泛化贬损与短中性回应",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_not_sexist_url_report",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "带URL/链接且无辱称与女性负面泛化的报道型文本判0"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_demeaning_trait",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "性别词与nasty/miserable/stupid等贬义性状近距离共现判1"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_generalized_negative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "women/girls+系动词+负面谓语的群体泛化贬损，否定句弃权"
+    }
+  ]
+}

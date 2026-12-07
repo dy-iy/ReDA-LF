@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Set-Level Selection)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 新增3条性别歧视泛化/刻板/辱称规则，2条非歧视中性问答与报道规则；PrecisionSurgeon: 收紧贬损特质邻接与URL中性误报，泛化负面加协同/指示/否定守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sexist_degrading_female_noun",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖针对女性的辱称与污名化称谓"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_negative_women_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖泛化贬低女性群体，排除否定句"
+    },
+    {
+      "action": "modify",
+      "target": "lf_not_sexist_url_report",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "URL中性LF补充censored slurs、贬损与物化句弃权守卫"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_female_stereotype",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖女性刻板印象与角色贬低"
+    },
+    {
+      "action": "modify",
+      "target": "lf_sexist_generalized_negative",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "限定泛化主语，排除指示代词、协同并列和否定语境"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补强spam的社交引流/互换/长文推销，并补ham的怀旧年龄与情感记忆短评。",
+    "PrecisionSurgeon": "lf_video_opinion 删除候选+边界收紧；affection_balance 加推广/诱饵守卫"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_social_follow_funnel",
+      "paradigm": "pattern",
+      "rationale": "识别社交平台+关注/订阅/加我类引流话术。",
+      "code": "def lf_social_follow_funnel(text):\n    import re\n    t = text.lower()\n    cta = re.search(r'(?:\\b(?:follow|add)\\s+(?:me|us|my|our)\\b|\\bplease\\s+(?:follow|add|subscribe)\\b|\\bfollowers?\\s+please\\b|\\bfollow\\s+(?:back|for\\s+follow)\\b|\\bme\\s+segue\\b|\\bsegue\\s+(?:me|nos)\\b|\\bsiga\\b)', t)\n    platform = re.search(r'(?:facebook|instagram|insta|twitter|snapchat|tiktok|tumblr|pinterest|youtube|\\.com/|www\\.)', t)\n    if cta and platform:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sub4sub_exchange",
+      "paradigm": "pattern",
+      "rationale": "瞄准sub4sub、互关互赞等互换订阅垃圾。",
+      "code": "def lf_sub4sub_exchange(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:sub\\s*4\\s*sub|sub\\s*for\\s*sub|subscribe\\s*for\\s*subscribe|follow\\s*for\\s*follow|like\\s*for\\s*like|f4f|l4l|s4s|sub4sub)\\b', t):\n        return 1\n    if re.search(r'\\b(?:subscribe|sub|follow|like)\\s+back\\b', t) and re.search(r'\\b(?:please|pls|plz|me|my|you|your)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_long_solicitation_pitch",
+      "paradigm": "structural",
+      "rationale": "长文本+多推销词+自有频道/作品，覆盖长文求助式引流。",
+      "code": "def lf_long_solicitation_pitch(text):\n    import re\n    t = text.lower()\n    if len(t) < 120:\n        return -1\n    cues = ['please','appreciate','support','help me','check','subscribe','channel','music','covers','video','share','guys','thank','people','time','read']\n    score = sum(1 for w in cues if w in t)\n    has_self = re.search(r'\\b(?:i|me|my|our|we|us)\\b', t)\n    promo_focus = re.search(r'\\b(?:my|our)\\s+(?:channel|video|music|page|work|covers?)\\b|\\bcheck\\s+(?:out\\s+)?(?:my|our|this)\\b|\\bsupport\\s+(?:my|our|me)\\b', t)\n    if score >= 4 and has_self and promo_focus:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_age_nostalgia_years",
+      "paradigm": "pattern",
+      "rationale": "短评中X年/多年+old/ago/nostalgia，判为ham。",
+      "code": "def lf_age_nostalgia_years(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\byears?\\b', t):\n        return -1\n    if re.search(r'\\b(?:subscribe|channel|playlist|follow|link|http|www\\.|money|download)\\b', t):\n        return -1\n    if re.search(r'(?:\\b\\d{1,3}\\s+years?\\b|\\bmany\\s+years?\\b|\\bfew\\s+years?\\b)', t) and re.search(r'\\b(?:old|ago|since|soon|already|damn|wow|realized|realised|time|felt)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_emotional_memory_short",
+      "paradigm": "lexicon_balance",
+      "rationale": "短评含怀旧/童年/感动/深爱线索，排除推广后判ham。",
+      "code": "def lf_emotional_memory_short(text):\n    import re\n    t = text.lower()\n    if len(t) > 130:\n        return -1\n    if re.search(r'\\b(?:subscribe|channel|playlist|follow|link|http|www\\.|money|download|check\\s+out)\\b', t):\n        return -1\n    strong = ['memories','childhood','nostalgia','nostalgic','brings back','grew up','growing up','timeless','goosebumps','tears','miss this','miss you','love this','still love','favorite','favourite','classic']\n    mild = ['love','miss','beautiful','amazing','awesome','perfect','best','happy','sad','feeling','vibes','remember']\n    strong_hits = sum(1 for w in strong if w in t)\n    mild_hits = sum(1 for w in mild if w in t)\n    if strong_hits >= 1 or mild_hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "增加自推、投票、互动诱饵与刷屏守卫，保留观点覆盖",
+      "code": "def lf_video_opinion(text):\n    import re\n    text = text.lower()\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|sub\\s+me|sub4sub|check\\s+out|my\\s+channel|follow\\s+me|earn|prize|vote|voting|promo\\s+code|free\\s+gift|gift\\s+cards?|make\\s+money)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:like|share|comment)\\s+(?:this|my|the)\\s+(?:comment|video|post|channel)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"[!?]{5,}|\\b(\\w+)(?:\\s+\\1){2,}\\b\", text):\n        return ABSTAIN\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    if re.search(opinion, text) and re.search(subject, text):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q>0且边界过宽，删除可立即提分",
+      "code": ""
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_ham_affection_balance",
+      "paradigm": "surgery",
+      "rationale": "排除推广词、链接、长数字和互动诱饵，降低误判",
+      "code": "def lf_ham_affection_balance(text):\n    import re\n    t = text.lower()\n    if re.search(r\"https?://|www\\.|\\b[a-z0-9-]+\\s*(?:\\.|dot)\\s*(?:com|net|org)\\b|\\b(?:subscribe|check out|my channel|my video|my music|buy|sale|free download|free\\s+gift|gift\\s+cards?|vouchers?|promo\\s+code|sign\\s*up|wallet|earn|make\\s+money|invite|referral|visit|website|apps?)\\b\", t):\n        return -1\n    if re.search(r\"\\d{6,}\", t):\n        return -1\n    if re.search(r\"\\b(?:like|share|comment)\\s+(?:this|my|the)\\s+(?:comment|video|post|channel)\\b\", t):\n        return -1\n    if re.search(r\"[!?]{6,}|\\b(\\w+)(?:\\s+\\1){2,}\\b\", t):\n        return -1\n    pos = [\"love\",\"loved\",\"like\",\"liked\",\"nice\",\"beautiful\",\"amazing\",\"awesome\",\"best\",\"great\",\"perfect\",\"happy\",\"wonderful\",\"favorite\",\"favourite\",\"enjoy\",\"enjoying\",\"cool\",\"sweet\",\"gorgeous\",\"fantastic\",\"brilliant\",\"incredible\",\"lovely\",\"fun\"]\n    neg = [\"hate\",\"bad\",\"worst\",\"terrible\",\"boring\",\"awful\",\"dislike\",\"stupid\",\"annoying\",\"ugly\",\"sucks\",\"disappointed\",\"waste\",\"poor\"]\n    p = 0\n    n = 0\n    for w in pos:\n        p += len(re.findall(r\"\\b\" + w + r\"\\b\", t))\n    for w in neg:\n        n += len(re.findall(r\"\\b\" + w + r\"\\b\", t))\n    if p >= 1 and p - n >= 1 and p + n <= 6:\n        return 0\n    return -1\n"
+    }
+  ]
+}

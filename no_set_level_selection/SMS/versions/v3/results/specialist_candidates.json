@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻ham残差：情感词净分、多问句私人结构、道歉软化模式；另补URL推广与短码扣费两类spam。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_affection_net",
+      "paradigm": "lexicon_balance",
+      "rationale": "情感/亲昵词净分高且无促销词，覆盖ham亲昵簇。",
+      "code": "def lf_ham_affection_net(text):\n    t = text.lower()\n    import re\n    personal = ['love','miss','sweetie','babe','honey','darling','happy','smile','kiss','hug','dear','sweetheart','beautiful','cuddle','thinking of you','caring','friend']\n    promo = ['free','win','prize','ringtone','tones','www','http','click','download','subscribe','offer','txt','wap','voucher','cash','reward','gift','urgent','guaranteed']\n    p = sum(1 for w in personal if re.search(r'\\b' + re.escape(w) + r'\\b', t))\n    q = sum(1 for w in promo if re.search(r'\\b' + re.escape(w) + r'\\b', t))\n    if p >= 2 and q == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_multi_question_personal",
+      "paradigm": "structural",
+      "rationale": "多问句+人称代词且无URL/短码/促销，覆盖ham情感追问。",
+      "code": "def lf_ham_multi_question_personal(text):\n    t = text.lower()\n    if t.count('?') >= 2:\n        import re\n        if re.search(r'\\b(you|u|me|my|your|we|i)\\b', t) and not re.search(r'(www|http|\\.com|free|win|prize|ringtone|subscribe|\\b\\d{4,}\\b)', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_apology_personal",
+      "paradigm": "pattern",
+      "rationale": "道歉/软化词+第一二人称且无促销，覆盖ham歉疚闲聊。",
+      "code": "def lf_ham_apology_personal(text):\n    t = text.lower()\n    if any(w in t for w in ['sorry','apolog','my bad','forgive','didnt mean','my fault']):\n        import re\n        if re.search(r'\\b(i|me|my|you|u|we)\\b', t) and not re.search(r'(www|http|\\.com|free|win|prize|ringtone|subscribe|\\b\\d{4,}\\b)', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_url_promo",
+      "paradigm": "pattern",
+      "rationale": "URL搭配点击/下载/获奖/铃声等推广动词，识别引流spam。",
+      "code": "def lf_spam_url_promo(text):\n    t = text.lower()\n    import re\n    if re.search(r'(www\\.|http://|https://|\\.com\\b|\\.net\\b|\\.co\\.uk\\b)', t):\n        if re.search(r'\\b(click|log ?on|log ?into|download|free|win|prize|ringtone|tones|wallpaper|game|voucher|offer|surprise|awaiting|subscribe|visit)\\b', t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_shortcode_charge",
+      "paradigm": "structural",
+      "rationale": "发短信/回复到4-6位短码或出现扣费/订阅话术，识别收费spam。",
+      "code": "def lf_spam_shortcode_charge(text):\n    t = text.lower()\n    import re\n    if re.search(r'\\b(text|txt|send|reply|sms|wap|call)\\b[^.!?]{0,25}\\b\\d{4,6}\\b', t):\n        return 1\n    if re.search(r'(charges apply|per msg|per message|gprs|network charges|standard rates|premium rate|subscription charge|billed)', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

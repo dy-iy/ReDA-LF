@@ -1,0 +1,151 @@
+{
+  "selection_mode": "independent_top_b",
+  "parent_q": 0.433951,
+  "compiled_q": 0.435019,
+  "delta_q": 0.001068,
+  "parent_obj": 0.427462,
+  "compiled_obj": 0.428644,
+  "delta_obj": 0.001182,
+  "fold_mean": 0.435003,
+  "fold_std": 0.022138,
+  "train_conflict": 0.01681,
+  "passes_gate": false,
+  "n_raw_valid": 4,
+  "n_raw_invalid": 5,
+  "n_overfit_filtered": 0,
+  "n_selected": 1,
+  "selected_operations": [
+    {
+      "action": "modify",
+      "target": "lf_positive_return",
+      "source_agent": "PrecisionSurgeon",
+      "rationale": "排除used to/wanted to、推荐他家及负语境反讽，保留真实回归"
+    }
+  ],
+  "selection_trace": [
+    {
+      "rank": 1,
+      "event": "select_independent_top_b",
+      "candidate_id": "PrecisionSurgeon:modify:lf_positive_return:6",
+      "action": "modify",
+      "target": "lf_positive_return",
+      "independent_delta_obj": 0.001182,
+      "independent_delta_q": 0.001068
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "PrecisionSurgeon:modify:lf_lexpos_net:5",
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_lexpos_net",
+      "paradigm": "surgery",
+      "rationale": "加入强负判据与尾部负向守卫，收紧净正向阈值防混评误报",
+      "selected": false,
+      "atomic_delta_q": -0.019221,
+      "atomic_delta_obj": -0.018385,
+      "valid_hits": 813,
+      "valid_correct": 765,
+      "valid_wrong": 48,
+      "valid_precision": 0.941,
+      "train_hits": 6020,
+      "train_new_cov_hits": 39,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "PrecisionSurgeon:modify:lf_positive_return:6",
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_return",
+      "paradigm": "surgery",
+      "rationale": "排除used to/wanted to、推荐他家及负语境反讽，保留真实回归",
+      "selected": true,
+      "atomic_delta_q": 0.001068,
+      "atomic_delta_obj": 0.001182,
+      "valid_hits": 273,
+      "valid_correct": 261,
+      "valid_wrong": 12,
+      "valid_precision": 0.956,
+      "train_hits": 1451,
+      "train_new_cov_hits": 4,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "PrecisionSurgeon:modify:lf_neg_verdict_phrase:7",
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_verdict_phrase",
+      "paradigm": "surgery",
+      "rationale": "修正would recommend误匹配，排除as often与局部stay away",
+      "selected": false,
+      "atomic_delta_q": -0.000556,
+      "atomic_delta_obj": 1.1e-05,
+      "valid_hits": 287,
+      "valid_correct": 271,
+      "valid_wrong": 16,
+      "valid_precision": 0.9443,
+      "train_hits": 2285,
+      "train_new_cov_hits": 1,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "MicroRepair:modify:lf_lexpos_net:8",
+      "source_agent": "MicroRepair",
+      "action": "modify",
+      "target": "lf_lexpos_net",
+      "paradigm": "micro_repair",
+      "rationale": "加入期待落空、尾部否定与反讽短语守卫，并收紧正词计数语境",
+      "selected": false,
+      "atomic_delta_q": -0.025137,
+      "atomic_delta_obj": -0.024834,
+      "valid_hits": 758,
+      "valid_correct": 719,
+      "valid_wrong": 39,
+      "valid_precision": 0.9485,
+      "train_hits": 5575,
+      "train_new_cov_hits": 24,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_neg_lex_contrast:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_lex_contrast",
+      "error": "试跑异常：NameError: name 're' is not defined"
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_neg_service_failure:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_service_failure",
+      "error": "试跑异常：NameError: name 're' is not defined"
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_neg_disappoint_verdict:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_disappoint_verdict",
+      "error": "试跑异常：NameError: name 're' is not defined"
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_pos_lex_contrast:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_lex_contrast",
+      "error": "试跑异常：NameError: name 're' is not defined"
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_pos_endorse:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_endorse",
+      "error": "试跑异常：NameError: name 're' is not defined"
+    }
+  ]
+}

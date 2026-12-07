@@ -1,0 +1,213 @@
+{
+  "selection_mode": "independent_top_b",
+  "parent_q": 0.712228,
+  "compiled_q": 0.846259,
+  "delta_q": 0.134031,
+  "parent_obj": 0.704834,
+  "compiled_obj": 0.841085,
+  "delta_obj": 0.136251,
+  "fold_mean": 0.846177,
+  "fold_std": 0.01925,
+  "train_conflict": 0.00722,
+  "passes_gate": true,
+  "n_raw_valid": 6,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_short_casual_no_commercial",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "极短口语消息且无网址/数字/推广词，覆盖短确认类ham。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_ham_lexicon_balance_personal",
+      "source_agent": "PrecisionSurgeon",
+      "rationale": "增加090短码、p/msg、网址、订阅等通用垃圾守卫，命中即弃权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_casual_ack_short",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短消息含确认/关心词且无推广信号，覆盖ok/just/thanks类ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_adult_ring_cost",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "成人内容搭配ring/call/短码/收费，补spam付费诱导。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_casual_particles",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "lor/lah/da/gud等口语助词，覆盖方言化闲聊ham。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "rank": 1,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_short_casual_no_commercial:3",
+      "action": "add",
+      "target": "lf_ham_short_casual_no_commercial",
+      "independent_delta_obj": 0.076467,
+      "independent_delta_q": 0.074541
+    },
+    {
+      "rank": 2,
+      "event": "select_independent_top_b",
+      "candidate_id": "PrecisionSurgeon:modify:lf_ham_lexicon_balance_personal:5",
+      "action": "modify",
+      "target": "lf_ham_lexicon_balance_personal",
+      "independent_delta_obj": 0.033801,
+      "independent_delta_q": 0.03125
+    },
+    {
+      "rank": 3,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_ack_short:0",
+      "action": "add",
+      "target": "lf_ham_casual_ack_short",
+      "independent_delta_obj": 0.02066,
+      "independent_delta_q": 0.020642
+    },
+    {
+      "rank": 4,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_adult_ring_cost:4",
+      "action": "add",
+      "target": "lf_spam_adult_ring_cost",
+      "independent_delta_obj": 0.016769,
+      "independent_delta_q": 0.015625
+    },
+    {
+      "rank": 5,
+      "event": "select_independent_top_b",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_particles:2",
+      "action": "add",
+      "target": "lf_ham_casual_particles",
+      "independent_delta_obj": 0.016181,
+      "independent_delta_q": 0.014908
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_ack_short:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_casual_ack_short",
+      "paradigm": "structural",
+      "rationale": "短消息含确认/关心词且无推广信号，覆盖ok/just/thanks类ham。",
+      "selected": true,
+      "atomic_delta_q": 0.020642,
+      "atomic_delta_obj": 0.02066,
+      "valid_hits": 63,
+      "valid_correct": 63,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 564,
+      "train_new_cov_hits": 182,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_care_admonition:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_care_admonition",
+      "paradigm": "pattern",
+      "rationale": "take care/be careful及don't+动词的个人提醒，覆盖关怀类ham。",
+      "selected": false,
+      "atomic_delta_q": 0.004587,
+      "atomic_delta_obj": 0.005433,
+      "valid_hits": 6,
+      "valid_correct": 6,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 90,
+      "train_new_cov_hits": 30,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_casual_particles:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_casual_particles",
+      "paradigm": "lexicon_balance",
+      "rationale": "lor/lah/da/gud等口语助词，覆盖方言化闲聊ham。",
+      "selected": true,
+      "atomic_delta_q": 0.014908,
+      "atomic_delta_obj": 0.016181,
+      "valid_hits": 32,
+      "valid_correct": 32,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 266,
+      "train_new_cov_hits": 109,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_short_casual_no_commercial:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_short_casual_no_commercial",
+      "paradigm": "structural",
+      "rationale": "极短口语消息且无网址/数字/推广词，覆盖短确认类ham。",
+      "selected": true,
+      "atomic_delta_q": 0.074541,
+      "atomic_delta_obj": 0.076467,
+      "valid_hits": 157,
+      "valid_correct": 157,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 1435,
+      "train_new_cov_hits": 643,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_adult_ring_cost:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_adult_ring_cost",
+      "paradigm": "pattern",
+      "rationale": "成人内容搭配ring/call/短码/收费，补spam付费诱导。",
+      "selected": true,
+      "atomic_delta_q": 0.015625,
+      "atomic_delta_obj": 0.016769,
+      "valid_hits": 5,
+      "valid_correct": 5,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 64,
+      "train_new_cov_hits": 3,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "PrecisionSurgeon:modify:lf_ham_lexicon_balance_personal:5",
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_ham_lexicon_balance_personal",
+      "paradigm": "surgery",
+      "rationale": "增加090短码、p/msg、网址、订阅等通用垃圾守卫，命中即弃权。",
+      "selected": true,
+      "atomic_delta_q": 0.03125,
+      "atomic_delta_obj": 0.033801,
+      "valid_hits": 195,
+      "valid_correct": 195,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 1727,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补齐ham残差：占位符对话、社交计划、个人词平衡；补诱导介绍与媒体下载垃圾。",
+    "PrecisionSurgeon": "收紧 free 促销触发，排除私人空闲/回电语境；同时保留删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_placeholder_ltgt",
+      "paradigm": "structural",
+      "rationale": "含&lt;#&gt;占位符且无推广词的私人对话，投ham。",
+      "code": "def lf_ham_placeholder_ltgt(text):\n    import re\n    t = text.lower()\n    if '&lt;' in t and '&gt;' in t:\n        if re.search(r'www\\.|http|free|txt|reply|subscribe', t):\n            return -1\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_plan_social",
+      "paradigm": "pattern",
+      "rationale": "社交邀约与出行安排短语，排除推广词后投ham。",
+      "code": "def lf_ham_plan_social(text):\n    import re\n    t = text.lower()\n    if re.search(r'http|www\\.', t):\n        return -1\n    if re.search(r'\\b(free|win|won|prize|cash|claim|txt|text|reply|subscribe|ringtone|download|click|premium|urgent)\\b', t):\n        return -1\n    pats = [r'\\bstill on\\b', r'\\bcome by\\b', r'\\bcome over\\b', r'\\bsee you\\b', r'\\bmeet (up|you|me)\\b', r'\\bpick (you|me) up\\b', r'\\bon my way\\b', r'\\bwhat time\\b', r'\\bare you (coming|going)\\b', r'\\bwe (should|can|could|going to)\\b', r'\\bdo you want to\\b', r'\\bhow about\\b']\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_lexicon_balance_personal",
+      "paradigm": "lexicon_balance",
+      "rationale": "个人对话词净分明显高于推广词，投ham。",
+      "code": "def lf_ham_lexicon_balance_personal(text):\n    import re\n    t = ' ' + text.lower() + ' '\n    personal = [' i ', ' me ', ' my ', ' you ', ' your ', ' u ', ' we ', ' our ', ' us ', ' know ', ' got ', ' come ', ' going ', ' wanna ', ' gonna ', ' ok ', ' yeah ', ' hey ', ' thanks ', ' sorry ', ' lol ', ' haha ', ' tonight ', ' tomorrow ', ' later ', ' home ', ' work ', ' mum ', ' dad ', ' friend ', ' good ', ' nice ', ' love ', ' miss ']\n    promo = [' free ', ' win ', ' won ', ' prize ', ' cash ', ' claim ', ' call ', ' text ', ' txt ', ' reply ', ' send ', ' click ', ' http ', ' www.', '.com', ' offer ', ' deal ', ' buy ', ' order ', ' ringtone ', ' download ', ' premium ', ' urgent ', ' guaranteed ', ' bonus ', ' promo ', ' charge ', ' billed ']\n    score = 0\n    hits = 0\n    for w in personal:\n        c = t.count(w)\n        if c:\n            score += c\n            hits += c\n    for w in promo:\n        c = t.count(w)\n        if c:\n            score -= 2 * c\n    if hits >= 2 and score > 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_fake_intro",
+      "paradigm": "pattern",
+      "rationale": "猜猜我是谁、求看主页等诱导性自我介绍，投spam。",
+      "code": "def lf_spam_fake_intro(text):\n    import re\n    t = text.lower()\n    pats = [r'guess who', r'first time i (created|made|set up)', r'want to be your friend', r'read all i wrote', r'waiting for your (opinions|reply|response)', r'created a web page', r'check out my (page|profile|site)']\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_media_download",
+      "paradigm": "pattern",
+      "rationale": "铃声/图片/游戏等媒体内容搭配获取动作，投spam。",
+      "code": "def lf_spam_media_download(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(ringtone|wallpaper|logo|game|poly|download|tone|pic|picture|video|animation|screensaver)\\b', t):\n        return -1\n    if re.search(r'\\b(free|reply|text|send|click|get|order|buy|premium|exclusive|hot|new)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_free_offer",
+      "paradigm": "surgery",
+      "rationale": "加入私人空闲守卫，仅保留促销/领取/下载等通用语境",
+      "code": "def lf_free_offer(text):\n    t = text.lower()\n    if \"free\" not in t:\n        return ABSTAIN\n    personal = (\"are you free\", \"you free\", \"once you free\", \"once you're free\", \"when you are free\", \"when you're free\", \"if you are free\", \"if you're free\", \"free now\", \"free to talk\", \"free to chat\", \"free to call\", \"free time\", \"i'm free\", \"i am free\", \"we are free\", \"free after\", \"free basically\", \"call me once\", \"call me when\", \"call when you\", \"call if you\")\n    for p in personal:\n        if p in t:\n            return ABSTAIN\n    promo = (\"free entry\", \"free gift\", \"free trial\", \"free ringtone\", \"free download\", \"free membership\", \"free subscription\", \"free voucher\", \"free sample\", \"free minutes\", \"free texts\", \"free msg\", \"free competition\", \"free prize\", \"free offer\", \"claim your free\", \"get your free\", \"get free\", \"free bonus\", \"free reward\")\n    for p in promo:\n        if p in t:\n            return SPAM\n    if \"call\" in t or \"txt\" in t or \"text\" in t:\n        action = (\"claim\", \"win\", \"won\", \"prize\", \"offer\", \"trial\", \"download\", \"subscribe\", \"subscription\", \"voucher\", \"ringtone\", \"entry\", \"competition\", \"award\", \"gift\", \"bonus\", \"reward\", \"promo\", \"promotion\", \"exclusive\", \"limited\")\n        for a in action:\n            if a in t:\n                return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "delete",
+      "target": "lf_free_offer",
+      "paradigm": "surgery",
+      "rationale": "删除收益为正且易误伤私人空闲/回电，直接删除候选",
+      "code": ""
+    }
+  ]
+}
