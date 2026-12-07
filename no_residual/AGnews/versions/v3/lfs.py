@@ -1,0 +1,195 @@
+"""AGnews 冷启动文本规则；不读取任何金标或已有弱标签，未命中时弃权。"""
+
+ABSTAIN = -1
+
+
+def lf_world_politics(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:president|prime minister|parliament|elections?|diplomats?|united nations)\\b', text):
+        return 0
+    return ABSTAIN
+
+
+def lf_world_conflict(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:troops|insurgents|ceasefire|peace talks|suicide bomb|militants|hostages)\\b', text):
+        return 0
+    return ABSTAIN
+
+
+def lf_sports_competition(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:olympic|olympics|grand slam|world cup|championship|tournament|playoffs)\\b', text):
+        return 1
+    return ABSTAIN
+
+
+def lf_sports_results(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:soccer|baseball|basketball|tennis|touchdown|quarterback|striker|home run)\\b', text):
+        return 1
+    return ABSTAIN
+
+
+def lf_business_earnings(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:quarterly (?:profit|earnings|revenue)|net (?:profit|income)|stock market|share price|wall street)\\b', text):
+        return 2
+    return ABSTAIN
+
+
+def lf_business_economy(text):
+    import re
+    text = text.lower()
+    if re.search('\\b(?:interest rates?|federal reserve|inflation|trade deficit|crude oil|unemployment|merger|acquisition)\\b', text):
+        return 2
+    return ABSTAIN
+
+
+def lf_technology_computing(text):
+    import re
+    low = text.lower()
+    toks = re.findall(r'[a-z]+', low)
+    if len(toks) < 5:
+        return -1
+    strong = {'software','internet','cybersecurity','microchip','microprocessor','semiconductor','semiconductors'}
+    weak = {'computer','computers','computing','technology','technologies','digital','online','network','networks','wireless','chip','chips','linux','server','servers'}
+    biz = {'share','shares','stock','stocks','market','markets','profit','profits','revenue','revenues','sales','earnings','trade','merger','acquisition','investor','investors','bank','banking','loan','loans','debt','bankruptcy','financial','economy','economic','inflation','currency','dollar','dollars','euro','company','companies','corp','corporation','inc','ltd','firm','business','retail','retailer','stores','store'}
+    st = sum(1 for t in toks if t in strong)
+    if re.search(r'\b(?:operating system|search engine)\b', low):
+        st += 1
+    wt = sum(1 for t in toks if t in weak)
+    b = sum(1 for t in toks if t in biz)
+    total = st + wt
+    if total == 0:
+        return -1
+    if b >= 2 and total <= 1:
+        return -1
+    if b >= 3 and st == 0:
+        return -1
+    if st >= 1 or wt >= 2:
+        return 3
+    return -1
+
+
+def lf_technology_science(text):
+    import re
+    t = text.lower()
+    if re.search(r'\b(?:nasa|spacecraft|mars rover|genome|stem cells?|astronomers?|telescope|particle accelerator|dna|fossil|quantum|nuclear reactor)\b', t):
+        return 3
+    if re.search(r'\bsatellite\b', t):
+        if re.search(r'\b(?:space|orbit|launch|nasa|astronomers?|telescope|planet|moon|mars|earth observation|communications satellite)\b', t) and not re.search(r'\b(?:radio|tv|television|venture|shares?|stocks?|company|ceo|investors?|media)\b', t):
+            return 3
+    if re.search(r'\b(?:scientists?|researchers?)\b', t):
+        if re.search(r'\b(?:study|studies|research|experiment|discovered|found|published|journal|university|laboratory|genetic|dna|species|fossil|climate|physics|biology|chemistry)\b', t) and not re.search(r'\b(?:election|campaign|president|administration|policy|hostages?|killed|military|business|company|shares?|stocks?|ceo|investors?)\b', t):
+            return 3
+    return ABSTAIN
+
+
+
+
+def lf_business_finance_energy(text):
+    import re
+    low = text.lower()
+    toks = re.findall(r'[a-z]+', low)
+    if len(toks) < 5:
+        return -1
+    biz = {'share','shares','stock','stocks','market','markets','profit','profits','revenue','revenues','sales','earnings','merger','acquisition','investor','investors','bank','banking','loan','loans','debt','bankruptcy','financial','economy','economic','inflation','currency','dollar','dollars','euro','oil','gas','energy','buyout','ipo','dividend','bond','fund','funds','investment','investments','trade','export','exports','import','imports','retail','consumer','company','companies','corp','corporation','firm','business'}
+    sports = {'team','teams','coach','player','players','game','games','match','season','league','tournament','championship','scored','score','touchdown','inning','boxing','tennis','golf','nba','nfl','mlb','nhl'}
+    tech = {'computer','software','internet','online','digital','wireless','phone','camera','chip','processor','console','gadget','dvd','download','website','network','satellite','technology'}
+    b = sum(1 for t in toks if t in biz)
+    s = sum(1 for t in toks if t in sports)
+    h = sum(1 for t in toks if t in tech)
+    if b >= 2 and b > s + 1 and (b >= 3 or h <= 1):
+        return 2
+    return -1
+
+def lf_world_diplomacy_institutions(text):
+    import re
+    low = text.lower()
+    toks = re.findall(r'[a-z]+', low)
+    if len(toks) < 6:
+        return -1
+    world = {'united','nations','un','nato','eu','european','union','summit','treaty','diplomatic','diplomacy','ambassador','ambassadors','embassy','embassies','sanctions','ceasefire','peacekeeping','resolution','security','council','foreign','minister','ministers','secretary','president','prime','government','governments','election','elections','vote','parliament','leaders','international','global','terror','terrorism','troops','military','war','conflict','attack','attacks','killed','bomb','bombing','violence','peace','israel','israeli','palestinian','iraq','afghanistan','bosnia'}
+    business = {'sale','sold','buy','acquire','merger','earnings','profit','revenue','investor','investors','stock','shares','bank','loan','debt','company','corp','inc','ltd','market','oil','gas'}
+    sports = {'team','coach','player','players','match','game','league','season','tournament','boxing','tennis','golf','nba','nfl','mlb','nhl','fifa','goals','touchdown'}
+    w = sum(1 for t in toks if t in world)
+    b = sum(1 for t in toks if t in business)
+    s = sum(1 for t in toks if t in sports)
+    strong = any(x in toks for x in ('nations','nato','summit','treaty','diplomatic','embassy','sanctions','peacekeeping','foreign','election','parliament','military','troops','terror','terrorism'))
+    if w >= 2 and w > b + s and (w >= 3 or strong):
+        return 0
+    return -1
+
+def lf_tech_consumer_electronics(text):
+    import re
+    low = text.lower()
+    toks = re.findall(r'[a-z]+', low)
+    if len(toks) < 5:
+        return -1
+    tech = {'phone','phones','cellphone','mobile','camera','cameras','digital','dvd','cd','mp3','gadget','gadgets','device','devices','player','television','tv','video','music','download','downloads','software','computer','computers','laptop','laptops','chip','chips','processor','console','consoles','gaming','internet','online','website','websites','wireless','broadband','battery','screen','display','memory','storage','drive','printer','review','format','usb','blog','email'}
+    business = {'sale','sold','buy','acquire','merger','earnings','profit','revenue','investor','investors','stock','shares','bank','loan','debt','company','corp','inc','ltd'}
+    sports = {'team','coach','player','players','match','game','league','season','tournament','boxing','tennis','golf','nba','nfl','mlb','nhl','fifa','goals','touchdown'}
+    t = sum(1 for x in toks if x in tech)
+    b = sum(1 for x in toks if x in business)
+    s = sum(1 for x in toks if x in sports)
+    if t >= 2 and t > s and (b <= 1 or t >= 3):
+        return 3
+    if 'review' in low and t >= 1:
+        return 3
+    return -1
+
+def lf_business_deal_company_suffix(text):
+    import re
+    low = text.lower()
+    toks = re.findall(r'[a-z]+', low)
+    if not toks:
+        return -1
+    has_org = any(t in {'corp','inc','ltd','plc','co','company','firm','holdings','industries','airlines','airways','bank','oil','telecom'} for t in toks)
+    deal = any(t in {'sale','sold','buy','buys','bought','acquire','acquires','acquisition','merger','merge','merges','deal','stake','shares','investors','investor','bankruptcy','creditors','lenders','suppliers','bid','buyout','takeover','partnership'} for t in toks)
+    if has_org and deal:
+        return 2
+    return -1
+
+
+
+def lf_sports_leagues_teams(text):
+    import re
+    t = text.lower()
+    league = re.compile(r"\b(nfl|nba|mlb|nhl|ncaa|premier league|serie a|la liga|bundesliga|champions league|world cup|grand prix|super bowl|stanley cup|world series|ryder cup|wimbledon|fa cup|six nations|tour de france|formula one|major league soccer|mls)\b")
+    team = re.compile(r"\b(manchester united|manchester city|arsenal|chelsea|liverpool|real madrid|barcelona|juventus|ac milan|bayern munich|yankees|red sox|lakers|celtics|patriots|cowboys|packers|steelers|eagles|knicks|maple leafs|canadiens|dodgers|raiders|49ers)\b")
+    ctx = re.compile(r"\b(coach|game|match|season|team|player|play|win|loss|score|final|league|tournament|championship|cup|race)\b")
+    if league.search(t):
+        return 1
+    if team.search(t) and ctx.search(t):
+        return 1
+    return -1
+
+def lf_sports_roles_moves(text):
+    import re
+    t = text.lower()
+    strong = re.compile(r"\b(quarterback|running back|wide receiver|linebacker|pitcher|shortstop|goaltender|defenseman|point guard|shooting guard|striker|midfielder|goalkeeper|wicketkeeper|jockey|umpire|referee|sprinter)\b")
+    move = re.compile(r"\b(free agent|traded to|trade deadline|first-round pick|draft pick|waiver wire|contract extension|injured reserve|out for the season|title bout|title fight)\b")
+    if strong.search(t) or move.search(t):
+        return 1
+    return -1
+
+def lf_sports_match_narrative(text):
+    import re
+    t = text.lower()
+    strong = re.compile(r"\b(touchdown|extra innings|wicket|hat-trick|hat trick|home run|three-pointer|shutout|overtime|playoff berth|championship game|grand slam|match point|set point|penalty kick|free kick|offside|innings|power play|batting order)\b")
+    weak = re.compile(r"\b(defeated|routed|trounced|clinched|playoffs?|tournament|season opener|rookie|roster|injured reserve|disabled list|striker|midfielder|winger|goalkeeper|pitcher|jockey|welterweight|bantamweight|qualifying|pole position)\b")
+    s = len(set(strong.findall(t)))
+    w = len(set(weak.findall(t)))
+    if s >= 1:
+        return 1
+    if w >= 2:
+        return 1
+    return -1
+
+LFS = [lf_world_politics, lf_world_conflict, lf_sports_competition, lf_sports_results, lf_business_earnings, lf_business_economy, lf_technology_computing, lf_technology_science, lf_business_finance_energy, lf_world_diplomacy_institutions, lf_tech_consumer_electronics, lf_business_deal_company_suffix, lf_sports_leagues_teams, lf_sports_roles_moves, lf_sports_match_narrative]

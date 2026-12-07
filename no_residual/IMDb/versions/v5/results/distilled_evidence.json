@@ -1,0 +1,834 @@
+{
+  "distiller_enabled": true,
+  "residual_guidance_enabled": false,
+  "sampling_mode": "random_full_dataset_by_class",
+  "sample_budget": {
+    "valid_per_class_cap": 9,
+    "valid_total_sampled": 18,
+    "train_total_sampled": 4,
+    "max_chars": 420
+  },
+  "is_cjk": false,
+  "is_long_text": true,
+  "avg_chars": 1293.7,
+  "parent_q": 0.3688,
+  "priority_target_classes": [
+    "1:Positive",
+    "0:Negative"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_neg_boredom_dull_lexicon",
+    "lf_positive_recommendation",
+    "lf_pos_net_tail_positive"
+  ],
+  "synthesizer_payload": {
+    "version": "v4",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": true,
+      "avg_chars": 1293.7,
+      "n_valid": 2500,
+      "n_train": 20000,
+      "train_uncovered_count": 10149,
+      "valid_abstained_count": 1312
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.3688,
+      "valid_coverage": 0.4752,
+      "valid_covered_acc": 0.888,
+      "train_lf_coverage": 0.4925,
+      "train_conflict_rate": 0.0263
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "Negative",
+        "support": 1250,
+        "correct": 608,
+        "wrong": 50,
+        "abstain": 592,
+        "recall": 0.4864,
+        "net_q": 0.4464,
+        "per_sample_q_gain": 0.0004
+      },
+      {
+        "class_id": 1,
+        "class_title": "Positive",
+        "support": 1250,
+        "correct": 447,
+        "wrong": 83,
+        "abstain": 720,
+        "recall": 0.3576,
+        "net_q": 0.2912,
+        "per_sample_q_gain": 0.0004
+      }
+    ],
+    "priority_target_classes": [
+      "1:Positive",
+      "0:Negative"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_positive_strong_review",
+        "valid_votes": 34,
+        "valid_acc": 0.824,
+        "train_cov": 0.0161,
+        "train_conflict": 0.0017,
+        "valid_vote_classes": {
+          "1:Positive": 34
+        }
+      },
+      {
+        "name": "lf_positive_recommendation",
+        "valid_votes": 125,
+        "valid_acc": 0.776,
+        "train_cov": 0.0532,
+        "train_conflict": 0.0076,
+        "valid_vote_classes": {
+          "1:Positive": 125
+        }
+      },
+      {
+        "name": "lf_positive_enjoyment",
+        "valid_votes": 23,
+        "valid_acc": 0.87,
+        "train_cov": 0.0099,
+        "train_conflict": 0.0012,
+        "valid_vote_classes": {
+          "1:Positive": 23
+        }
+      },
+      {
+        "name": "lf_negative_strong_review",
+        "valid_votes": 60,
+        "valid_acc": 1.0,
+        "train_cov": 0.0225,
+        "train_conflict": 0.0014,
+        "valid_vote_classes": {
+          "0:Negative": 60
+        }
+      },
+      {
+        "name": "lf_negative_waste",
+        "valid_votes": 104,
+        "valid_acc": 0.942,
+        "train_cov": 0.0396,
+        "train_conflict": 0.0027,
+        "valid_vote_classes": {
+          "0:Negative": 104
+        }
+      },
+      {
+        "name": "lf_negative_recommendation",
+        "valid_votes": 17,
+        "valid_acc": 0.882,
+        "train_cov": 0.0088,
+        "train_conflict": 0.0009,
+        "valid_vote_classes": {
+          "0:Negative": 17
+        }
+      },
+      {
+        "name": "lf_contrast_tail_verdict",
+        "valid_votes": 543,
+        "valid_acc": 0.878,
+        "train_cov": 0.2065,
+        "train_conflict": 0.0117,
+        "valid_vote_classes": {
+          "0:Negative": 341,
+          "1:Positive": 202
+        }
+      },
+      {
+        "name": "lf_neg_verdict_lexicon",
+        "valid_votes": 262,
+        "valid_acc": 0.897,
+        "train_cov": 0.0999,
+        "train_conflict": 0.0088,
+        "valid_vote_classes": {
+          "0:Negative": 262
+        }
+      },
+      {
+        "name": "lf_net_polarity_tail_weight",
+        "valid_votes": 203,
+        "valid_acc": 0.975,
+        "train_cov": 0.0774,
+        "train_conflict": 0.0042,
+        "valid_vote_classes": {
+          "0:Negative": 147,
+          "1:Positive": 56
+        }
+      },
+      {
+        "name": "lf_pos_affection_rewatch",
+        "valid_votes": 74,
+        "valid_acc": 0.932,
+        "train_cov": 0.0319,
+        "train_conflict": 0.004,
+        "valid_vote_classes": {
+          "1:Positive": 74
+        }
+      },
+      {
+        "name": "lf_pos_quality_praise_guard",
+        "valid_votes": 246,
+        "valid_acc": 0.902,
+        "train_cov": 0.0988,
+        "train_conflict": 0.0094,
+        "valid_vote_classes": {
+          "1:Positive": 246
+        }
+      },
+      {
+        "name": "lf_neg_hyperbolic_dismissal",
+        "valid_votes": 233,
+        "valid_acc": 0.918,
+        "train_cov": 0.093,
+        "train_conflict": 0.0046,
+        "valid_vote_classes": {
+          "0:Negative": 233
+        }
+      },
+      {
+        "name": "lf_neg_boredom_dull_lexicon",
+        "valid_votes": 202,
+        "valid_acc": 0.797,
+        "train_cov": 0.0741,
+        "train_conflict": 0.0107,
+        "valid_vote_classes": {
+          "0:Negative": 202
+        }
+      },
+      {
+        "name": "lf_pos_rewatch_endorse_phrase",
+        "valid_votes": 35,
+        "valid_acc": 0.8,
+        "train_cov": 0.0155,
+        "train_conflict": 0.0024,
+        "valid_vote_classes": {
+          "1:Positive": 35
+        }
+      },
+      {
+        "name": "lf_pos_net_tail_positive",
+        "valid_votes": 106,
+        "valid_acc": 0.934,
+        "train_cov": 0.0464,
+        "train_conflict": 0.0024,
+        "valid_vote_classes": {
+          "1:Positive": 106
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:Negative": [
+        {
+          "cluster_id": 0,
+          "size": 1250,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "imdb_valid_20694",
+              "text": "i have anticipated the various sci fi and thriller type movies this summer but was so disappointed about this particular film while so [...] film was the soundtrack this is one of those budding star films which they later regret doing in retrospect i wouldn t even rent this one let alone pay more than to see",
+              "gold": 0,
+              "votes": {
+                "lf_neg_hyperbolic_dismissal": 0
+              }
+            },
+            {
+              "id": "imdb_valid_21758",
+              "text": "i am working my way through the chilling classics movie pack collection and the witches mountain el monte de las brujas is something l [...] the characters were unsympathetic the best scene is the beginning with an exasperated woman that is driven to burning [...] ve on any level the music was too intrusive the lighting was very dark so that some scenes are almost completely black it really is barely watchable what more can i say",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_22376",
+              "text": "going into a movie like i this i was expecting absolutely nothing entertaining except for a whorde of kills what i got was even less c [...] van off a cliff into the moon not the best ending i ve seen but it was original it was a slow paced boring movie tha [...] t really had no redeeming quality except when harry went apeshyt on the church goers there was hardly any gore and even the sex scenes were toned down too boring out of",
+              "gold": 0,
+              "votes": {
+                "lf_negative_strong_review": 0,
+                "lf_contrast_tail_verdict": 0,
+                "lf_neg_verdict_lexicon": 0,
+                "lf_neg_boredom_dull_lexicon": 0
+              }
+            },
+            {
+              "id": "imdb_valid_20540",
+              "text": "i remember watching this movie when i was young but could not recall the title to it then going through horror movies i find it and th [...] insect attack film with fewer notable stars in it it is also somewhat boring too as it has that television vibe to it [...] oard tubes to breath through in the end though like most television movies this movie is very tame and not very scary in the least unless you panic at the sight of ants",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_20434",
+              "text": "when i saw this film on fearnet i thought it would be a scary movie apparently it wasn t i have no clue how this movie was allowed to [...] ing is wonderful from all the actors i hated the story the story was stupid the movie starts out with a man with a scr [...] the acting from demi moore and michael biehn and everybody else is excellent that s about all there is i give this movie stars out of good acting with a lot of nonsense",
+              "gold": 0,
+              "votes": {
+                "lf_neg_verdict_lexicon": 0,
+                "lf_pos_quality_praise_guard": 1
+              }
+            },
+            {
+              "id": "imdb_valid_21916",
+              "text": "i almost burst into tears watching this movie not from laughing but from the memories of a great rodney dangerfield movie candyshack w [...] le the movie easy money had him at his best and back to school is by far an s classic masterpiece then there was ladyb [...] oo old and way too slow we can see his jokes coming from miles and the film turns way too pc which thanks to the horrible s the s and s rodney just doesn t work anymore",
+              "gold": 0,
+              "votes": {
+                "lf_contrast_tail_verdict": 0,
+                "lf_neg_boredom_dull_lexicon": 0
+              }
+            },
+            {
+              "id": "imdb_valid_21622",
+              "text": "the acting was horrible and they got both of the sports wrongggg not only did they get the figure skating rules wrong but also they ru [...] e it gave people the idea that we suck although i must mention that it is difficult to transition between the sports b [...] c that she would get a hockey scholarship when she figure skates that really made me angry that scholarship would normally be used to someone who could benefit the team",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_21314",
+              "text": "salvage out of groundhog day meets a christian coalition horror film okay maybe it s not that bad but it is close claire played by ali [...] ch honestly would have made more sense but instead got one of those too obvious by half surprise endings think the vil [...] t roots both too clever by half and not nearly clever enough salvage keeps your interest if only to see how they are going to fix this mess problem is they really don t",
+              "gold": 0,
+              "votes": {
+                "lf_contrast_tail_verdict": 0
+              }
+            },
+            {
+              "id": "imdb_valid_20796",
+              "text": "contains spoilers i did not like this movie at all i found it amazingly boring and rather superficially made irrespective of the impor [...] e can be mutilated for the sake of our loved ones how much do we have to be involved in the political life and the soc [...] that tomas types are going to like it and tereza ones are going to hate it if this is the case i strongly doubt it though then my comment should be revised drastically",
+              "gold": 0,
+              "votes": {
+                "lf_pos_quality_praise_guard": 1,
+                "lf_neg_boredom_dull_lexicon": 0
+              }
+            }
+          ]
+        }
+      ],
+      "1:Positive": [
+        {
+          "cluster_id": 0,
+          "size": 1250,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "imdb_valid_21985",
+              "text": "a masterpiece to be recorded in the books and never forgotten a classic in time simply a must see a solid worth while very entertainin [...] g piece a good movie but there are some uneven elements or noticeable flaws may still be considered good in areas but [...] ing kalifornia a rating but the dark feelings that it stirs are too potent and depressing to raise it i do believe that everyone should see this movie though i truly do",
+              "gold": 1,
+              "votes": {
+                "lf_positive_recommendation": 1,
+                "lf_pos_quality_praise_guard": 1,
+                "lf_pos_net_tail_positive": 1
+              }
+            },
+            {
+              "id": "imdb_valid_21061",
+              "text": "it s hard to tell you more about this film without spoiling it i enjoyed it because i wasn t expecting what i was seeing but an ordina [...] een someone mentioning les diaboliques but closer to georges franju s les yeux sans visage e [...] yes without a face the godfather of dr phibes and more a gem i am just afraid they will blow this into a hollywood remake like they did with nighwatch and the vanishing",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_20391",
+              "text": "welcome to oakland where the dead come out to play and even the boys in da hood can t stop them this low budget direct to video produc [...] s kid brother jermaine brandon daniels but the teenager bored by macaroni and cheese dinners in their tract house woul [...] here the result is promising if not exactly exhilarating they are learning their craft and unlike lewis and wood who never got any better their next may be one to watch",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_22301",
+              "text": "this film enhanced my opinion of errol flynn while flynn is of course best known for his savoir faire and sprezzatura to throw in a co [...] nerve to match the supporting cast is excellent everyone seems well chosen for their roles the story moves briskly an [...] ithful to history i also really liked the great depictions of s san francisco all in all there s little not to like about this film very well worth the time to watch it",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_21001",
+              "text": "clint eastwood has definitely produced better movies than this but this one does not embarrass him dirty harry catches everyone s atte [...] him he is cool because he is dirty is great because he kills without much thinking is perfect because he gets the bul [...] far too obvious from the beginning it is not a movie that is going to make you sit at a place without moving also there are too many people far dirtier than dirty harry",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_21129",
+              "text": "i suppose the ultimate curse of attending the toronto film festival is your release date time table get messed up quite frankly i m ju [...] at the press book in toronto called it though not as violent dry or british as shaun of the dead fido remains true to [...] t tolerate zombies small children and loads of deadpan satire fido s the film for you if that s not the case well you know the drill just hit em square between the eyes",
+              "gold": 1,
+              "votes": {
+                "lf_neg_hyperbolic_dismissal": 0
+              }
+            },
+            {
+              "id": "imdb_valid_21133",
+              "text": "those french and those germans sure have a long history of not liking each other it is interesting to note that kamerdaschaft or comra [...] ance being a casualty of his ambitions but these are times of sereneness compared to the future a group of miners at t [...] eckons the point of this story supposedly based on a real event the movie does the events proudly with directness and terseness smetimes that s what a movie needs to be",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_22439",
+              "text": "the hanson brothers andy apparently has his act together and hank clearly doesn t have his act together need money andy comes up with [...] confusing events spiral out of control but the film never does the writing from first timer kelly masterson directing [...] ny categories this is award caliber stuff though maybe films like the departed and no country squeezed this one out of the limelight if you liked those you ll like this",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_22381",
+              "text": "splendid film that in just eight minutes displays an unusual genre mix mystery thriller musical briefly we are allowed to tell about t [...] nsity of a short poem almost a haiku spain land of quick poetry in b w remember the early bu uel a must see for reassuring our belief in young cinema outside the states",
+              "gold": 1,
+              "votes": {
+                "lf_positive_recommendation": 1,
+                "lf_pos_affection_rewatch": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 20000,
+        "sampling": "random_full_train",
+        "top_terms": [],
+        "examples": [
+          {
+            "id": "imdb_train_2296",
+            "text": "the latest rumor going around is that vh is starting casting calls for i love new york mid so does this mean budah or tailor made dump [...] t new york will be specially featured on flavor of love hopefully this was not too much of a spoiler for the ending of i love new york i m just stating the latest rumor"
+          },
+          {
+            "id": "imdb_train_8533",
+            "text": "the people who are bad mouthing this film are those who don t understand film to begin with these are the people who love movie blockb [...] and adverse to any movie that doesn t star leonardo dicaprio wilder napalm is a neat little film that may seem quirky [...] rts of little intricacies like this inside the movie and while it may look like a flop on the outside the real student of film will notice how good this movie really is"
+          },
+          {
+            "id": "imdb_train_15668",
+            "text": "ivan valeri nikolayev is a bitter cynical journalist who investigates the unexplained he travels to this small town where it s said th [...] d this woman who i guess was the witch but i am not entirely sure ivan is now being pursued by her spirit or something [...] well the voice over actor for ivan made the movie more comical than terrorizing because it is so high pitched and whiny you won t miss much by missing out on this film"
+          },
+          {
+            "id": "imdb_train_5871",
+            "text": "bizarre trippy forget about a story and full steam ahead low budget sci fi about the williams family living in the california desert t [...] d to resist it s a short and sweet minutes diversion and a decent credit for director john bud cardos of kingdom of the spiders fame and executive producer charles band"
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {},
+    "overfit_warning_terms": {},
+    "structural_profile_by_class": {
+      "0:Negative": {
+        "n_samples": 1250,
+        "avg_chars": 1278.5,
+        "p90_chars": 2464,
+        "rate_exclaim": 0.0,
+        "rate_question": 0.0,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.0,
+        "rate_quotes": 0.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.902
+      },
+      "1:Positive": {
+        "n_samples": 1250,
+        "avg_chars": 1308.8,
+        "p90_chars": 2653,
+        "rate_exclaim": 0.0,
+        "rate_question": 0.0,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.0,
+        "rate_quotes": 0.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.846
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v4",
+    "parent_valid_q": 0.3688,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 15,
+    "existing_lf_names": [
+      "lf_positive_strong_review",
+      "lf_positive_recommendation",
+      "lf_positive_enjoyment",
+      "lf_negative_strong_review",
+      "lf_negative_waste",
+      "lf_negative_recommendation",
+      "lf_contrast_tail_verdict",
+      "lf_neg_verdict_lexicon",
+      "lf_net_polarity_tail_weight",
+      "lf_pos_affection_rewatch",
+      "lf_pos_quality_praise_guard",
+      "lf_neg_hyperbolic_dismissal",
+      "lf_neg_boredom_dull_lexicon",
+      "lf_pos_rewatch_endorse_phrase",
+      "lf_pos_net_tail_positive"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_neg_boredom_dull_lexicon",
+        "stats": {
+          "valid_votes": 202,
+          "valid_wrong": 41,
+          "valid_precision": 0.797,
+          "train_coverage": 0.0741,
+          "train_conflict_rate": 0.0107,
+          "delete_delta_q": -0.008
+        },
+        "source_code": "def lf_neg_boredom_dull_lexicon(text):\n    t = text.lower()\n    cut = int(len(t) * 0.6)\n    tail = t[cut:]\n    bore = [\"boring\",\"bored\",\"dull\",\"tedious\",\"slow paced\",\"slow pace\",\"very slow\",\"too slow\",\"drags\",\"dragged\",\"dragging\",\"put you to sleep\",\"put me to sleep\",\"cure for insomnia\",\"fell asleep\",\"checking my watch\",\"checked my watch\",\"nothing happens\",\"goes nowhere\",\"no plot\",\"plotless\",\"repetitive\"]\n    fun = [\"entertaining\",\"enjoyable\",\"gripping\",\"engaging\",\"exciting\",\"hilarious\",\"charming\",\"delightful\"]\n    b = 0\n    tb = 0\n    f = 0\n    for w in bore:\n        b += t.count(w)\n        tb += tail.count(w)\n    for w in fun:\n        f += t.count(w)\n    for w in [\"never boring\",\"not boring\",\"anything but boring\",\"far from boring\",\"never dull\",\"not dull\",\"never a dull moment\"]:\n        if w in t:\n            b -= 2\n    score = b + tb\n    if score >= 2 and f <= score:\n        return 0\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "imdb_valid_21483",
+            "text": "russian emigrant director in hollywood in william powell is casting his epic about the russian r [...] new york was indubitably a great film and underworld is a film i have always been c [...] of yore the ending is great and worth the wait but in order to get there you must prepared to be slightly bored at times",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "imdb_valid_21463",
+            "text": "a good film and one i ll watch a number of times rich the previous commenter is right there is m [...] very familiar in short very worth a look but it probably requires more work from con [...] ts nothing of the action on the screen after listening for a while i turned off the sound and simply watched much better",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "imdb_valid_21663",
+            "text": "the matador is a strange film its main character julian played with an unusual mix of charm and [...] e pointe blank come to mind but matador differs in several key ways first of all the [...] ood people can be friends with bad people it s a comment on the strange random world we live in a good film worth seeing",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "imdb_valid_20389",
+            "text": "i don t know why people except a lot from low budget indie films but i enjoyed this one as i m a [...] dget indie horror film with great acting and a good story is it low budget yes can y [...] ll be looking out for their stuff for now on and if they are reading this bring on the sequel i m out jerzee representin",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "imdb_train_8842",
+            "text": "when i was younger i really enjoyed watching bad television we ve all been guilty of it at some [...] time or another but my excuse for watching things like buck rogers in the th century [...] tance like the reimagined battlestar galactica have smaller less rabid fanbases than this pap it just doesn t deserve it",
+            "votes": {
+              "lf_contrast_tail_verdict": 1,
+              "lf_pos_quality_praise_guard": 1,
+              "lf_neg_boredom_dull_lexicon": 0
+            }
+          },
+          {
+            "id": "imdb_train_15122",
+            "text": "within the first minutes of director bradford may s darkman iii die darkman die we have already [...] lm which i consider to be a great action suspense film oh yeah and there are also a [...] would recommend this to fans of the original who will surely get a laugh otherwise you need not apply a four out of ten",
+            "votes": {
+              "lf_pos_affection_rewatch": 1,
+              "lf_neg_boredom_dull_lexicon": 0,
+              "lf_pos_rewatch_endorse_phrase": 1
+            }
+          },
+          {
+            "id": "imdb_train_15523",
+            "text": "dumland focuses on the lives of one american family the father a violent and obscene person who [...] imation is simple and crude but does suite the stories and the characters the episod [...] of his violent thoughts i did actually laugh out loud at many points within the episodes many aspects are absurdly funny",
+            "votes": {
+              "lf_pos_affection_rewatch": 1,
+              "lf_neg_boredom_dull_lexicon": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_positive_recommendation",
+        "stats": {
+          "valid_votes": 125,
+          "valid_wrong": 28,
+          "valid_precision": 0.776,
+          "train_coverage": 0.0532,
+          "train_conflict_rate": 0.0076,
+          "delete_delta_q": -0.0092
+        },
+        "source_code": "def lf_positive_recommendation(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "imdb_valid_20764",
+            "text": "the point of wolfe s original novel indeed the point of the whole story is that things take plac [...] event was not only possible but thoroughly believable wolfe might have made a great [...] d producers did not have the courage to pick them up and thus blew the chance to make a fascinating study of new yorkers",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_22408",
+            "text": "before i watched this film i read a review here stating that this film could possibly be one of [...] the best films ever ha ha scene by scene the tension grows alright from the annoying [...] are no resolutions to the problems developed throughout the film making it confusing and ultimately a big waste of time",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "imdb_valid_22168",
+            "text": "let me start out by saying i can enjoy just about any bad italian horror movie or jungle exploit [...] usly this one was downright awful there are way too many elements that martino tries [...] t pass waste of time and definitely not worth buying for the sticker price from no shame this one is a shame out of kids",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "imdb_valid_22106",
+            "text": "where to start if this movie had been a dark comedy i would say it was fannn tastic unfortunatel [...] some friends then i highly recommend this movie but if you want to watch something [...] as the little boy played by vincent berry the only reason why i even give it stars is because it gave me something to do",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "imdb_train_17626",
+            "text": "i m glad the folks at imdb were able to decipher what genre this film falls into i had a suspici [...] t was trying to be a comedy but since it also seems to want to be a dark and solemn [...] d to be doing actually worth watching so that you can stare at the screen in slack jawed disbelief at how terrible it is",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_waste": 0,
+              "lf_contrast_tail_verdict": 0,
+              "lf_neg_verdict_lexicon": 0,
+              "lf_net_polarity_tail_weight": 0
+            }
+          },
+          {
+            "id": "imdb_train_7185",
+            "text": "one of the finest musicals made one that is timeless and is worth seeing time and again deliciou [...] talented oliver reed does a great job portraying bill sykes to where you can t help [...] zing oliver can hold its own with the likes of my fair lady the sound of music oklahoma etc a film for the entire family",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_contrast_tail_verdict": 0
+            }
+          },
+          {
+            "id": "imdb_train_13914",
+            "text": "and i never thought a movie deserved to be awarded a but this one is honestly the worst movie i [...] d it up because of the cast but the storyline right since the dvd box seemed quite p [...] er is going after them nothing new nothing interesting nothing worth watching max makowski makes the worst of nick stahl",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_waste": 0,
+              "lf_contrast_tail_verdict": 0,
+              "lf_neg_verdict_lexicon": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_pos_net_tail_positive",
+        "stats": {
+          "valid_votes": 106,
+          "valid_wrong": 7,
+          "valid_precision": 0.934,
+          "train_coverage": 0.0464,
+          "train_conflict_rate": 0.0024,
+          "delete_delta_q": -0.0032
+        },
+        "source_code": "def lf_pos_net_tail_positive(text):\n    import re\n    t = text.lower()\n    cut = int(len(t) * 0.65)\n    tail = t[cut:]\n    pos = [\"masterpiece\",\"brilliant\",\"superb\",\"excellent\",\"wonderful\",\"terrific\",\"delightful\",\"fascinating\",\"compelling\",\"captivating\",\"charming\",\"impressive\",\"remarkable\",\"beautifully\",\"superbly\",\"flawless\",\"gem\",\"must see\",\"worth watching\",\"highly recommended\",\"well acted\",\"great fun\",\"loved it\",\"enjoyed it\",\"a joy\",\"top notch\",\"finely crafted\",\"holds up\",\"entertaining\"]\n    neg = [\"boring\",\"dull\",\"tedious\",\"awful\",\"terrible\",\"dreadful\",\"lousy\",\"mediocre\",\"predictable\",\"pointless\",\"annoying\",\"stupid\",\"lame\",\"cheap\",\"waste\",\"disappointing\",\"poorly\",\"badly\",\"wooden\",\"amateurish\",\"forgettable\",\"unwatchable\",\"worst\",\"mess\"]\n    ps = 0\n    ts = 0\n    ns = 0\n    nt = 0\n    for w in pos:\n        ps += t.count(w)\n        ts += tail.count(w)\n    for w in neg:\n        ns += t.count(w)\n        nt += tail.count(w)\n    for w in pos:\n        ps -= len(re.findall(r\"(?:not|never|hardly|barely|isn t|wasn t|doesn t|far from|anything but)\\\\s+(?:\\\\w+\\\\s+){0,2}\" + re.escape(w), t))\n    score = ps + ts - (ns + nt)\n    if ps >= 3 and score >= 3 and ns <= ps - 2:\n        return 1\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "imdb_valid_21170",
+            "text": "the story goes something like this a small town girl katie jessica simpson decides to visit her [...] irst sight at least for her but destiny and ben won t give up quite that easy being [...] feels honest thank you for this film oh and the soundtrack rocks now if you still haven t gotten it i m being sarcastic",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_20986",
+            "text": "every christmas eve i make my kids endure yet another showing of it s a wonderful life i also th [...] esy schmaltzy movies i like excellent intelligent ones too but as with so many thing [...] nd daughter and i enjoyed it for what it was holiday schmaltz with a small dash of spice there s nothing wrong with that",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_21018",
+            "text": "the acting other reviews notwithstanding was remarkably well done brad pitt handles the role of [...] ry could have been riveting but somehow it misses one never really understands or ca [...] ke your own mind up on it but don t expect too much and perhaps you won t be as disappointed as i was mostly it bored me",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_20262",
+            "text": "i saw this film on its release and have watched it or more times including last week i regret i [...] casting which gives us the worst performance ever by the woefully miscast jack lemm [...] s to be found in the film but it s a long long movie and by the end one may feel less that they enjoyed than survived it",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "imdb_train_2337",
+            "text": "mal fique is an example of how a horror film can be effective with nothing more than a well exec [...] n the visual effects aspect but it compensates all that with an intelligent and well [...] s modest albeit complex tale of the supernatural is prove enough of his abilities personally this film is a new favorite",
+            "votes": {
+              "lf_positive_strong_review": 1,
+              "lf_net_polarity_tail_weight": 1,
+              "lf_pos_quality_praise_guard": 1,
+              "lf_neg_boredom_dull_lexicon": 0,
+              "lf_pos_net_tail_positive": 1
+            }
+          },
+          {
+            "id": "imdb_train_9881",
+            "text": "if you are a crispin glover fan you must see this if you are a sean penn fan you must see this i [...] y still have a lot of value but the more work you ve previously seen by crispin or s [...] hing though and there are a couple of ways to find it that i know of but i really wish someone would put this onto a dvd",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_strong_review": 0,
+              "lf_neg_verdict_lexicon": 0,
+              "lf_pos_affection_rewatch": 1,
+              "lf_neg_boredom_dull_lexicon": 0,
+              "lf_pos_net_tail_positive": 1
+            }
+          },
+          {
+            "id": "imdb_train_5518",
+            "text": "woosh man what can i say the opening scene maybe we see a bunch of mongoloid barbarians with bad [...] seemingly to rape the girl but instead he exposes one of her breasts and kidnaps he [...] ferior sequels to follow deathstalker might be a superbly fun trashy sleazy conan rip off it also is an abominable movie",
+            "votes": {
+              "lf_positive_strong_review": 1,
+              "lf_pos_affection_rewatch": 1,
+              "lf_neg_boredom_dull_lexicon": 0,
+              "lf_pos_net_tail_positive": 1
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_neg_boredom_dull_lexicon",
+      "valid_votes": 202,
+      "valid_wrong": 41,
+      "valid_precision": 0.797,
+      "train_coverage": 0.0741,
+      "train_conflict_rate": 0.0107,
+      "delete_delta_q": -0.008,
+      "severity": 2.2759
+    },
+    {
+      "lf_name": "lf_positive_recommendation",
+      "valid_votes": 125,
+      "valid_wrong": 28,
+      "valid_precision": 0.776,
+      "train_coverage": 0.0532,
+      "train_conflict_rate": 0.0076,
+      "delete_delta_q": -0.0092,
+      "severity": 2.2628
+    },
+    {
+      "lf_name": "lf_pos_net_tail_positive",
+      "valid_votes": 106,
+      "valid_wrong": 7,
+      "valid_precision": 0.934,
+      "train_coverage": 0.0464,
+      "train_conflict_rate": 0.0024,
+      "delete_delta_q": -0.0032,
+      "severity": 1.6636
+    },
+    {
+      "lf_name": "lf_negative_waste",
+      "valid_votes": 104,
+      "valid_wrong": 6,
+      "valid_precision": 0.9423,
+      "train_coverage": 0.0396,
+      "train_conflict_rate": 0.0027,
+      "delete_delta_q": -0.0024,
+      "severity": 1.5567
+    },
+    {
+      "lf_name": "lf_contrast_tail_verdict",
+      "valid_votes": 543,
+      "valid_wrong": 66,
+      "valid_precision": 0.8785,
+      "train_coverage": 0.2065,
+      "train_conflict_rate": 0.0117,
+      "delete_delta_q": -0.0628,
+      "severity": 1.5332
+    },
+    {
+      "lf_name": "lf_net_polarity_tail_weight",
+      "valid_votes": 203,
+      "valid_wrong": 5,
+      "valid_precision": 0.9754,
+      "train_coverage": 0.0774,
+      "train_conflict_rate": 0.0042,
+      "delete_delta_q": -0.0104,
+      "severity": 1.4334
+    },
+    {
+      "lf_name": "lf_pos_affection_rewatch",
+      "valid_votes": 74,
+      "valid_wrong": 5,
+      "valid_precision": 0.9324,
+      "train_coverage": 0.0319,
+      "train_conflict_rate": 0.004,
+      "delete_delta_q": -0.0032,
+      "severity": 1.4334
+    },
+    {
+      "lf_name": "lf_pos_rewatch_endorse_phrase",
+      "valid_votes": 35,
+      "valid_wrong": 7,
+      "valid_precision": 0.8,
+      "train_coverage": 0.0155,
+      "train_conflict_rate": 0.0024,
+      "delete_delta_q": -0.0032,
+      "severity": 1.2477
+    },
+    {
+      "lf_name": "lf_positive_strong_review",
+      "valid_votes": 34,
+      "valid_wrong": 6,
+      "valid_precision": 0.8235,
+      "train_coverage": 0.0161,
+      "train_conflict_rate": 0.0017,
+      "delete_delta_q": -0.0008,
+      "severity": 1.0302
+    },
+    {
+      "lf_name": "lf_neg_verdict_lexicon",
+      "valid_votes": 262,
+      "valid_wrong": 27,
+      "valid_precision": 0.8969,
+      "train_coverage": 0.0999,
+      "train_conflict_rate": 0.0088,
+      "delete_delta_q": -0.0136,
+      "severity": 1.0302
+    },
+    {
+      "lf_name": "lf_pos_quality_praise_guard",
+      "valid_votes": 246,
+      "valid_wrong": 24,
+      "valid_precision": 0.9024,
+      "train_coverage": 0.0988,
+      "train_conflict_rate": 0.0094,
+      "delete_delta_q": -0.0316,
+      "severity": 0.9421
+    },
+    {
+      "lf_name": "lf_neg_hyperbolic_dismissal",
+      "valid_votes": 233,
+      "valid_wrong": 19,
+      "valid_precision": 0.9185,
+      "train_coverage": 0.093,
+      "train_conflict_rate": 0.0046,
+      "delete_delta_q": -0.0184,
+      "severity": 0.7329
+    },
+    {
+      "lf_name": "lf_positive_enjoyment",
+      "valid_votes": 23,
+      "valid_wrong": 3,
+      "valid_precision": 0.8696,
+      "train_coverage": 0.0099,
+      "train_conflict_rate": 0.0012,
+      "delete_delta_q": -0.0032,
+      "severity": 0.5425
+    },
+    {
+      "lf_name": "lf_negative_recommendation",
+      "valid_votes": 17,
+      "valid_wrong": 2,
+      "valid_precision": 0.8824,
+      "train_coverage": 0.0088,
+      "train_conflict_rate": 0.0009,
+      "delete_delta_q": -0.0008,
+      "severity": 0.3877
+    },
+    {
+      "lf_name": "lf_negative_strong_review",
+      "valid_votes": 60,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0225,
+      "train_conflict_rate": 0.0014,
+      "delete_delta_q": -0.006,
+      "severity": 0.0
+    }
+  ]
+}

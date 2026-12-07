@@ -1,0 +1,154 @@
+{
+  "task": "AGnews",
+  "lf_version": "v7",
+  "aggregator": "simple_vote",
+  "model": "bert",
+  "train": {
+    "total": 96000,
+    "used": 52283,
+    "abstained_removed": 43717,
+    "class_counts": {
+      "2": 15314,
+      "3": 12894,
+      "0": 11842,
+      "1": 12233
+    }
+  },
+  "overlap_audit": {
+    "valid": 6,
+    "test": 9
+  },
+  "input_sha256": {
+    "versions/v7/simple_vote/metrics.json": "d0675d785c67de3a338cd4bb3bf12283fe19a557c070242ca0ddae8436736559",
+    "versions/v7/lfs.py": "8159c36c464170fcae803357a43be70c987e2c8a3c7479571575fddc807374bb",
+    "versions/v7/simple_vote/weak_labels.csv": "8705cccf302cde727a92369ebe3a12a980c09da6e2fbd14337335fe5d4749af4",
+    "data/split.json": "1f52fa1b4b6c096614d04a4513eb2d03e4742b61722d78147015640f46e65a18",
+    "data/train.csv": "49136820d08d21086cddd5ed8a3c4c71d8dfac57924ab4bd89afcb272ec147e6",
+    "data/valid.csv": "082052f2628f04057bf24c2fd6764966f6a63e1f84bf4c52f5d128d02ee6d7ad",
+    "data/test.csv": "96e5d941ce270f22b93aca04df7361662cf9a20f2e16593150a1caa1c4b43e99"
+  },
+  "best_epoch": 1,
+  "resolved_revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+  "device": "cuda",
+  "precision": "bf16",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tokenization_audit": {
+    "train": {
+      "n_samples": 52283,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 882
+    },
+    "valid": {
+      "n_samples": 12000,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 101
+    },
+    "test": {
+      "n_samples": 12000,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 160
+    }
+  },
+  "valid": {
+    "n_samples": 12000,
+    "accuracy": 0.85875,
+    "0": {
+      "precision": 0.8951583545686204,
+      "recall": 0.8285040431266847,
+      "f1": 0.8605424321959755
+    },
+    "1": {
+      "precision": 0.953134510042605,
+      "recall": 0.9575053500458576,
+      "f1": 0.95531493060851
+    },
+    "2": {
+      "precision": 0.7522199942709825,
+      "recall": 0.8598559266535691,
+      "f1": 0.8024446142093201
+    },
+    "3": {
+      "precision": 0.8432956381260097,
+      "recall": 0.7713335796084226,
+      "f1": 0.8057109781979549
+    },
+    "macro_f1": 0.8560032388029402,
+    "confusion_matrix": [
+      [
+        2459,
+        77,
+        330,
+        102
+      ],
+      [
+        33,
+        3132,
+        82,
+        24
+      ],
+      [
+        120,
+        46,
+        2626,
+        262
+      ],
+      [
+        135,
+        31,
+        453,
+        2088
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 12000,
+    "accuracy": 0.8564166666666667,
+    "0": {
+      "precision": 0.9197051978277735,
+      "recall": 0.8296011196641008,
+      "f1": 0.8723325974981604
+    },
+    "1": {
+      "precision": 0.9509222661396575,
+      "recall": 0.9543801652892562,
+      "f1": 0.9526480778749381
+    },
+    "2": {
+      "precision": 0.7586206896551724,
+      "recall": 0.8493408662900188,
+      "f1": 0.8014215904042647
+    },
+    "3": {
+      "precision": 0.8205037247250798,
+      "recall": 0.789150460593654,
+      "f1": 0.8045217391304348
+    },
+    "macro_f1": 0.8577310012269496,
+    "confusion_matrix": [
+      [
+        2371,
+        82,
+        291,
+        114
+      ],
+      [
+        23,
+        2887,
+        91,
+        24
+      ],
+      [
+        82,
+        30,
+        2706,
+        368
+      ],
+      [
+        102,
+        37,
+        479,
+        2313
+      ]
+    ]
+  }
+}

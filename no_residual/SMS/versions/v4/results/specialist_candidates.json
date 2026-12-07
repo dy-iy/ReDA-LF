@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "覆盖ham的社交安排、提醒请求、物流问句、个人物品；spam的推广免责声明"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_social_plan",
+      "paradigm": "lexicon_balance",
+      "rationale": "社交活动与出行词净分高且无促销词时投ham",
+      "code": "def lf_ham_social_plan(text):\n    t = text.lower()\n    social = ['bbq','barbecue','party','dinner','lunch','brunch','breakfast','coffee','drinks','meet up','meetup','hang out','chill','movie','watch','game','match','study','visit','come over','come along','bring','pick up','drop off','ride','tonight','tomorrow','weekend','saturday','sunday','friday','at mine','my place','your place','see you','join us']\n    promo = ['free','prize','win','won','claim','offer','subscription','txt ','text to','call now','urgent','guaranteed','cash','£','$','ppm','p/msg','optout','msgrcvd','customer service','awarded','voucher','discount']\n    pos = 0\n    for w in social:\n        if w in t:\n            pos += 1\n    neg = 0\n    for w in promo:\n        if w in t:\n            neg += 1\n    if neg == 0 and pos >= 2:\n        return 0\n    if neg == 0 and pos == 1 and len(t) < 80 and any(p in t for p in [' u ',' ur ',' you ',' i ',' my ',' we ',' me ']):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_reminder_request",
+      "paradigm": "pattern",
+      "rationale": "个人提醒、转告、接送等协作请求且无促销词投ham",
+      "code": "def lf_ham_reminder_request(text):\n    t = text.lower()\n    import re\n    if re.search(r'\\b(remember to|don.?t forget|dont forget|let me know|let us know|remind( me)?|ask \\w+ about|tell (him|her|them|me)|pick up|bring (the|your|a)|don.?t be late|see you|meet (me|us) at)\\b', t):\n        if not re.search(r'\\b(free|prize|won|claim|offer|txt|text to|call now|urgent|guaranteed|cash|ppm|optout|customer service)\\b', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_logistics_question",
+      "paradigm": "structural",
+      "rationale": "询问同行、接送、时间地点等私人行程问句投ham",
+      "code": "def lf_ham_logistics_question(text):\n    t = text.lower()\n    import re\n    if re.search(r'\\b(are (u|you) (coming|going|bringing|around)|can (u|you) (bring|come|pick|get)|will (u|you) be (there|around)|do (u|you) have|where (r|are) (u|you)|what time|meet (at|me|us)|coming (tonight|tomorrow|today))\\b', t):\n        if not re.search(r'\\b(prize|won|claim|offer|txt|text to|call now|urgent|guaranteed|cash|ppm|optout|subscription)\\b', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_possession",
+      "paradigm": "pattern",
+      "rationale": "第一人称拥有日常人/物且无促销词时投ham",
+      "code": "def lf_ham_personal_possession(text):\n    t = text.lower()\n    import re\n    if re.search(r'\\bmy (mom|mum|dad|brother|sister|friend|friends|phone|car|house|room|bag|book|computer|teacher|boss|neighbor|neighbour|girlfriend|boyfriend|wife|husband|son|daughter|kid|kids|family|parents|place|office|school|college|class|work)\\b', t):\n        if not re.search(r'\\b(free|prize|won|claim|offer|txt|text to|call now|urgent|guaranteed|cash|ppm|optout|subscription|voucher|discount)\\b', t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_promo_disclaimer",
+      "paradigm": "pattern",
+      "rationale": "推广免责、二次联系、限时催拨等话术投spam",
+      "code": "def lf_spam_promo_disclaimer(text):\n    t = text.lower()\n    import re\n    if re.search(r'(brought to you by|not connected to|final attempt|2nd attempt|second attempt|customer service representative|valid \\d+\\s*hrs|from land line|landline)', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

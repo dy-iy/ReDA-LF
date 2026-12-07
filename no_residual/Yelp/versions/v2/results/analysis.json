@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补负类召回，新增强抱怨、警示问句、卫生服务失败及正类热情推荐、尾部总评净平衡；PrecisionSurgeon: 保留高价值正向LF；用转折、否定与整体负面语境守卫收紧三个LF边界",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_overall_tail_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "尾部总评极性加权，处理褒贬混合长文"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_strong_complaint_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "强负面短语加尾部加权，覆盖明确后悔与不推荐的长评"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_food_service_failure",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "卫生/食物/服务失败线索，补负类具体体验"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_enthusiastic_recommendation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "热情推荐与感叹号加权，补正类强烈好评"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_rhetorical_warning",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "反问与劝退警示句组合，识别投诉式负面叙事"
+    }
+  ]
+}

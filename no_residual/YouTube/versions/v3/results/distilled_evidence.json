@@ -1,0 +1,640 @@
+{
+  "distiller_enabled": true,
+  "residual_guidance_enabled": false,
+  "sampling_mode": "random_full_dataset_by_class",
+  "sample_budget": {
+    "valid_per_class_cap": 9,
+    "valid_total_sampled": 18,
+    "train_total_sampled": 4,
+    "max_chars": 340
+  },
+  "is_cjk": false,
+  "is_long_text": false,
+  "avg_chars": 101.5,
+  "parent_q": 0.5926339285714286,
+  "priority_target_classes": [
+    "0:ham",
+    "1:spam"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_video_opinion",
+    "lf_engagement_bait_cta"
+  ],
+  "synthesizer_payload": {
+    "version": "v2",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": false,
+      "avg_chars": 101.5,
+      "n_valid": 120,
+      "n_train": 1686,
+      "train_uncovered_count": 889,
+      "valid_abstained_count": 49
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.59263,
+      "valid_coverage": 0.5917,
+      "valid_covered_acc": 1.0,
+      "train_lf_coverage": 0.4727,
+      "train_conflict_rate": 0.0273
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "ham",
+        "support": 64,
+        "correct": 37,
+        "wrong": 0,
+        "abstain": 27,
+        "recall": 0.5781,
+        "net_q": 0.5781,
+        "per_sample_q_gain": 0.00781
+      },
+      {
+        "class_id": 1,
+        "class_title": "spam",
+        "support": 56,
+        "correct": 34,
+        "wrong": 0,
+        "abstain": 22,
+        "recall": 0.6071,
+        "net_q": 0.6071,
+        "per_sample_q_gain": 0.00893
+      }
+    ],
+    "priority_target_classes": [
+      "0:ham",
+      "1:spam"
+    ],
+    "shared_module_header": "ABSTAIN = -1\nHAM = 0\nSPAM = 1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_self_promotion",
+        "valid_votes": 8,
+        "valid_acc": 1.0,
+        "train_cov": 0.1121,
+        "train_conflict": 0.0006,
+        "valid_vote_classes": {
+          "1:spam": 8
+        },
+        "note": "引导访问或订阅自己的频道、视频或页面。"
+      },
+      {
+        "name": "lf_promotional_link",
+        "valid_votes": 3,
+        "valid_acc": 1.0,
+        "train_cov": 0.0403,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:spam": 3
+        },
+        "note": "外部链接同时带有访问、下载或营销引导。"
+      },
+      {
+        "name": "lf_money_offer",
+        "valid_votes": 8,
+        "valid_acc": 1.0,
+        "train_cov": 0.0184,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:spam": 8
+        },
+        "note": "承诺赚钱、现金收益或奖品领取。"
+      },
+      {
+        "name": "lf_video_opinion",
+        "valid_votes": 18,
+        "valid_acc": 0.944,
+        "train_cov": 0.086,
+        "train_conflict": 0.0148,
+        "valid_vote_classes": {
+          "0:ham": 18
+        },
+        "note": "对视频、音乐或表演的直接评价，排除推广线索。"
+      },
+      {
+        "name": "lf_view_discussion",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.035,
+        "train_conflict": 0.0024,
+        "valid_vote_classes": {
+          "0:ham": 1
+        },
+        "note": "讨论当前视频的观看次数，排除推广与赚钱线索。"
+      },
+      {
+        "name": "lf_personal_reaction",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0059,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:ham": 1
+        },
+        "note": "个人观看或聆听反应，排除自我宣传。"
+      },
+      {
+        "name": "lf_short_praise_approval",
+        "valid_votes": 35,
+        "valid_acc": 1.0,
+        "train_cov": 0.1507,
+        "train_conflict": 0.0154,
+        "valid_vote_classes": {
+          "0:ham": 35
+        }
+      },
+      {
+        "name": "lf_engagement_bait_cta",
+        "valid_votes": 22,
+        "valid_acc": 0.955,
+        "train_cov": 0.1951,
+        "train_conflict": 0.0249,
+        "valid_vote_classes": {
+          "1:spam": 22
+        }
+      },
+      {
+        "name": "lf_long_promo_boilerplate",
+        "valid_votes": 13,
+        "valid_acc": 1.0,
+        "train_cov": 0.0902,
+        "train_conflict": 0.0036,
+        "valid_vote_classes": {
+          "1:spam": 13
+        }
+      },
+      {
+        "name": "lf_social_recruit_spam",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0314,
+        "train_conflict": 0.0006,
+        "valid_vote_classes": {
+          "1:spam": 2
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:ham": [
+        {
+          "cluster_id": 0,
+          "size": 64,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "youtube_valid_85",
+              "text": "i love her﻿",
+              "gold": 0,
+              "votes": {
+                "lf_short_praise_approval": 0
+              }
+            },
+            {
+              "id": "youtube_valid_113",
+              "text": "I love this song for two reasons: 1.it is about Africa 2.i was born in beautiful south Africa",
+              "gold": 0,
+              "votes": {
+                "lf_video_opinion": 0
+              }
+            },
+            {
+              "id": "youtube_valid_94",
+              "text": "I love dis song!! 3",
+              "gold": 0,
+              "votes": {
+                "lf_video_opinion": 0,
+                "lf_short_praise_approval": 0
+              }
+            },
+            {
+              "id": "youtube_valid_87",
+              "text": "I love this song &amp;I love shakira&lt;333♡♡♡♡♡♡♡♡♡♡♡《33☆☆☆﻿",
+              "gold": 0,
+              "votes": {
+                "lf_video_opinion": 0,
+                "lf_short_praise_approval": 0
+              }
+            },
+            {
+              "id": "youtube_valid_42",
+              "text": "Love this song!!!",
+              "gold": 0,
+              "votes": {
+                "lf_video_opinion": 0,
+                "lf_short_praise_approval": 0
+              }
+            },
+            {
+              "id": "youtube_valid_33",
+              "text": "Me and my aunt love this song!!!!!﻿",
+              "gold": 0,
+              "votes": {
+                "lf_video_opinion": 0,
+                "lf_short_praise_approval": 0
+              }
+            },
+            {
+              "id": "youtube_valid_102",
+              "text": "Nice love itttttttt wurkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk﻿",
+              "gold": 0
+            },
+            {
+              "id": "youtube_valid_5",
+              "text": "Love it",
+              "gold": 0,
+              "votes": {
+                "lf_short_praise_approval": 0
+              }
+            },
+            {
+              "id": "youtube_valid_92",
+              "text": "Waka waka ﻿",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:spam": [
+        {
+          "cluster_id": 0,
+          "size": 56,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "youtube_valid_35",
+              "text": "Stop Wasting Up Your Time and Get Paid To Mess Around On Facebook And Twitter! GET PAID UPTO $25 to $35 AN H [...] y Prior Skills or Experience and You can Begin Work Immediately! You Can Easily Make $4000 to $5000+ Monthly Income…Only at 4NetJobs.com",
+              "gold": 1,
+              "votes": {
+                "lf_money_offer": 1
+              }
+            },
+            {
+              "id": "youtube_valid_6",
+              "text": "Hey Youtubers and All Music lover&#39;s, Guess most of you all skip these comments, but for you who is still [...] t a chance, please. Take half a second of your life and thumb this comment up. It will maybe change my life, for real. Thank you Wafence",
+              "gold": 1,
+              "votes": {
+                "lf_long_promo_boilerplate": 1
+              }
+            },
+            {
+              "id": "youtube_valid_28",
+              "text": "check out our bands page on youtube killtheclockhd - check out some of our original songs including &quot;your disguise&quot;",
+              "gold": 1,
+              "votes": {
+                "lf_self_promotion": 1,
+                "lf_engagement_bait_cta": 1
+              }
+            },
+            {
+              "id": "youtube_valid_50",
+              "text": ":D subscribe to me for daily vines",
+              "gold": 1,
+              "votes": {
+                "lf_self_promotion": 1
+              }
+            },
+            {
+              "id": "youtube_valid_2",
+              "text": "You guys should check out this EXTRAORDINARY website called ZONEPA.COM . You can make money online and start [...] out! How does the mother approve the axiomatic insurance? The fear appoints the roll. When does the space prepare the historical shame?",
+              "gold": 1,
+              "votes": {
+                "lf_promotional_link": 1,
+                "lf_money_offer": 1,
+                "lf_engagement_bait_cta": 1,
+                "lf_long_promo_boilerplate": 1
+              }
+            },
+            {
+              "id": "youtube_valid_22",
+              "text": "SUBSCRIBE ME AND I REQUITE",
+              "gold": 1,
+              "votes": {
+                "lf_self_promotion": 1
+              }
+            },
+            {
+              "id": "youtube_valid_27",
+              "text": "Hello everyone :) I know most of you probably pass up these kind of comments, but for those who are still re [...] ck out my original music. It would be highly appreciated if you thumbs up this comment so my music can be heard! Thank you, Adam Whitney",
+              "gold": 1,
+              "votes": {
+                "lf_self_promotion": 1,
+                "lf_engagement_bait_cta": 1,
+                "lf_long_promo_boilerplate": 1
+              }
+            },
+            {
+              "id": "youtube_valid_31",
+              "text": "Hi. Check out and share our songs.",
+              "gold": 1,
+              "votes": {
+                "lf_engagement_bait_cta": 1
+              }
+            },
+            {
+              "id": "youtube_valid_25",
+              "text": "Check out this video on YouTube:﻿",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 1686,
+        "sampling": "random_full_train",
+        "top_terms": [],
+        "examples": [
+          {
+            "id": "youtube_train_541",
+            "text": "Such a good song ans Katy sounds great over the melody. Im growing as an artist everyday from my hit song 'CRAZY' which has got my name out there. cant thank my fans more for their support. If you could take a moment? to check it and my music? maybe you'll join me to make my dream come true :) thank you for your time﻿",
+            "votes": {
+              "lf_video_opinion": 0,
+              "lf_long_promo_boilerplate": 1,
+              "lf_social_recruit_spam": 1
+            }
+          },
+          {
+            "id": "youtube_train_1634",
+            "text": "Check out this video on YouTube:﻿"
+          },
+          {
+            "id": "youtube_train_588",
+            "text": "Anyone Who LOVEs music , please go check out my youtube page and tell me what you think . I just put a video up and will be doing more song. I'm just trying to get myself started. Any love is much Appreciated ﻿",
+            "votes": {
+              "lf_self_promotion": 1,
+              "lf_engagement_bait_cta": 1,
+              "lf_long_promo_boilerplate": 1
+            }
+          },
+          {
+            "id": "youtube_train_507",
+            "text": "Please Subscribe In My Channel →﻿",
+            "votes": {
+              "lf_engagement_bait_cta": 1
+            }
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {},
+    "overfit_warning_terms": {},
+    "structural_profile_by_class": {
+      "0:ham": {
+        "n_samples": 64,
+        "avg_chars": 36.7,
+        "p90_chars": 88,
+        "rate_exclaim": 0.25,
+        "rate_question": 0.016,
+        "rate_hashtag": 0.062,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.125,
+        "rate_quotes": 0.016,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.359
+      },
+      "1:spam": {
+        "n_samples": 56,
+        "avg_chars": 175.5,
+        "p90_chars": 492,
+        "rate_exclaim": 0.321,
+        "rate_question": 0.107,
+        "rate_hashtag": 0.161,
+        "rate_mention": 0.0,
+        "rate_url": 0.125,
+        "rate_digits": 0.429,
+        "rate_quotes": 0.036,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.036,
+        "rate_first_person": 0.536
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v2",
+    "parent_valid_q": 0.59263,
+    "shared_module_header": "ABSTAIN = -1\nHAM = 0\nSPAM = 1",
+    "n_existing_lfs": 10,
+    "existing_lf_names": [
+      "lf_self_promotion",
+      "lf_promotional_link",
+      "lf_money_offer",
+      "lf_video_opinion",
+      "lf_view_discussion",
+      "lf_personal_reaction",
+      "lf_short_praise_approval",
+      "lf_engagement_bait_cta",
+      "lf_long_promo_boilerplate",
+      "lf_social_recruit_spam"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_video_opinion",
+        "stats": {
+          "valid_votes": 18,
+          "valid_wrong": 1,
+          "valid_precision": 0.9444,
+          "train_coverage": 0.086,
+          "train_conflict_rate": 0.0148,
+          "delete_delta_q": 0.001116
+        },
+        "source_code": "def lf_video_opinion(text):\r\n    \"\"\"对视频、音乐或表演的直接评价，排除推广线索。\"\"\"\r\n    import re\r\n    text = text.lower()\r\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|check\\s+out|my\\s+channel|follow\\s+me|earn|prize)\\b\", text):\r\n        return ABSTAIN\r\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\r\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\r\n    if re.search(opinion, text) and re.search(subject, text):\r\n        return HAM\r\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "youtube_valid_51",
+            "text": "I WILL NEVER FORGET THIS SONG IN MY LIFE LIKE THIS COMMENT OF YOUR HEARING THIS SONG FOR LIKE A YEAR!!!!!",
+            "gold": "1:spam",
+            "lf_vote": "0:ham",
+            "agg_pred": "abstain"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "youtube_train_1346",
+            "text": "watch?v=ARkglzjQuP0 Like this comment and share this video so Em can win!!! #YTMA",
+            "votes": {
+              "lf_video_opinion": 0,
+              "lf_engagement_bait_cta": 1
+            }
+          },
+          {
+            "id": "youtube_train_1422",
+            "text": "I like this song very much﻿",
+            "votes": {
+              "lf_video_opinion": 0,
+              "lf_short_praise_approval": 0,
+              "lf_engagement_bait_cta": 1
+            }
+          },
+          {
+            "id": "youtube_train_1229",
+            "text": "I hate rap and I like this song﻿",
+            "votes": {
+              "lf_video_opinion": 0,
+              "lf_engagement_bait_cta": 1
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_engagement_bait_cta",
+        "stats": {
+          "valid_votes": 22,
+          "valid_wrong": 1,
+          "valid_precision": 0.9545,
+          "train_coverage": 0.1951,
+          "train_conflict_rate": 0.0249,
+          "delete_delta_q": -0.081473
+        },
+        "source_code": "def lf_engagement_bait_cta(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(please|pls|plz)\\s+(check|watch|read|look|visit|subscribe|like|share|support)\\b', t):\n        return 1\n    if re.search(r'\\b(check|watch)\\s+(this|my|our)\\s+(video|channel|song|music|playlist|page|content|cover|app)\\b', t):\n        return 1\n    if re.search(r'\\b(subscribe|like|share|comment)\\s+(to\\s+)?(my|our|this)\\b', t):\n        return 1\n    if re.search(r'\\b(thumbs? up|leave a like|hit the like|smash that like)\\b', t):\n        return 1\n    if re.search(r'\\b(give|show)\\s+(me|us)\\s+(a\\s+)?(chance|support)\\b', t):\n        return 1\n    if re.search(r'\\b(any of you|you guys|someone|everyone)\\b.{0,50}\\b(check|watch|read|subscribe|like|share)\\b', t):\n        return 1\n    if re.search(r'\\b(check out|share)\\b.{0,30}\\b(my|our)\\b', t):\n        return 1\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "youtube_valid_111",
+            "text": "To help shakira become the first female to hit 1billiom views, I&#39;ve decided to watch this Video at least one a day. Everyday! Shakifans we r so close just hit the replay button !!!﻿",
+            "gold": "0:ham",
+            "lf_vote": "1:spam",
+            "agg_pred": "abstain"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "youtube_train_1080",
+            "text": "Do not like this comment if you are not watching in 2004﻿",
+            "votes": {
+              "lf_short_praise_approval": 0,
+              "lf_engagement_bait_cta": 1
+            }
+          },
+          {
+            "id": "youtube_train_900",
+            "text": "Like this comment if you are watching on a phone﻿",
+            "votes": {
+              "lf_short_praise_approval": 0,
+              "lf_engagement_bait_cta": 1
+            }
+          },
+          {
+            "id": "youtube_train_455",
+            "text": "I really like this song.﻿",
+            "votes": {
+              "lf_video_opinion": 0,
+              "lf_short_praise_approval": 0,
+              "lf_engagement_bait_cta": 1
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_video_opinion",
+      "valid_votes": 18,
+      "valid_wrong": 1,
+      "valid_precision": 0.9444,
+      "train_coverage": 0.086,
+      "train_conflict_rate": 0.0148,
+      "delete_delta_q": 0.001116,
+      "severity": 2.1116
+    },
+    {
+      "lf_name": "lf_engagement_bait_cta",
+      "valid_votes": 22,
+      "valid_wrong": 1,
+      "valid_precision": 0.9545,
+      "train_coverage": 0.1951,
+      "train_conflict_rate": 0.0249,
+      "delete_delta_q": -0.081473,
+      "severity": 0.3737
+    },
+    {
+      "lf_name": "lf_self_promotion",
+      "valid_votes": 8,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.1121,
+      "train_conflict_rate": 0.0006,
+      "delete_delta_q": -0.017857,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_promotional_link",
+      "valid_votes": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0403,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_money_offer",
+      "valid_votes": 8,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0184,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.044643,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_view_discussion",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.035,
+      "train_conflict_rate": 0.0024,
+      "delete_delta_q": -0.007812,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_personal_reaction",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0059,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.007812,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_short_praise_approval",
+      "valid_votes": 35,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.1507,
+      "train_conflict_rate": 0.0154,
+      "delete_delta_q": -0.148438,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_long_promo_boilerplate",
+      "valid_votes": 13,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0902,
+      "train_conflict_rate": 0.0036,
+      "delete_delta_q": -0.035714,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_social_recruit_spam",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0314,
+      "train_conflict_rate": 0.0006,
+      "delete_delta_q": -0.008929,
+      "severity": 0.0
+    }
+  ]
+}

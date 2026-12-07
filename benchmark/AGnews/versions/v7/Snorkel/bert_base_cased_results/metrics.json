@@ -1,0 +1,154 @@
+{
+  "task": "AGnews",
+  "lf_version": "v7",
+  "aggregator": "Snorkel",
+  "model": "bert",
+  "train": {
+    "total": 96000,
+    "used": 54305,
+    "abstained_removed": 41695,
+    "class_counts": {
+      "2": 17075,
+      "3": 12997,
+      "0": 11857,
+      "1": 12376
+    }
+  },
+  "overlap_audit": {
+    "valid": 6,
+    "test": 9
+  },
+  "input_sha256": {
+    "versions/v7/Snorkel/metrics.json": "ae3c62746c3bcc03d8da326cd21516c9496e97cfe96dfa268bfebe058230b4be",
+    "versions/v7/lfs.py": "8159c36c464170fcae803357a43be70c987e2c8a3c7479571575fddc807374bb",
+    "versions/v7/Snorkel/weak_labels.csv": "85ca590e9e74b901ee94289826433a5a00fa0a69c389b254eda9eb44a68a7e98",
+    "data/split.json": "1f52fa1b4b6c096614d04a4513eb2d03e4742b61722d78147015640f46e65a18",
+    "data/train.csv": "49136820d08d21086cddd5ed8a3c4c71d8dfac57924ab4bd89afcb272ec147e6",
+    "data/valid.csv": "082052f2628f04057bf24c2fd6764966f6a63e1f84bf4c52f5d128d02ee6d7ad",
+    "data/test.csv": "96e5d941ce270f22b93aca04df7361662cf9a20f2e16593150a1caa1c4b43e99"
+  },
+  "best_epoch": 1,
+  "resolved_revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+  "device": "cuda",
+  "precision": "bf16",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tokenization_audit": {
+    "train": {
+      "n_samples": 54305,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 1000
+    },
+    "valid": {
+      "n_samples": 12000,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 101
+    },
+    "test": {
+      "n_samples": 12000,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 160
+    }
+  },
+  "valid": {
+    "n_samples": 12000,
+    "accuracy": 0.85725,
+    "0": {
+      "precision": 0.8558922558922559,
+      "recall": 0.8564690026954178,
+      "f1": 0.8561805321657123
+    },
+    "1": {
+      "precision": 0.966875,
+      "recall": 0.945888107612351,
+      "f1": 0.9562664194096739
+    },
+    "2": {
+      "precision": 0.7954104718810601,
+      "recall": 0.8058284217419778,
+      "f1": 0.8005855562784645
+    },
+    "3": {
+      "precision": 0.8004385964912281,
+      "recall": 0.8090136682674548,
+      "f1": 0.8047032886275951
+    },
+    "macro_f1": 0.8544339491203615,
+    "confusion_matrix": [
+      [
+        2542,
+        60,
+        215,
+        151
+      ],
+      [
+        43,
+        3094,
+        72,
+        62
+      ],
+      [
+        224,
+        36,
+        2461,
+        333
+      ],
+      [
+        161,
+        10,
+        346,
+        2190
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 12000,
+    "accuracy": 0.8583333333333333,
+    "0": {
+      "precision": 0.8893309222423147,
+      "recall": 0.8603918824352694,
+      "f1": 0.874622087853459
+    },
+    "1": {
+      "precision": 0.9654237288135593,
+      "recall": 0.9414876033057851,
+      "f1": 0.9533054393305439
+    },
+    "2": {
+      "precision": 0.7906836055656382,
+      "recall": 0.8204645323289391,
+      "f1": 0.8052988293284042
+    },
+    "3": {
+      "precision": 0.798590130916415,
+      "recall": 0.8116683725690891,
+      "f1": 0.8050761421319796
+    },
+    "macro_f1": 0.8595756246610967,
+    "confusion_matrix": [
+      [
+        2459,
+        61,
+        197,
+        141
+      ],
+      [
+        37,
+        2848,
+        98,
+        42
+      ],
+      [
+        138,
+        17,
+        2614,
+        417
+      ],
+      [
+        131,
+        24,
+        397,
+        2379
+      ]
+    ]
+  }
+}

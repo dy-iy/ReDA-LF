@@ -1,0 +1,100 @@
+{
+  "task": "EDOS",
+  "lf_version": "v10",
+  "aggregator": "Snorkel",
+  "model": "bert",
+  "train": {
+    "total": 14000,
+    "used": 6521,
+    "abstained_removed": 7479,
+    "class_counts": {
+      "0": 4314,
+      "1": 2207
+    }
+  },
+  "overlap_audit": {
+    "valid": 0,
+    "test": 0
+  },
+  "input_sha256": {
+    "versions/v10/Snorkel/metrics.json": "8cd6e28ede60b08e93752867bed9ecf1741a40394a4d4759feb0a5f083cfe9ec",
+    "versions/v10/lfs.py": "4cb1670c052e00495df2873fd756efc41d52754aa2602d6f07db445b7ef897cf",
+    "versions/v10/Snorkel/weak_labels.csv": "3e3ba734ff0f941547cd6ce5529c3b31b58ac351b7861f09032d4f3f4fc367c7",
+    "data/split.json": "b9e9fe9216683c402e79bde774c482baacc1cfdbb72dc881fe87a3e03aaae858",
+    "data/train.csv": "6ea6598c0c4243666608afbb38036661f84ccf22da348ca7e0dcdeadf63121a5",
+    "data/valid.csv": "a266f60206e9af6aa8542c90b9fd727b0b9a8e5a82033c2db2fa03d1fd220503",
+    "data/test.csv": "4a51deadbb3769e5fbede6ce34eefd5c8f362410ef311dc0d0a6118191884871"
+  },
+  "best_epoch": 3,
+  "resolved_revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+  "device": "cuda",
+  "precision": "bf16",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tokenization_audit": {
+    "train": {
+      "n_samples": 6521,
+      "unk_token_fraction": 0.0008984569220435969,
+      "samples_at_length_limit": 1
+    },
+    "valid": {
+      "n_samples": 2000,
+      "unk_token_fraction": 0.0009161903930893068,
+      "samples_at_length_limit": 0
+    },
+    "test": {
+      "n_samples": 4000,
+      "unk_token_fraction": 0.0010565240359218173,
+      "samples_at_length_limit": 1
+    }
+  },
+  "valid": {
+    "n_samples": 2000,
+    "accuracy": 0.598,
+    "0": {
+      "precision": 0.8629856850715747,
+      "recall": 0.5574636723910171,
+      "f1": 0.6773675762439807
+    },
+    "1": {
+      "precision": 0.34442270058708413,
+      "recall": 0.7242798353909465,
+      "f1": 0.46684350132625996
+    },
+    "macro_f1": 0.5721055387851204,
+    "confusion_matrix": [
+      [
+        844,
+        670
+      ],
+      [
+        134,
+        352
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 4000,
+    "accuracy": 0.59275,
+    "0": {
+      "precision": 0.8692672641012125,
+      "recall": 0.5442244224422442,
+      "f1": 0.6693728435153238
+    },
+    "1": {
+      "precision": 0.34331906799809797,
+      "recall": 0.7443298969072165,
+      "f1": 0.4698991213797592
+    },
+    "macro_f1": 0.5696359824475414,
+    "confusion_matrix": [
+      [
+        1649,
+        1381
+      ],
+      [
+        248,
+        722
+      ]
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补ham长尾：私人疑问/第一人称叙事/语气词；加冠名促销广播",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_net_promo_personal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "促销词与私人词净分对比，双向边界投票"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_discourse_particles",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "语气助词lah/lar/lor等为私人聊天强信号"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_question",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "含问号且指向对方的私人问询，无数字推广词"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_first_person_narrative",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "第一人称叙述日常或情绪，排除促销与号码"
+    }
+  ]
+}

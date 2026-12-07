@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.034091,
+  "compiled_q": 0.068589,
+  "delta_q": 0.034498,
+  "parent_obj": 0.031015,
+  "compiled_obj": 0.064334,
+  "delta_obj": 0.033319,
+  "fold_mean": 0.068587,
+  "fold_std": 0.016877,
+  "train_conflict": 0.00071,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_not_sexist_general_profanity",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "无女性或性别标记的普通脏话/人身攻击判非性别歧视。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_sexual_objectification",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "识别把女性性物化、当作可借用或交易的对象。"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_women_generalization",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖女性群体贬低与劣势比较，排除否定句。"
+    },
+    {
+      "action": "add",
+      "target": "lf_not_sexist_meta_rebuttal",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "识别否认性别歧视、反驳指控或讨论性别歧视的文本。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_not_sexist_general_profanity:3",
+      "action": "add",
+      "target": "lf_not_sexist_general_profanity",
+      "marginal_delta_obj": 0.027754,
+      "marginal_delta_q": 0.028135,
+      "cumulative_delta_q": 0.028135
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_sexist_sexual_objectification:1",
+      "action": "add",
+      "target": "lf_sexist_sexual_objectification",
+      "marginal_delta_obj": 0.002756,
+      "marginal_delta_q": 0.002946,
+      "cumulative_delta_q": 0.031082
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_sexist_women_generalization:0",
+      "action": "add",
+      "target": "lf_sexist_women_generalization",
+      "marginal_delta_obj": 0.002367,
+      "marginal_delta_q": 0.002756,
+      "cumulative_delta_q": 0.033838
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_not_sexist_meta_rebuttal:4",
+      "action": "add",
+      "target": "lf_not_sexist_meta_rebuttal",
+      "marginal_delta_obj": 0.000442,
+      "marginal_delta_q": 0.000661,
+      "cumulative_delta_q": 0.034498
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_sexist_women_generalization:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_women_generalization",
+      "paradigm": "pattern",
+      "rationale": "覆盖女性群体贬低与劣势比较，排除否定句。",
+      "selected": true,
+      "atomic_delta_q": 0.002756,
+      "atomic_delta_obj": 0.002201,
+      "valid_hits": 4,
+      "valid_correct": 3,
+      "valid_wrong": 1,
+      "valid_precision": 0.75,
+      "train_hits": 35,
+      "train_new_cov_hits": 18,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_sexist_sexual_objectification:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_sexual_objectification",
+      "paradigm": "pattern",
+      "rationale": "识别把女性性物化、当作可借用或交易的对象。",
+      "selected": true,
+      "atomic_delta_q": 0.002946,
+      "atomic_delta_obj": 0.002612,
+      "valid_hits": 24,
+      "valid_correct": 8,
+      "valid_wrong": 16,
+      "valid_precision": 0.3333,
+      "train_hits": 124,
+      "train_new_cov_hits": 121,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_sexist_violence_threat:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_violence_threat",
+      "paradigm": "pattern",
+      "rationale": "捕捉针对女性的殴打、强奸或杀害威胁。",
+      "selected": false,
+      "atomic_delta_q": 0.000228,
+      "atomic_delta_obj": -0.00092,
+      "valid_hits": 24,
+      "valid_correct": 6,
+      "valid_wrong": 18,
+      "valid_precision": 0.25,
+      "train_hits": 166,
+      "train_new_cov_hits": 163,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_not_sexist_general_profanity:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_not_sexist_general_profanity",
+      "paradigm": "pattern",
+      "rationale": "无女性或性别标记的普通脏话/人身攻击判非性别歧视。",
+      "selected": true,
+      "atomic_delta_q": 0.028135,
+      "atomic_delta_obj": 0.027754,
+      "valid_hits": 117,
+      "valid_correct": 110,
+      "valid_wrong": 7,
+      "valid_precision": 0.9402,
+      "train_hits": 823,
+      "train_new_cov_hits": 802,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_not_sexist_meta_rebuttal:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_not_sexist_meta_rebuttal",
+      "paradigm": "pattern",
+      "rationale": "识别否认性别歧视、反驳指控或讨论性别歧视的文本。",
+      "selected": true,
+      "atomic_delta_q": 0.000991,
+      "atomic_delta_obj": 0.000912,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 21,
+      "train_new_cov_hits": 19,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

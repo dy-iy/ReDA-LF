@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补0类分析/平等/转述框架，补1类性物化与女权辱称；PrecisionSurgeon: 三条LF精度低，均未获删除收益，故收紧边界而非删除：去掉泛化动词、泛化报告词与无女性指向的修饰语。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_not_sexist_hypothetical_reported_speech",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "假设或转述他人言论框架，避免误判引用"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_feminist_derogation",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "feminist 邻接侮辱词且无否定，判性别歧视"
+    },
+    {
+      "action": "add",
+      "target": "lf_sexist_sexual_use_target",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "女性词邻近性使用/交易化贬低短语，判性别歧视"
+    }
+  ]
+}

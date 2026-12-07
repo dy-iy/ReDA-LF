@@ -1,0 +1,167 @@
+{
+  "lf_version": "v5",
+  "aggregator": "simple_vote",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 1256,
+    "used": 1009,
+    "abstained_removed": 247,
+    "0": 602,
+    "1": 407
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 10.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid collusion scam F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "simple_vote",
+      "fit_split": null,
+      "gold_used_for_fit": false,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "evaluation_only",
+      "class_balance_source": "not_used",
+      "probability_class_order": [
+        "0",
+        "1"
+      ],
+      "vote_weight": 1,
+      "tie_break_policy": "abstain",
+      "all_abstain_policy": "abstain",
+      "probability_meaning": "fraction_of_non_abstain_votes; all_abstain_placeholder=uniform"
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.8053097345132744,
+      "macro_f1": 0.8462446108463808,
+      "accuracy": 0.8571428571428571
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.9494163424124513,
+      "macro_f1": 0.9566023216240529,
+      "accuracy": 0.9577922077922078
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.9615384615384616,
+      "macro_f1": 0.966724286949006,
+      "accuracy": 0.9675324675324676
+    }
+  ],
+  "valid": {
+    "n_samples": 308,
+    "accuracy": 0.9675324675324676,
+    "0": {
+      "support": 173,
+      "precision": 0.9453551912568307,
+      "recall": 1.0,
+      "f1": 0.9719101123595506
+    },
+    "1": {
+      "support": 135,
+      "precision": 1.0,
+      "recall": 0.9259259259259259,
+      "f1": 0.9615384615384616
+    },
+    "macro_f1": 0.966724286949006,
+    "confusion_matrix": [
+      [
+        173,
+        0
+      ],
+      [
+        10,
+        125
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 639,
+    "accuracy": 0.945226917057903,
+    "0": {
+      "support": 355,
+      "precision": 0.9102564102564102,
+      "recall": 1.0,
+      "f1": 0.9530201342281879
+    },
+    "1": {
+      "support": 284,
+      "precision": 1.0,
+      "recall": 0.8767605633802817,
+      "f1": 0.9343339587242027
+    },
+    "macro_f1": 0.9436770464761952,
+    "confusion_matrix": [
+      [
+        355,
+        0
+      ],
+      [
+        35,
+        249
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/simple_vote/weak_labels.csv": "ebedc10140f27aaaad0dc271f790601b425f966d43468703944ef9923062f6e7",
+    "versions/v5/simple_vote/metrics.json": "da6795be1fd9852f571eda75d6c8df93095a94b39c0bfdcce6156f22e18fbe75",
+    "versions/v5/lfs.py": "6638428a6f1f3effd561dfbc407ac30db46e7d767e97d6949ddb73fab54c1a4d",
+    "data/split.json": "0c2fc538ee236ec8acd796cfc8b30ef6ea83206576134e6fa37acd7d33144fec",
+    "data/train.csv": "eaa3df77fde1bc5f161f34884f69732f579886333619c7cf001eb5a46cfa71f7",
+    "data/validation.csv": "acc832c1abd681904c656be2e748441c2f927d87ba856d9b235d371b7ef2f947",
+    "data/test.csv": "14623d89e761965d0c4c231ac882561a62f0e6e6267fc3dc71ed3d525e7879ea"
+  },
+  "lf_selection": {
+    "aggregator": "simple_vote",
+    "version": "v5",
+    "valid_macro_f1": 0.9250932300631096,
+    "candidates": [
+      {
+        "version": "v1",
+        "valid_macro_f1": 0.451749213836478
+      },
+      {
+        "version": "v2",
+        "valid_macro_f1": 0.8223310839427393
+      },
+      {
+        "version": "v3",
+        "valid_macro_f1": 0.8920454545454546
+      },
+      {
+        "version": "v4",
+        "valid_macro_f1": 0.914854962756616
+      },
+      {
+        "version": "v5",
+        "valid_macro_f1": 0.9250932300631096
+      }
+    ],
+    "method": "best_valid_macro_f1_earliest_tie"
+  }
+}

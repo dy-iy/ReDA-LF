@@ -1,0 +1,48 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻ham召回：非正式拼写、社交问询、联系延续、道歉玩笑四类互补规则，外加高精度付费短码spam规则。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_informal_typo_chat",
+      "paradigm": "pattern",
+      "rationale": "非正式拼写/网络缩写高频且无促销短码，投ham",
+      "code": "def lf_ham_informal_typo_chat(text):\n    import re\n    t = text.lower()\n    if len(t) < 8 or len(t) > 160:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.co\\.uk', t):\n        return -1\n    if re.search(r'\\b(win|prize|claim|voucher|offer|free|download|click|subscribe|unsubscribe|ringtone|members|promo)\\b', t):\n        return -1\n    if re.search(r'\\bcost\\b|\\bppm\\b|\\bper min|\\bstd rate|\\bpremium\\b|\\bstop to\\b|\\btext stop\\b', t):\n        return -1\n    if re.search(r'\\btext\\s+[a-z0-9]{1,12}\\s+(?:to|2)\\s+\\d{3,6}\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    markers = re.findall(r\"\\b(u|ur|urs|ya|yer|im|ive|dont|cant|didnt|wont|isnt|wasnt|yeah|yep|nope|ok|okay|lol|haha|hah|cheers|ta|thanx|thx|luv|hows|howz|wat|wot|dat|dis|dem|gonna|wanna|gotta|kinda|sorta|dunno|cuz|coz|nite|tonite|2mrw|2moro|m8)\\b\", t)\n    if re.search(r'\\bxx+\\b|\\bxoxo\\b', t):\n        markers.append('kiss')\n    if len(markers) >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_social_question_coord",
+      "paradigm": "pattern",
+      "rationale": "个人社交/协调性问句，排除推广词与短码，投ham",
+      "code": "def lf_ham_social_question_coord(text):\n    import re\n    t = text.lower().strip()\n    if len(t) < 5 or len(t) > 150:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.co\\.uk', t):\n        return -1\n    if re.search(r'\\b(win|prize|claim|voucher|offer|free|download|click|subscribe|unsubscribe|ringtone|members|promo|cost|ppm|premium|txt)\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if re.search(r'\\btext\\s+[a-z0-9]{1,12}\\s+(?:to|2)\\s+\\d{3,6}\\b', t):\n        return -1\n    pat = r\"\\b(how are (you|u)|hows (u|you|things|it going)|what (are|r) (you|u) (doing|up to)|where (are|r) (you|u)|are (you|u) (coming|going|around|ok|alright|up for|in)|shall (i|we)|do (you|u) want|would (you|u) like|can (you|u) (make|come|meet|do|get)|did (you|u) (get|see|go|have)|let me know|text me when|ring me when|see you|see u|c u|any chance|fancy)\\b\"\n    if re.search(pat, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_contact_continuity",
+      "paradigm": "pattern",
+      "rationale": "约定联系与见面延续语，排除短码促销，投ham",
+      "code": "def lf_ham_contact_continuity(text):\n    import re\n    t = text.lower()\n    if len(t) < 5 or len(t) > 170:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.co\\.uk', t):\n        return -1\n    if re.search(r'\\b(win|prize|claim|voucher|offer|download|click|subscribe|unsubscribe|ringtone|members|promo|cost|ppm|premium|stop to)\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if re.search(r'\\btext\\s+[a-z0-9]{1,12}\\s+(?:to|2)\\s+\\d{3,6}\\b', t):\n        return -1\n    pat = r\"\\b((text|call|ring|phone|message|see|meet|speak to|talk to)\\s+(you|u|ya)|(get|keep) in touch|let me know|on my way|will be there|i'll be there|ill be there|be in touch|speak later|catch you later|drop you|pick you up)\\b\"\n    if re.search(pat, t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_apology_humor",
+      "paradigm": "pattern",
+      "rationale": "道歉、玩笑、澄清语气，排除推广与短码，投ham",
+      "code": "def lf_ham_apology_humor(text):\n    import re\n    t = text.lower()\n    if len(t) < 6 or len(t) > 180:\n        return -1\n    if re.search(r'https?://|www\\.|\\.com|\\.co\\.uk', t):\n        return -1\n    if re.search(r'\\b(win|prize|claim|voucher|offer|free|download|click|subscribe|unsubscribe|ringtone|members|promo|cost|ppm|premium|stop to)\\b', t):\n        return -1\n    if re.search(r'\\d{5,}', t):\n        return -1\n    if re.search(r\"\\b(sorry|apologise|apologize|my fault|my bad|didnt mean|didn't mean|no offence|no offense|just kidding|kidding|joke|joking|meant to be|only joking|wind up|wind-up)\\b\", t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_premium_shortcode",
+      "paradigm": "structural",
+      "rationale": "付费短码、09电话、按条计费结构，投spam",
+      "code": "def lf_spam_premium_shortcode(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(text|txt|reply|send|sms)\\b[^.!?]{0,25}\\b(?:to|2)\\s*\\b\\d{3,6}\\b', t):\n        return 1\n    if re.search(r'\\bcall\\s*0?9\\d{6,}', t):\n        return 1\n    if re.search(r'\\b(?:cost|charged?|ppm|p/min|per min|std rate|txt rate)\\b[^.!?]{0,20}\\b\\d{1,3}\\s*p\\b', t) and len(re.findall(r'\\d', t)) >= 4 and len(t) > 70:\n        return 1\n    return -1\n"
+    }
+  ]
+}

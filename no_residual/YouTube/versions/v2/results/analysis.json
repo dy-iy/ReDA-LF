@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 补抓招募引流、长文促销与短视频赞美/剧情讨论，兼顾两类。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_praise_approval",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "短句纯赞美/喜爱评价，排除促销与负面词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_engagement_bait_cta",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "覆盖显式求关注/求点击的推广号召，区别于单纯自推。"
+    },
+    {
+      "action": "add",
+      "target": "lf_long_promo_boilerplate",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "长文本且多促销信号共现，抓商业软文与广告。"
+    },
+    {
+      "action": "add",
+      "target": "lf_social_recruit_spam",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "识别交友、互粉、加群等社交招募式垃圾推广。"
+    }
+  ]
+}

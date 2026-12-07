@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补0类分析/平等/转述框架，补1类性物化与女权辱称",
+    "PrecisionSurgeon": "三条LF精度低，均未获删除收益，故收紧边界而非删除：去掉泛化动词、泛化报告词与无女性指向的修饰语。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_not_sexist_analytical_gender_framing",
+      "paradigm": "structural",
+      "rationale": "统计/生物分析框架+性别词且无辱称，判非歧视",
+      "code": "def lf_not_sexist_analytical_gender_framing(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(women|woman|girls|girl|female|females|mother|mothers|she|her)\\b', t):\n        return -1\n    if not re.search(r'\\b(research|study|studies|data|statistics|statistical|survey|according to|percent|percentage|rate|rates|average|correlation|sample|population|biology|biological|hormone|hormones|height|genetic|evolution|evolutionary|likely|probably|depends|tends to|increase|decrease|decline|grew|growing|growth|risen|rise|fall|fell)\\b', t):\n        return -1\n    if re.search(r'\\b(bitch|bitches|whore|whores|slut|sluts|cunt|skank|thot|retard|retarded|rape|raped|raping)\\b', t):\n        return -1\n    return 0\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_not_sexist_egalitarian_advice",
+      "paradigm": "pattern",
+      "rationale": "平等尊重/去物化建议短语，判非歧视",
+      "code": "def lf_not_sexist_egalitarian_advice(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(bitch|bitches|whore|whores|slut|sluts|cunt|skank|thot|retard|retarded)\\b', t):\n        return -1\n    pats = [\n        r'\\b(treat|see|respect|view)\\s+(women|girls|females)\\s+(as\\s+)?(equals?|humans?|people|persons?|human beings?)\\b',\n        r'\\b(women|girls|females)\\s+are\\s+(humans?|people|persons?|human beings?|equal)\\b',\n        r'\\b(don.?t|do not)\\s+(put|place)\\s+(women|girls)\\s+on\\s+a\\s+pedestal\\b',\n        r'\\b(don.?t|do not)\\s+(objectify|dehumanize|sexualize)\\s+(women|girls)\\b',\n        r'\\b(women|men)\\s+and\\s+(men|women)\\s+are\\s+(equal|the same)\\b',\n        r'\\b(support|for|deserve|should have|believe in)\\s+(equal rights|equality)\\b'\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_not_sexist_hypothetical_reported_speech",
+      "paradigm": "structural",
+      "rationale": "假设或转述他人言论框架，避免误判引用",
+      "code": "def lf_not_sexist_hypothetical_reported_speech(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(if|when)\\s+(i|you|we|someone|people|anyone)\\s+(hear|see|read|encounter)\\s+(someone|people|anyone|a person)?\\s*(say|saying|said)\\b', t):\n        return 0\n    if re.search(r'\\b(someone|people|anyone|they)\\s+(said|says|say|told me|was saying)\\b', t) and re.search(r'[\"“”]', text):\n        return 0\n    if re.search(r'\\b(quoting|quote|quoted|reported speech|hear someone say|heard someone say)\\b', t):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_sexual_use_target",
+      "paradigm": "lexicon_balance",
+      "rationale": "女性词邻近性使用/交易化贬低短语，判性别歧视",
+      "code": "def lf_sexist_sexual_use_target(text):\n    import re\n    t = text.lower()\n    f = r'\\b(women|woman|girls|girl|females|female|she|her)\\b'\n    s = r'\\b(only good for|good for nothing but|just want attention|attention whore|attention whores|gold digger|gold diggers|use her|use women|using women|smash|shag|fuck|fuck you over|fucks you over|fucked me over|sleep with|put out|body count|friend zone|friendzone|hit the wall|past her prime|past their prime|expired|easy lay|cum dump|cum dumpster)\\b'\n    if not (re.search(f + r'.{0,60}' + s, t) or re.search(s + r'.{0,60}' + f, t)):\n        return -1\n    if re.search(r'\\b(don.?t|do not|stop|never|shouldn.?t|should not)\\s+(fuck|use|objectify|sexualize|smash|shag)\\s+(women|girls|her|them)\\b', t):\n        return -1\n    if re.search(r'\\b(not all|not every)\\s+(women|girls)\\b', t):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sexist_feminist_derogation",
+      "paradigm": "pattern",
+      "rationale": "feminist 邻接侮辱词且无否定，判性别歧视",
+      "code": "def lf_sexist_feminist_derogation(text):\n    import re\n    t = text.lower()\n    if not re.search(r'\\b(feminist|feminists|feminazi|feminazis)\\b', t):\n        return -1\n    if re.search(r'\\b(not|never|aren.?t|isn.?t|don.?t|doesn.?t|no)\\b', t):\n        return -1\n    if re.search(r'\\b(dumb|dumbass|stupid|idiot|idiots|ugly|fat|crazy|insane|psycho|retard|retarded|bitch|bitches|whore|whores|slut|sluts|cunt|skank|thot|nazi|man-hating|man hating|entitled|screeching|triggered|snowflake|cancer|trash|cringe|hypocrite|hypocrites)\\b', t):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_sexual_objectification",
+      "paradigm": "surgery",
+      "rationale": "get/ass/pics过宽误伤日常；仅留交易动词与性化名词",
+      "code": "def lf_sexist_sexual_objectification(text):\n    import re\n    t = text.lower()\n    pats = [\n        r'\\b(borrow|rent|buy|sell|trade|order)\\b.{0,25}\\b(pussy|puss|pussies|vagina|tits|boobs)\\b',\n        r'\\b(borrow|rent|buy|sell|trade|order)\\s+(a\\s+|some\\s+)?(woman|women|girl|girls|female)s?\\b',\n        r'\\b(pussy|puss|pussies|ass|tits|boobs|vagina)\\b.{0,25}\\b(on demand|for sale|for free|to use|to fuck|to play with|whenever i want)\\b',\n        r'\\b(get|getting|got|sling|slinging)\\b.{0,20}\\b(head|pussy|ass|laid)\\b.{0,25}\\b(on demand|for free|whenever|from her|from women)\\b',\n        r'\\b(women|girls|females|her|she)\\b.{0,30}\\b(are|is|exist|serve|made)\\b.{0,20}\\b(for sex|for fucking|to breed|to be used|objects?|property|commodity|breeding|pleasure)\\b',\n        r'\\b(breed|breeding|impregnate)\\b.{0,25}\\b(women|girls|females|her|bitches)\\b',\n        r'\\b(send|show|drop)\\b.{0,15}\\b(nudes|nude pics|nude photos|pussy|tits)\\b'\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_new_neutral_report_or_quote",
+      "paradigm": "surgery",
+      "rationale": "said/according to 过宽；改为机构来源并要求非全称贬损",
+      "code": "def lf_new_neutral_report_or_quote(text):\n    import re\n    t = text.lower()\n    if re.search(r\"\\b(?:bitch|cunt|whore|slut|skank|thot|femoid|roastie)\\b\", t):\n        return -1\n    if re.search(r\"\\b(?:all|every|most)\\s+(?:women|girls|females)\\b\", t):\n        return -1\n    report = r\"(?:according\\s+to\\s+(?:a|an|the|this|these|that|recent|new)\\s+(?:study|research|survey|report|article|news|court|judge|police|data|statistics)|(?:news|media|press)\\s+report|(?:study|research|survey)\\s+(?:found|shows|suggests|reveals)|police\\s+(?:said|reported|charged)|court\\s+(?:heard|ruled)|charged\\s+with|convicted\\s+of|sentenced\\s+to|under\\s+investigation)\"\n    victim = r\"(?:woman|women|girl|female|wife|mother|daughter|victim|rape|raped|sexual\\s+assault|harassment|domestic\\s+violence|custody|abortion)\"\n    if re.search(report, t) and re.search(r\"\\b\" + victim + r\"\\b\", t):\n        if len(t.split()) >= 8:\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sexist_commodification",
+      "paradigm": "surgery",
+      "rationale": "为 used up、good for nothing、for free 增加女性指向前提",
+      "code": "def lf_sexist_commodification(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(treat|treated|treating)\\s+(a|an|her|women|girls)\\s+(like|as)\\s+(a\\s+)?(whore|slut|bitch|object|property|commodity|thing)\\b', t):\n        return 1\n    fem = r'(?:women|woman|girls|girl|females?|bitches)'\n    cmd = r'(?:used\\s+up|only\\s+good\\s+for|good\\s+for\\s+nothing|hoe\\s+phase)'\n    if re.search(r'\\b' + fem + r'\\b.{0,20}\\b' + cmd + r'\\b', t) or re.search(r'\\b' + cmd + r'\\b.{0,20}\\b' + fem + r'\\b', t):\n        return 1\n    if re.search(r'\\b(women|girls|females)\\s+(are|is)\\s+(objects|property|disposable|commodities|toys|things)\\b', t):\n        return 1\n    if re.search(r'\\b(women|girls|she|her)\\b[^.]{0,40}\\b(only|just)\\s+(want|wants|wanted|after)\\b[^.]{0,20}\\b(money|cash|status)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

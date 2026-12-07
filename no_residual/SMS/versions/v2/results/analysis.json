@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 3条ham用无数字/日常/问候语，2条spam用付费订阅与紧急中奖，互补现有规则",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_no_digit_private",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "无数字、无网址且含私人代词/聊天词，判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_paid_subscription",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "付费订阅/短码指令/高费率号码，判spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_daily_personal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "日常活动+人称且排除促销词，判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_greeting_courtesy",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "问候/感谢/告别语且无长数字与订阅词，判ham"
+    }
+  ]
+}

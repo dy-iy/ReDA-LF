@@ -1,0 +1,65 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "补ham高重复情感短评与无推广短赞美，补spam短分享链接与点赞乞求及长推广密度。",
+    "PrecisionSurgeon": "收紧视频观点与互动诱导边界，排除CTA及个人喜好误报。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_repetition_affection_ham",
+      "paradigm": "structural",
+      "rationale": "高重复字符或表情符号的纯情感短评，无推广词判正常。",
+      "code": "def lf_repetition_affection_ham(text):\n    import re\n    if not text or len(text) > 200:\n        return -1\n    t = text.lower()\n    promo = ['subscribe','check out','my channel','my page','my music','money','link','download','follow','visit','business','job','earn','income','promo','shout out','thumb','upvote','buy','sell','offer','deal','free','win','prize','giveaway']\n    if any(w in t for w in promo):\n        return -1\n    if re.search(r'(.)\\\\1{4,}', text):\n        return 0\n    symbols = '♡❤☆★😍😘😊😂🤣😭💕💖💗💓💞💘💝💟✨🌸🌹👍👌🎵🎶'\n    cnt = sum(1 for ch in text if ch in symbols)\n    if cnt >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_emotional_no_promo",
+      "paradigm": "lexicon_balance",
+      "rationale": "短文本含喜爱赞美词且无任何推广线索，判正常。",
+      "code": "def lf_short_emotional_no_promo(text):\n    import re\n    if not text or len(text) > 120:\n        return -1\n    t = text.lower()\n    positive = ['love','loved','like','liked','adore','favorite','amazing','beautiful','awesome','great','nice','best','perfect','cute','sweet','wonderful','incredible','cool','good','fantastic','brilliant','lovely','enjoy','enjoying']\n    promo = ['subscribe','channel','check out','link','money','download','follow','visit','page','business','job','earn','income','promo','shout out','thumb','upvote','like my','my video','my music','my channel','go to','www','http','.com','buy','sell','offer','deal','free','win','prize','giveaway','contest']\n    pos_count = sum(1 for w in positive if w in t)\n    promo_count = sum(1 for w in promo if w in t)\n    if pos_count >= 1 and promo_count == 0:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_video_share_spam",
+      "paradigm": "pattern",
+      "rationale": "短句“check out this video”类无评价的分享推广，判垃圾。",
+      "code": "def lf_short_video_share_spam(text):\n    import re\n    if not text or len(text) > 100:\n        return -1\n    t = text.lower()\n    if not re.search(r'\\\\b(check|watch|see|view)\\\\s+(out\\\\s+)?(this|the)\\\\s+video\\\\b', t):\n        return -1\n    eval_words = ['love','like','great','good','awesome','amazing','best','nice','cool','beautiful','funny','interesting','sad','bad','terrible','worst','hate','enjoy','favorite']\n    if any(w in t for w in eval_words):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_thumb_up_begging_spam",
+      "paradigm": "pattern",
+      "rationale": "请求点赞顶评论并关联自我推广对象，判垃圾。",
+      "code": "def lf_thumb_up_begging_spam(text):\n    import re\n    if not text:\n        return -1\n    t = text.lower()\n    if not re.search(r'(thumb(s)?\\\\s+up|like|upvote|vote)\\\\s+(this|my)\\\\s+comment', t) and not re.search(r'(please|pls)\\\\s+(thumb|like|upvote|vote)', t):\n        return -1\n    promo_objs = ['my music','my channel','my video','my page','my song','my band','my dream','my content','my art','my work','my cover','my remix','my track','my album','my sound']\n    if any(w in t for w in promo_objs):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_density_long_spam",
+      "paradigm": "lexicon_balance",
+      "rationale": "长文本推广词密度高且缺少对视频具体讨论，判垃圾。",
+      "code": "def lf_promo_density_long_spam(text):\n    import re\n    if not text or len(text) <= 150:\n        return -1\n    t = text.lower()\n    promo_words = ['check out','subscribe','my channel','my music','my page','my video','follow me','visit','link','download','money','income','earn','job','business','work from home','thumb up','like my','share','support','dream','fans','please','appreciate','get paid','make money']\n    discuss_words = ['song','music','video','love','like','great','good','awesome','amazing','beautiful','voice','melody','lyrics','performance','sing','singer','band','listen','hear','sound','beat','rhythm']\n    promo_cnt = sum(1 for w in promo_words if w in t)\n    disc_cnt = sum(1 for w in discuss_words if w in t)\n    if promo_cnt >= 2 and disc_cnt <= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "排除点赞评论、分享视频等CTA，保留对歌曲/视频的真实评价。",
+      "code": "def lf_video_opinion(text):\n    import re\n    text = text.lower()\n    if re.search(r\"https?://|www\\.|\\b(?:subscribe|check\\s+out|my\\s+channel|follow\\s+me|earn|prize)\\b\", text):\n        return ABSTAIN\n    if re.search(r\"\\b(?:like\\s+this\\s+comment|share\\s+this\\s+video|comment\\s+(?:this|the)\\s+video|hit\\s+(?:the\\s+)?(?:like|replay)\\s+button|smash\\s+that\\s+like)\\b\", text):\n        return ABSTAIN\n    opinion = r\"\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b\"\n    subject = r\"\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b\"\n    if re.search(opinion, text) and re.search(subject, text):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_engagement_bait_cta",
+      "paradigm": "surgery",
+      "rationale": "将watch/check this收窄为my/our，拆分like this避免个人喜好误报。",
+      "code": "def lf_engagement_bait_cta(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(please|pls|plz)\\s+(check|watch|read|look|visit|subscribe|like|share|support)\\b', t):\n        return 1\n    if re.search(r'\\b(check|watch)\\s+(my|our)\\s+(video|channel|song|music|playlist|page|content|cover|app)\\b', t):\n        return 1\n    if re.search(r'\\b(subscribe|like|share|comment)\\s+(?:to\\s+)?(?:my|our)\\b', t):\n        return 1\n    if re.search(r'\\b(?:like\\s+this\\s+comment|share\\s+this\\s+(?:video|post)|comment\\s+(?:this|the)\\s+video)\\b', t):\n        return 1\n    if re.search(r'\\b(thumbs? up|leave a like|hit the like|smash that like)\\b', t):\n        return 1\n    if re.search(r'\\b(give|show)\\s+(me|us)\\s+(a\\s+)?(chance|support)\\b', t):\n        return 1\n    if re.search(r'\\b(any of you|you guys|someone|everyone)\\b.{0,50}\\b(check|watch|read|subscribe|like|share)\\b', t):\n        return 1\n    if re.search(r'\\b(check out|share)\\b.{0,30}\\b(my|our)\\b', t):\n        return 1\n    return -1\n"
+    }
+  ]
+}

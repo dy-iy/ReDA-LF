@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准商业与科技落后类别，兼顾世界冲突；采用语篇后段加权的净词汇计分，5条互补候选。；PrecisionSurgeon: 三个LF删除均为负收益，故全部保留并收紧边界：政治词加商业守卫，体育排电子游戏/商业语境，科技用硬件与服务分层。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_world_conflict_security_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "冲突、袭击与安全部队词汇净分，补充国际冲突安全报道。"
+    },
+    {
+      "action": "add",
+      "target": "lf_tech_software_internet_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "软件、网络、设备与安全词汇净分，补足互联网科技报道。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_corporate_action_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "商业并购、股权与公司行动词汇净分，后段加权，覆盖企业动态。"
+    },
+    {
+      "action": "add",
+      "target": "lf_tech_science_discovery_lb",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "科研、太空、生物与医学发现词汇净分，覆盖科学研究新闻。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_world_politics",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "增加游戏/互联网/投票机等科技语境守卫，并扩展tax为taxes。"
+    }
+  ]
+}

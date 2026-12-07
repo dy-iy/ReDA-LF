@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准商业与科技落后类别，兼顾世界冲突；采用语篇后段加权的净词汇计分，5条互补候选。",
+    "PrecisionSurgeon": "三个LF删除均为负收益，故全部保留并收紧边界：政治词加商业守卫，体育排电子游戏/商业语境，科技用硬件与服务分层。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_action_lb",
+      "paradigm": "lexicon_balance",
+      "rationale": "商业并购、股权与公司行动词汇净分，后段加权，覆盖企业动态。",
+      "code": "def lf_business_corporate_action_lb(text):\n    import re\n    t = text.lower()\n    b_terms = [\"takeover\", \"merger\", \"acquisition\", \"buyout\", \"shareholder\", \"investor\", \"board of directors\", \"chief executive\", \"dividend\", \"restructuring\", \"bankruptcy\", \"joint venture\", \"subsidiary\", \"initial public offering\", \"share sale\", \"tender offer\", \"hostile bid\", \"antitrust\", \"buyback\", \"spin-off\", \"partnership\", \"alliance\", \"corporate\", \"stake\", \"equity\"]\n    o_terms = [\"touchdown\", \"quarterback\", \"innings\", \"wicket\", \"goalkeeper\", \"playoff\", \"coach\", \"roster\", \"tournament\", \"championship\", \"olympic\", \"medal\", \"insurgent\", \"militant\", \"troops\", \"ceasefire\", \"airstrike\", \"suicide bomber\", \"parliament\", \"election\", \"diplomat\", \"sanctions\", \"software\", \"chip\", \"gadget\", \"browser\"]\n    b = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in b_terms)\n    o = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in o_terms)\n    tail = t[int(len(t)*0.65):]\n    b += sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail)) for w in b_terms)\n    if b >= 2 and b > o:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_macro_labor_lb",
+      "paradigm": "lexicon_balance",
+      "rationale": "就业、通胀、利率与劳工经济词汇净分，补充宏观商业报道。",
+      "code": "def lf_business_macro_labor_lb(text):\n    import re\n    t = text.lower()\n    b_terms = [\"unemployment\", \"jobless\", \"payrolls\", \"layoffs\", \"layoff\", \"jobs cut\", \"hiring\", \"labor market\", \"inflation\", \"consumer prices\", \"interest rate\", \"central bank\", \"federal reserve\", \"gross domestic product\", \"gdp\", \"trade deficit\", \"budget deficit\", \"retail sales\", \"housing starts\", \"factory orders\", \"economic growth\", \"recession\", \"wages\", \"minimum wage\", \"strike\", \"union contract\", \"employers\", \"workers\", \"benefits\", \"compensation\"]\n    o_terms = [\"touchdown\", \"quarterback\", \"innings\", \"wicket\", \"goalkeeper\", \"playoff\", \"coach\", \"roster\", \"tournament\", \"championship\", \"olympic\", \"medal\", \"insurgent\", \"militant\", \"troops\", \"ceasefire\", \"airstrike\", \"suicide bomber\", \"parliament\", \"election\", \"diplomat\", \"sanctions\", \"software\", \"browser\", \"chip\", \"processor\", \"spacecraft\", \"telescope\", \"species\", \"gene\"]\n    b = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in b_terms)\n    o = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in o_terms)\n    tail = t[int(len(t)*0.65):]\n    b += sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail)) for w in b_terms)\n    if b >= 2 and b > o:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_software_internet_lb",
+      "paradigm": "lexicon_balance",
+      "rationale": "软件、网络、设备与安全词汇净分，补足互联网科技报道。",
+      "code": "def lf_tech_software_internet_lb(text):\n    import re\n    t = text.lower()\n    b_terms = [\"software\", \"operating system\", \"application\", \"browser\", \"web site\", \"website\", \"search engine\", \"e-mail\", \"email\", \"spam\", \"download\", \"server\", \"database\", \"online\", \"internet\", \"network\", \"wireless\", \"broadband\", \"hacker\", \"virus\", \"security flaw\", \"patch\", \"upgrade\", \"digital\", \"gadget\", \"device\", \"mobile phone\", \"cell phone\", \"laptop\", \"desktop\", \"chip\", \"processor\", \"memory\", \"storage\", \"pixel\", \"camera\", \"mp3\", \"dvd\", \"console\", \"video game\"]\n    o_terms = [\"touchdown\", \"quarterback\", \"innings\", \"wicket\", \"goalkeeper\", \"playoff\", \"coach\", \"roster\", \"tournament\", \"championship\", \"olympic\", \"medal\", \"insurgent\", \"militant\", \"troops\", \"ceasefire\", \"airstrike\", \"suicide bomber\", \"parliament\", \"election\", \"diplomat\", \"sanctions\", \"takeover\", \"merger\", \"shareholder\", \"dividend\", \"bankruptcy\", \"unemployment\", \"inflation\", \"interest rate\"]\n    b = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in b_terms)\n    o = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in o_terms)\n    tail = t[int(len(t)*0.65):]\n    b += sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail)) for w in b_terms)\n    if b >= 2 and b > o:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_science_discovery_lb",
+      "paradigm": "lexicon_balance",
+      "rationale": "科研、太空、生物与医学发现词汇净分，覆盖科学研究新闻。",
+      "code": "def lf_tech_science_discovery_lb(text):\n    import re\n    t = text.lower()\n    b_terms = [\"researchers\", \"scientists\", \"study\", \"experiment\", \"laboratory\", \"discovery\", \"species\", \"gene\", \"dna\", \"genome\", \"fossil\", \"planet\", \"mars\", \"nasa\", \"spacecraft\", \"telescope\", \"satellite\", \"orbit\", \"asteroid\", \"quantum\", \"physics\", \"chemistry\", \"biology\", \"clinical trial\", \"vaccine\", \"disease\", \"patients\", \"brain\", \"cells\", \"evolution\", \"researchers said\", \"scientific\", \"journal\"]\n    o_terms = [\"touchdown\", \"quarterback\", \"innings\", \"wicket\", \"goalkeeper\", \"playoff\", \"coach\", \"roster\", \"tournament\", \"championship\", \"olympic\", \"medal\", \"insurgent\", \"militant\", \"troops\", \"ceasefire\", \"airstrike\", \"suicide bomber\", \"parliament\", \"election\", \"diplomat\", \"sanctions\", \"takeover\", \"merger\", \"shareholder\", \"dividend\", \"bankruptcy\", \"unemployment\", \"inflation\", \"retail sales\"]\n    b = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in b_terms)\n    o = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in o_terms)\n    tail = t[int(len(t)*0.65):]\n    b += sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail)) for w in b_terms)\n    if b >= 2 and b > o:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_conflict_security_lb",
+      "paradigm": "lexicon_balance",
+      "rationale": "冲突、袭击与安全部队词汇净分，补充国际冲突安全报道。",
+      "code": "def lf_world_conflict_security_lb(text):\n    import re\n    t = text.lower()\n    b_terms = [\"insurgent\", \"insurgents\", \"militant\", \"militants\", \"gunmen\", \"suicide bomber\", \"car bomb\", \"roadside bomb\", \"ambush\", \"clashes\", \"fighting\", \"troops\", \"soldiers\", \"airstrike\", \"offensive\", \"casualties\", \"wounded\", \"killed\", \"ceasefire\", \"hostage\", \"kidnapped\", \"assassination\", \"uprising\", \"rebel\", \"guerrilla\", \"militia\", \"police station\", \"checkpoint\", \"security forces\", \"bombing\", \"explosion\", \"violence\", \"attack\"]\n    o_terms = [\"touchdown\", \"quarterback\", \"innings\", \"wicket\", \"goalkeeper\", \"playoff\", \"coach\", \"roster\", \"tournament\", \"championship\", \"olympic\", \"medal\", \"takeover\", \"merger\", \"shareholder\", \"dividend\", \"bankruptcy\", \"software\", \"browser\", \"chip\", \"processor\", \"spacecraft\", \"telescope\", \"species\", \"gene\"]\n    b = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in b_terms)\n    o = sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', t)) for w in o_terms)\n    tail = t[int(len(t)*0.65):]\n    b += sum(len(re.findall(r'\\b' + re.escape(w) + r'\\b', tail)) for w in b_terms)\n    if b >= 2 and b > o:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "president/senate需无商业词共现，避免CEO、OPEC、养老金误触",
+      "code": "def lf_world_politics(text):\n    import re\n    low = text.lower()\n    biz = re.search(r'\\b(?:ceo|chief executive|co-president|corporate|corp|inc|ltd|earnings|profits?|revenue|opec|shares?|stocks?|merger|acquisition|investors?|pension fund|court|piracy|tax)\\b', low)\n    if biz:\n        return ABSTAIN\n    if re.search(r'\\b(?:prime minister|parliament|elections?|diplomats?|united nations|foreign minister|ballot|voters|senate|congress|president|government)\\b', low):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_sports_game_report",
+      "paradigm": "surgery",
+      "rationale": "排除电子游戏、软件、诉讼、公司语境，并要求更强体育证据",
+      "code": "def lf_sports_game_report(text):\n    import re\n    t = text.lower()\n    core = [\"touchdown\", \"quarterback\", \"pitcher\", \"goalkeeper\", \"innings\", \"batsman\", \"wicket\", \"referee\", \"championship\", \"tournament\", \"franchise\", \"rookie\", \"medal\", \"shut out\"]\n    nouns = [\"team\", \"coach\", \"player\", \"match\", \"game\", \"season\", \"league\", \"tournament\", \"championship\", \"quarterback\", \"pitcher\", \"goalkeeper\", \"innings\", \"touchdown\", \"batsman\", \"wicket\", \"referee\", \"rookie\", \"franchise\", \"medal\", \"race\"]\n    verbs = [\"defeated\", \"beat\", \"scored\", \"won\", \"lost\", \"tied\", \"qualified\", \"eliminated\", \"clinched\", \"rallied\", \"upset\", \"shut out\", \"victory\"]\n    off = re.search(r'\\b(?:video ?games?|computer games?|software|publisher|court order|lawsuit|companies|company|corp|shares?|stocks?|console|ceo)\\b', t)\n    nhits = sum(1 for w in nouns if w in t)\n    chits = sum(1 for w in core if w in t)\n    vhits = sum(1 for w in verbs if w in t)\n    if chits >= 1 and vhits >= 1:\n        return 1\n    if nhits >= 2 and vhits >= 1 and not off:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_tech_consumer_electronics",
+      "paradigm": "surgery",
+      "rationale": "硬件与服务词分层，商业法律语境下需更强技术证据",
+      "code": "def lf_tech_consumer_electronics(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n        return -1\n    hard = set(['phone','phones','cellphone','mobile','camera','cameras','dvd','cd','mp3','gadget','gadgets','device','devices','player','television','tv','laptop','laptops','chip','chips','processor','console','consoles','battery','screen','display','memory','storage','drive','printer','usb','ipod','handset','headset','smartphone','pda'])\n    serv = set(['internet','online','website','websites','software','download','downloads','blog','email','wireless','broadband','gaming','digital','video','music','computer','computers','format','review'])\n    biz = set(['sale','sold','buy','acquire','merger','earnings','profit','revenue','investor','investors','stock','shares','bank','loan','debt','company','companies','corp','inc','ltd','deal','tax','bill','court','lawsuit','piracy','publisher','firm','senate','approved','defence','defense','price','prices','customers','providers','rivals','competitors','market'])\n    sports = set(['team','coach','player','players','match','game','league','season','tournament','boxing','tennis','golf','nba','nfl','mlb','nhl','fifa','goals','touchdown'])\n    h = sum(1 for x in toks if x in hard)\n    s = sum(1 for x in toks if x in serv)\n    b = sum(1 for x in toks if x in biz)\n    sp = sum(1 for x in toks if x in sports)\n    if sp > 0:\n        return -1\n    if h >= 2 and b <= 1:\n        return 3\n    if h >= 1 and s >= 1 and b <= 1:\n        return 3\n    if h == 0 and s >= 2 and b == 0:\n        return 3\n    return -1\n"
+    }
+  ]
+}

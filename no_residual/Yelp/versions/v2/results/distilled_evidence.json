@@ -1,0 +1,613 @@
+{
+  "distiller_enabled": true,
+  "residual_guidance_enabled": false,
+  "sampling_mode": "random_full_dataset_by_class",
+  "sample_budget": {
+    "valid_per_class_cap": 9,
+    "valid_total_sampled": 18,
+    "train_total_sampled": 4,
+    "max_chars": 420
+  },
+  "is_cjk": false,
+  "is_long_text": true,
+  "avg_chars": 726.2,
+  "parent_q": 0.16388503384755537,
+  "priority_target_classes": [
+    "0:Negative",
+    "1:Positive"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_positive_return",
+    "lf_positive_service",
+    "lf_positive_product"
+  ],
+  "synthesizer_payload": {
+    "version": "v1",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": true,
+      "avg_chars": 726.2,
+      "n_valid": 3800,
+      "n_train": 30400,
+      "train_uncovered_count": 25027,
+      "valid_abstained_count": 3049
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.16389,
+      "valid_coverage": 0.1976,
+      "valid_covered_acc": 0.9174,
+      "train_lf_coverage": 0.1767,
+      "train_conflict_rate": 0.0036
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "Negative",
+        "support": 1873,
+        "correct": 219,
+        "wrong": 59,
+        "abstain": 1595,
+        "recall": 0.1169,
+        "net_q": 0.0854,
+        "per_sample_q_gain": 0.00027
+      },
+      {
+        "class_id": 1,
+        "class_title": "Positive",
+        "support": 1927,
+        "correct": 470,
+        "wrong": 3,
+        "abstain": 1454,
+        "recall": 0.2439,
+        "net_q": 0.2423,
+        "per_sample_q_gain": 0.00026
+      }
+    ],
+    "priority_target_classes": [
+      "0:Negative",
+      "1:Positive"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_positive_service",
+        "valid_votes": 165,
+        "valid_acc": 0.83,
+        "train_cov": 0.0389,
+        "train_conflict": 0.0013,
+        "valid_vote_classes": {
+          "1:Positive": 165
+        }
+      },
+      {
+        "name": "lf_positive_product",
+        "valid_votes": 162,
+        "valid_acc": 0.846,
+        "train_cov": 0.0366,
+        "train_conflict": 0.0015,
+        "valid_vote_classes": {
+          "1:Positive": 162
+        }
+      },
+      {
+        "name": "lf_positive_return",
+        "valid_votes": 278,
+        "valid_acc": 0.928,
+        "train_cov": 0.0486,
+        "train_conflict": 0.0009,
+        "valid_vote_classes": {
+          "1:Positive": 278
+        }
+      },
+      {
+        "name": "lf_negative_service",
+        "valid_votes": 84,
+        "valid_acc": 0.988,
+        "train_cov": 0.0292,
+        "train_conflict": 0.0019,
+        "valid_vote_classes": {
+          "0:Negative": 84
+        }
+      },
+      {
+        "name": "lf_negative_quality",
+        "valid_votes": 9,
+        "valid_acc": 1.0,
+        "train_cov": 0.0026,
+        "train_conflict": 0.0001,
+        "valid_vote_classes": {
+          "0:Negative": 9
+        }
+      },
+      {
+        "name": "lf_negative_return",
+        "valid_votes": 157,
+        "valid_acc": 0.981,
+        "train_cov": 0.0394,
+        "train_conflict": 0.0018,
+        "valid_vote_classes": {
+          "0:Negative": 157
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:Negative": [
+        {
+          "cluster_id": 0,
+          "size": 1873,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "yelp_valid_30730",
+              "text": "I paid $20 for a single Patty cheeseburgers fry milkshake\\ntwo cokes .. to top it off the Burger had no flava .. of course I didn't eat all my food. I was extremely hungry when I left .. I just paid the bill.. hospital food taste better.. passed save your money.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_31798",
+              "text": "My wife and I went to Union Pig and Chicken recently for dinner. After being thrilled by Salt of the Earth and Station Street Hot Dogs [...] ally sandwiched between other parties. Unfortunately this causes the tables to be quite loud and limits your ability t [...] ust a \\\"\"pretty ok\\\"\" meal. There wasn't anything that was particularly off putting but there also wasn't anything particularly delightful either. It just kinda... was.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_30984",
+              "text": "Had dinner tonight and it took almost three hours to get salads our main course and dessert which was provided free because we complai [...] ail I sent them directly. I've added a star as a result. I do appreciate [...] their follow up. They reviewed their videos of the dining room and we were not there three hours. Closer to two and a half. We were also not the only group to complain.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_32886",
+              "text": "I Had been visited 3 times in the last 3 months. problem persist.\\nThe typical unplug and plug the router. \\nThey even sent me new rou [...] a \\\"\"consultant\\\"\" not a century link technitian... so when he found the problem he had to call a technitian... that time took about 4 days for a problem to be solved..",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_32169",
+              "text": "You may need to find a new nail tech b/c this review unfortunately will bring your rating down.. I am shocked on the poor customer ser [...] hen got no response after that.. Not sure how you expect to stay in business with this type of service. I have canceled my groupons due to this unfortunately. Too bad..",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_31633",
+              "text": "I am a bit baffled why everyone thinks this is such a \\\"\"great\\\"\" place. \\\"\"Give Buffalo Exchange a run for its money?\\\"\" I don't thin [...] a week you could find what you needed but this plac [...] e seriously needs to expand its inventory before I would come back. I was underwhelmed which makes me sad because based on the reviews my expectations were much higher.",
+              "gold": 0
+            },
+            {
+              "id": "yelp_valid_31105",
+              "text": "My sisters and I were excited to get a foot massage especially after a long night out. We used Yelp and saw good reviews on The Foot S [...] e gone to many foot spas and they were excellent. Boy was this experience a major wake up call. I never thought I'd wr [...] st turned her back on me and that was that. This Korean lady was rude and I know I'll never go back there again. \\n\\nThere are tons of foot spas I can goto in the area.",
+              "gold": 0,
+              "votes": {
+                "lf_negative_return": 0
+              }
+            },
+            {
+              "id": "yelp_valid_33742",
+              "text": "I made an appointment for a blow dry online for 10 am. I received a text and an email confirmation. On arriving at 10 am I was told my [...] which I declined but has not replied to my email. I would have preferred a sincere apology. \\n\\nGo to the DryBar on 32nd! Amazing customer service and better Blowouts.",
+              "gold": 0,
+              "votes": {
+                "lf_positive_service": 1
+              }
+            },
+            {
+              "id": "yelp_valid_32119",
+              "text": "Just OK. Restaurant...overcrowded with 25 minute wait. Burger...overdone. Experience...far from over the top. Maybe it was an off night? IDK...",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:Positive": [
+        {
+          "cluster_id": 0,
+          "size": 1927,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "yelp_valid_33102",
+              "text": "Caesars has always had a good buffet but this is FAB-U-LOUS! It is pricey but worth it. Go hungry and make sure you have time to spend [...] legs in hot water. They are very small but good. The shrimp were very good and very large. It is a lovely pl [...] ace and staff was great. Went for Sunday brunch and you get mimosas with the meal which were very good. I will return again even though it's pretty expensive. Loved it!",
+              "gold": 1,
+              "votes": {
+                "lf_positive_return": 1
+              }
+            },
+            {
+              "id": "yelp_valid_32558",
+              "text": "Normally when I fly in to Montreal I don't have time to grab a bite to eat before heading off to my first meeting. \\n\\nToday I had som [...] l time as well as a good meal. \\n\\nPrice wise it's a Marriot so expect to pay about $20 plus tip. A fair price given the location and quality of the food items offered.",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_34082",
+              "text": "I rarely rate places at five stars but this fun exciting place with top quality food at fair prices is superb. My best buddy wife and [...] s Kitchen and Gordon burger. They were excellent. Crispy and flavorful without the deep fryer flavor onion rings are d [...] and if we can cook it there better than the restaurant it will never get five stars from us. And Gordon has lived up to his rep with us. Highly recommend. Will return.",
+              "gold": 1,
+              "votes": {
+                "lf_positive_return": 1
+              }
+            },
+            {
+              "id": "yelp_valid_34019",
+              "text": "Huge fan of sandwich shops and Firehouse is one of my favorite chains. The meat bread and veggies are all high quality and toasted nic [...] ly. My favorite is the hook and ladder but I have tried many and never had a bad sub here.\\n\\nFirehouse has a couple c [...] think are just plain cool. \\n\\nI wish there was a Firehouse closer to me so I could eat here more but for now I will have to stick to tracking them down on road trips.",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_31787",
+              "text": "Came here on a 4 day 3 night package deal that was incredibly affordable with the mandatory Timeshare Presentation\\n\\nSix of us got a [...] 14th floor facing an empty parking lot but still we weren't in the hotel room for most of the trip.\\n\\nPros: \\n-BEST d [...] t-come first-serve basis\\n-Free luggage storage available for early arrivals or late flights - a real added convenience!\\n\\nThank you for a pleasant and wonderful stay!",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_32023",
+              "text": "Love love love! They do hair makeup nails and much more. A beautiful clean salon with friendly people. Would recommend people check this place out. Great prices!",
+              "gold": 1
+            },
+            {
+              "id": "yelp_valid_31274",
+              "text": "A steakhouse is a steakhouse is a steakhouse.\\n\\nA Las Vegas Strip steakhouse is a great steakhouse is an expensive steakhouse. \\n\\nYe [...] stop for a nightcap the previous night but were told by the assistant manager that they were closed). She said there w [...] en though it was only our first time there. I think there is something to be said for a steakhouse or any restaurant that can make you feel that way on a first visit :)",
+              "gold": 1,
+              "votes": {
+                "lf_positive_service": 1
+              }
+            },
+            {
+              "id": "yelp_valid_33294",
+              "text": "I went for dinner with a friend and was extremely pleased with the restaurant! It is fairly small with a nice intimate feel though the [...] and I found that the sauce was creamy but surprisingly light. I also ordered a [...] flourless chocolate cake for dessert and would highly recommend it! It melted in my mouth. Overall I didn't find any negatives about the experience and would go again!",
+              "gold": 1,
+              "votes": {
+                "lf_positive_return": 1
+              }
+            },
+            {
+              "id": "yelp_valid_30916",
+              "text": "The Boiling Crab is a good place to go if you want to wear a plastic bib with a picture of a large crab on it while you eat with your [...] e case so far at this Decatur location but we usually arrive around 5:30 to beat the crowds who do show up by the time [...] y. There are TVs everywhere so you can watch a good game or ESPN while you nosh. This is a great place to go with friends and dig into your food. Just don't wear white.",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 30400,
+        "sampling": "random_full_train",
+        "top_terms": [],
+        "examples": [
+          {
+            "id": "yelp_train_15900",
+            "text": "Are you looking for a hotel with mildew all over your shower? \\n\\nHow about the overpowering stench of air freshener used to cover up [...] rors\\n-Bed linens that should be white but can only be considered off-white\\n-Missing pillows\\n-Bathmats that are take [...] rvice or crazy amenities when I travel. I just expect cleanliness. \\n\\nIf I could give this place zero stars I would. \\n\\nDo yourself a favor and find a room elsewhere."
+          },
+          {
+            "id": "yelp_train_27689",
+            "text": "Well.....I gave this place 3 chances but I'm done. While the food was good ( I like the twice baked potato skins and my fiance likes t [...] he sliders)....the service was so terrible that I just don't want to bother anymore. I have been here three times to e [...] ut of this place and I have the friendly personality to keep 'em coming back!\\n\\nOh well...plenty of other places that are more welcoming in the southwest part of town."
+          },
+          {
+            "id": "yelp_train_23699",
+            "text": "Sorry...went there once and had a hair in my food....they 10% discount. I will not go back so sad."
+          },
+          {
+            "id": "yelp_train_2038",
+            "text": "Good food and atmosphere. Unfortunately we felt ignored by the staff. We had to flag down servers for drinks and condiments. The manager spent most the time we were there chatting with friends at the bar and watching the game. This was not our first visit but it was our last."
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {},
+    "overfit_warning_terms": {},
+    "structural_profile_by_class": {
+      "0:Negative": {
+        "n_samples": 1873,
+        "avg_chars": 827.1,
+        "p90_chars": 1795,
+        "rate_exclaim": 0.369,
+        "rate_question": 0.222,
+        "rate_hashtag": 0.009,
+        "rate_mention": 0.006,
+        "rate_url": 0.009,
+        "rate_digits": 0.451,
+        "rate_quotes": 0.232,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.067,
+        "rate_first_person": 0.911
+      },
+      "1:Positive": {
+        "n_samples": 1927,
+        "avg_chars": 628.2,
+        "p90_chars": 1383,
+        "rate_exclaim": 0.587,
+        "rate_question": 0.106,
+        "rate_hashtag": 0.01,
+        "rate_mention": 0.005,
+        "rate_url": 0.008,
+        "rate_digits": 0.271,
+        "rate_quotes": 0.127,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.052,
+        "rate_first_person": 0.861
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v1",
+    "parent_valid_q": 0.16389,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 6,
+    "existing_lf_names": [
+      "lf_positive_service",
+      "lf_positive_product",
+      "lf_positive_return",
+      "lf_negative_service",
+      "lf_negative_quality",
+      "lf_negative_return"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_positive_return",
+        "stats": {
+          "valid_votes": 278,
+          "valid_wrong": 20,
+          "valid_precision": 0.9281,
+          "train_coverage": 0.0486,
+          "train_conflict_rate": 0.0009,
+          "delete_delta_q": -0.053309
+        },
+        "source_code": "def lf_positive_return(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:highly recommend|will (?:definitely |certainly )?(?:be back|return)|\"\n        r\"can't wait to (?:go back|return)|love this place)\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_31322",
+            "text": "I have had numerous bad experiences at this Verizon Wireless store. I have been lied to by sever [...] and my bill was ridiculous however it was outside of the 14 day return policy and I [...] er their policy. \\n\\n I highly recommend anyone to STAY AWAY FROM VERIZON ESPECIALLY THIS ONE!! THEY ARE LYING THIEVES!!",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "yelp_valid_30621",
+            "text": "I used to love this place the food was great and the service was awesome. However for the past y [...] aff. The food is decent now but the service is so slow even when they only have a fe [...] d lately the only time they are busy at lunch is when there is a convention in town. It's a shame this used to be great.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_31113",
+            "text": "01.24.13 UPDATE: I've heard that La Lumiere has stepped it up since my August review and a bunch [...] eview hopefully adding some stars to the walk!\\n\\n08.30.12 REVIEW: really wanted to [...] n4 Star: I eat here regularly if financially and calorically feasible.\\n5 Star: I'm comfortable taking other chefs here.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_32287",
+            "text": "Save yourself from coming here. They never return your calls. Keep you waiting got test results [...] to a month for a prior auth. I used to love this place.. Too big of a company .. I'll look for a new more organized gyn.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_23789",
+            "text": "What is going on with the service in this place??! You can have good food but if your service is [...] pm. All the lights were off but there was a girl at the register. We walked in and s [...] rger joints out there to choose from to put up with this. I am sorry but they have dropped the ball. I will not be back.",
+            "votes": {
+              "lf_positive_return": 1,
+              "lf_negative_service": 0,
+              "lf_negative_return": 0
+            }
+          },
+          {
+            "id": "yelp_train_8668",
+            "text": "Let me start by saying that I rarely leave negative reviews for restaurants let alone rate them [...] 1 star but I feel that I need to share my experience at Casa Don Juan.\\n\\nI've visit [...] is check if we did not pay for it when I started complaining so I just paid for it as to not cause a scene. What a joke!",
+            "votes": {
+              "lf_positive_return": 1,
+              "lf_negative_return": 0
+            }
+          },
+          {
+            "id": "yelp_train_6356",
+            "text": "I started going here years ago thinking I would avoid being ripped off at the dealership and Jac [...] customer service. I highly recommend Gene's Auto Worx in Tempe...he's HONEST straig [...] points in the car's lifetime. I have a lot of interests that is not included....I need someone I can trust. Go see Gene.",
+            "votes": {
+              "lf_positive_return": 1,
+              "lf_negative_service": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_positive_service",
+        "stats": {
+          "valid_votes": 165,
+          "valid_wrong": 28,
+          "valid_precision": 0.8303,
+          "train_coverage": 0.0389,
+          "train_conflict_rate": 0.0013,
+          "delete_delta_q": -0.018754
+        },
+        "source_code": "def lf_positive_service(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|wasn't|isn't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:excellent|wonderful|amazing|great|outstanding)\\s+(?:service|staff|experience|customer service)\\b\"\n        r\"|\\b(?:the|our) (?:staff|waiter|waitress) (?:was|were) \"\n        r\"(?:very |really )?(?:friendly|helpful|attentive)\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_31463",
+            "text": "There's a reason why I believe Fed Ex (I prefer Fed Ex for many reasons- excellent service groun [...] easonable and dependability overall) to be superior when it comes to shipping your p [...] because you do your part as a seller but depend on the shipper for service but this company cannot deliver its promises.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_31461",
+            "text": "I have been a subscription customer of westfield comics since the late 80s with a couple of hiat [...] online. I am giving them 2 stars because up until now I had a great experience. Kin [...] approximately 25 years but I'm a big boy with a nice income to spend with a better company with better customer service.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_33262",
+            "text": "We went in... The hostess and owner were welcoming. The bartender was not. Communication seemed [...] y hour) as they did before. Great service - Great Food!!! Interestingly enough we me [...] th some kids that said they had the same experience we did at Central Bistro. Who knows - maybe they'll get it together.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_32667",
+            "text": "Truthfully I've never been to a Sushi Restaurant with a conveyor belt before. I was looking forw [...] \\n\\nI'd give this place 2-3 stars for being ok.\\n\\nI have to say that the food isn't [...] h Rock & Roll (3 pieces)\\n-Eel Avocado Roll\\n-2-3 other plates (can't remember :) )\\n-Ice water\\nTotal: $30 for 2 people",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_18301",
+            "text": "Don't try Yellowtail unless you're a high roller with cash to waste. The night started off great [...] about 50% percent capacity but the service was very horrible. Our dishes took forev [...] ing to redeem themselves. Dinner finally ended at 12 and luckily my friend had a table at Tao so we didn't have to wait.",
+            "votes": {
+              "lf_positive_service": 1,
+              "lf_negative_service": 0
+            }
+          },
+          {
+            "id": "yelp_train_25225",
+            "text": "I have never been treated worse in my entire life then when I stood outside Robbie Fox's and I h [...] wanted to leave immediately but was talked into staying in line.\\n\\nThis is where it [...] .\\n\\nI will NEVER return to Robbie Fox's again. EVER. And I tell everyone that if they want horrible service to go here.",
+            "votes": {
+              "lf_positive_service": 1,
+              "lf_negative_service": 0,
+              "lf_negative_return": 0
+            }
+          },
+          {
+            "id": "yelp_train_1034",
+            "text": "I've left a review before saying that I love this place and they have great service! Boy did my [...] me wrong today!! We had the worst service ever! He was rude and never came to ask [...] how we were doing or if we needed anything! He kept passing by but would never come to our table. I was so disappointed!",
+            "votes": {
+              "lf_positive_service": 1,
+              "lf_positive_return": 1,
+              "lf_negative_return": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_positive_product",
+        "stats": {
+          "valid_votes": 162,
+          "valid_wrong": 25,
+          "valid_precision": 0.8457,
+          "train_coverage": 0.0366,
+          "train_conflict_rate": 0.0015,
+          "delete_delta_q": -0.018006
+        },
+        "source_code": "def lf_positive_product(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|wasn't|isn't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:delicious|fantastic|amazing|excellent|great)\\s+(?:food|meal|pizza|sushi|coffee|burger|haircut|repair)\\b\"\n        r\"|\\b(?:the|my) (?:food|meal|pizza|sushi|coffee|burger) (?:was|is) \"\n        r\"(?:really |absolutely )?(?:delicious|excellent|fantastic)\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "yelp_valid_33068",
+            "text": "As far as food goes this is by far the best buffet that I've been to in a long time hats off to [...] the chef. However the staff is just awful. One of the hostesses was such a wreck dur [...] . I hear Bellagio has an outstanding buffet and I'm betting that their customer service skills are much more fine tuned.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_32623",
+            "text": "I'm torn.. The girl at the register / my psuedo waitress was awesome.. very helpful and in gener [...] e was good for the price... although I had to look past the HAIR on my plate under m [...] again.. HAIR... IN .. MY ... FOOD.\\nTo the mgmt.. please give that girl a raise and have a talk with your kitchen crew.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_32462",
+            "text": "I have been going to Gibbys (bts) for almost 3 years now 2011. I have always brought friends the [...] re for the great food and cheap drinks. One of my selling point was always the aweso [...] em look larger. \\n\\nWithout quality food I cannot reccomend this bar any longer it has only been downhill the last year.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "yelp_valid_30512",
+            "text": "No doubt that the coffee was excellent- but the barista was rude and very cantankerous despite a [...] le down the street'. I wish I could give a better review since their coffee is great- but the experience was lackluster.",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "yelp_train_1824",
+            "text": "Delicious food. Horrible service at this location. Go to the Southern and McClintock location for better service and friendlier staff.",
+            "votes": {
+              "lf_positive_product": 1,
+              "lf_negative_service": 0
+            }
+          },
+          {
+            "id": "yelp_train_352",
+            "text": "Such amazing soul food! Seriously some of the best collard greens ever! It's a shame that such a [...] reat food but super horrible service! Not sure due to the service that we will return the next time we are in Charlotte!",
+            "votes": {
+              "lf_positive_product": 1,
+              "lf_positive_return": 1,
+              "lf_negative_service": 0
+            }
+          },
+          {
+            "id": "yelp_train_26385",
+            "text": "Excellent food; however the service was bar none the worst service we have ever encountered in l [...] d push us out the door even though there was hardly anyone in there. It seems like t [...] t want you to come in to take your money then leave that's all they cared about. Unfortunately we will not be returning.",
+            "votes": {
+              "lf_positive_product": 1,
+              "lf_negative_return": 0
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_positive_return",
+      "valid_votes": 278,
+      "valid_wrong": 20,
+      "valid_precision": 0.9281,
+      "train_coverage": 0.0486,
+      "train_conflict_rate": 0.0009,
+      "delete_delta_q": -0.053309,
+      "severity": 2.4356
+    },
+    {
+      "lf_name": "lf_positive_service",
+      "valid_votes": 165,
+      "valid_wrong": 28,
+      "valid_precision": 0.8303,
+      "train_coverage": 0.0389,
+      "train_conflict_rate": 0.0013,
+      "delete_delta_q": -0.018754,
+      "severity": 1.7143
+    },
+    {
+      "lf_name": "lf_positive_product",
+      "valid_votes": 162,
+      "valid_wrong": 25,
+      "valid_precision": 0.8457,
+      "train_coverage": 0.0366,
+      "train_conflict_rate": 0.0015,
+      "delete_delta_q": -0.018006,
+      "severity": 1.5084
+    },
+    {
+      "lf_name": "lf_negative_service",
+      "valid_votes": 84,
+      "valid_wrong": 1,
+      "valid_precision": 0.9881,
+      "train_coverage": 0.0292,
+      "train_conflict_rate": 0.0019,
+      "delete_delta_q": -0.01816,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_negative_quality",
+      "valid_votes": 9,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0026,
+      "train_conflict_rate": 0.0001,
+      "delete_delta_q": -0.001335,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_negative_return",
+      "valid_votes": 157,
+      "valid_wrong": 3,
+      "valid_precision": 0.9809,
+      "train_coverage": 0.0394,
+      "train_conflict_rate": 0.0018,
+      "delete_delta_q": -0.036061,
+      "severity": 0.0
+    }
+  ]
+}

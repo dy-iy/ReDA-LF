@@ -1,0 +1,104 @@
+{
+  "task": "Youtube_Collusion_Scam",
+  "lf_version": "v7",
+  "aggregator": "simple_vote",
+  "model": "bert",
+  "train": {
+    "total": 1256,
+    "used": 843,
+    "abstained_removed": 413,
+    "class_counts": {
+      "0": 444,
+      "1": 399
+    }
+  },
+  "overlap_audit": {
+    "valid": 0,
+    "test": 0
+  },
+  "input_sha256": {
+    "versions/v7/simple_vote/weak_labels.csv": "de64740972570c94dddbd3756511babd367809ae1c4e977b156546afeec0444c",
+    "versions/v7/simple_vote/metrics.json": "ecba232aa84b8e6b44928496ed0088c4b50e58bb49f2e51a1fe28cb0c8d1fedb",
+    "versions/v7/lfs.py": "3e1da1c14441249c53f5e47a24d4bd3c1472edb2571d37565ebe6dbf014b762c",
+    "data/split.json": "0c2fc538ee236ec8acd796cfc8b30ef6ea83206576134e6fa37acd7d33144fec",
+    "data/train.csv": "eaa3df77fde1bc5f161f34884f69732f579886333619c7cf001eb5a46cfa71f7",
+    "data/validation.csv": "acc832c1abd681904c656be2e748441c2f927d87ba856d9b235d371b7ef2f947",
+    "data/test.csv": "14623d89e761965d0c4c231ac882561a62f0e6e6267fc3dc71ed3d525e7879ea"
+  },
+  "best_epoch": 2,
+  "resolved_revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+  "device": "cuda",
+  "precision": "bf16",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tokenization_audit": {
+    "train": {
+      "n_samples": 843,
+      "unk_token_fraction": 0.005936860940695296,
+      "samples_truncated": 333
+    },
+    "valid": {
+      "n_samples": 308,
+      "unk_token_fraction": 0.006193868070610096,
+      "samples_truncated": 131
+    },
+    "test": {
+      "n_samples": 639,
+      "unk_token_fraction": 0.006089303515338462,
+      "samples_truncated": 217
+    }
+  },
+  "valid": {
+    "n_samples": 308,
+    "accuracy": 0.9772727272727273,
+    "0": {
+      "support": 173,
+      "precision": 0.9611111111111111,
+      "recall": 1.0,
+      "f1": 0.9801699716713881
+    },
+    "1": {
+      "support": 135,
+      "precision": 1.0,
+      "recall": 0.9481481481481482,
+      "f1": 0.973384030418251
+    },
+    "macro_f1": 0.9767770010448196,
+    "confusion_matrix": [
+      [
+        173,
+        0
+      ],
+      [
+        7,
+        128
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 639,
+    "accuracy": 0.9593114241001565,
+    "0": {
+      "support": 355,
+      "precision": 0.931758530183727,
+      "recall": 1.0,
+      "f1": 0.9646739130434783
+    },
+    "1": {
+      "support": 284,
+      "precision": 1.0,
+      "recall": 0.9084507042253521,
+      "f1": 0.9520295202952029
+    },
+    "macro_f1": 0.9583517166693406,
+    "confusion_matrix": [
+      [
+        355,
+        0
+      ],
+      [
+        26,
+        258
+      ]
+    ]
+  }
+}

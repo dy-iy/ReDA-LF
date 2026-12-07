@@ -1,0 +1,100 @@
+{
+  "task": "SMS",
+  "lf_version": "v8",
+  "aggregator": "Snorkel",
+  "model": "bert",
+  "train": {
+    "total": 4571,
+    "used": 3874,
+    "abstained_removed": 697,
+    "class_counts": {
+      "spam": 496,
+      "ham": 3378
+    }
+  },
+  "overlap_audit": {
+    "valid": 41,
+    "test": 55
+  },
+  "input_sha256": {
+    "versions/v8/Snorkel/metrics.json": "3761b47ad23e1d8fd89d9f8a0e3483838d07d950dcb13673640422d4f2c8ab76",
+    "versions/v8/lfs.py": "d724efcb981f6b94e3dcbb4b1d3832ca3538adbd677444ddf0d38f27316ee540",
+    "versions/v8/Snorkel/weak_labels.csv": "ff76ff61248b88983874896a532117905713a78c08f83e5bdcf82f420c82365b",
+    "data/split.json": "f35c49e83dc9058ca9335cd6bf56ab063c1ffbe074fa1309c9727ecb0f4c4a26",
+    "data/train.csv": "c394fb91f5ec9876dd627989481f26acfe691c0dd7aa51c88ffd6622c23735d0",
+    "data/valid.csv": "b2c45c025ca057169be628d0a264da2efad212ef11be8effe41f648b992b94b9",
+    "data/test.csv": "8ffbefa7a075e18877cb011022985327809dd69f05e804ca3c8e31f63a9f8625"
+  },
+  "best_epoch": 1,
+  "resolved_revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+  "device": "cuda",
+  "precision": "bf16",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tokenization_audit": {
+    "train": {
+      "n_samples": 3874,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 10
+    },
+    "valid": {
+      "n_samples": 500,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 2
+    },
+    "test": {
+      "n_samples": 500,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 1
+    }
+  },
+  "valid": {
+    "n_samples": 500,
+    "accuracy": 0.984,
+    "ham": {
+      "precision": 0.9908256880733946,
+      "recall": 0.9908256880733946,
+      "f1": 0.9908256880733946
+    },
+    "spam": {
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "f1": 0.9375
+    },
+    "macro_f1": 0.9641628440366973,
+    "confusion_matrix": [
+      [
+        432,
+        4
+      ],
+      [
+        4,
+        60
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 500,
+    "accuracy": 0.99,
+    "ham": {
+      "precision": 0.9885844748858448,
+      "recall": 1.0,
+      "f1": 0.9942594718714122
+    },
+    "spam": {
+      "precision": 1.0,
+      "recall": 0.9253731343283582,
+      "f1": 0.9612403100775194
+    },
+    "macro_f1": 0.9777498909744657,
+    "confusion_matrix": [
+      [
+        433,
+        0
+      ],
+      [
+        5,
+        62
+      ]
+    ]
+  }
+}

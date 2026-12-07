@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 覆盖ham的社交安排、提醒请求、物流问句、个人物品；spam的推广免责声明",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_promo_disclaimer",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "推广免责、二次联系、限时催拨等话术投spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_social_plan",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "社交活动与出行词净分高且无促销词时投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_reminder_request",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "个人提醒、转告、接送等协作请求且无促销词投ham"
+    }
+  ]
+}

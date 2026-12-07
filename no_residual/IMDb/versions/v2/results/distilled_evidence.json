@@ -1,0 +1,597 @@
+{
+  "distiller_enabled": true,
+  "residual_guidance_enabled": false,
+  "sampling_mode": "random_full_dataset_by_class",
+  "sample_budget": {
+    "valid_per_class_cap": 9,
+    "valid_total_sampled": 18,
+    "train_total_sampled": 4,
+    "max_chars": 420
+  },
+  "is_cjk": false,
+  "is_long_text": true,
+  "avg_chars": 1293.7,
+  "parent_q": 0.104,
+  "priority_target_classes": [
+    "0:Negative",
+    "1:Positive"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_positive_recommendation",
+    "lf_negative_waste",
+    "lf_positive_strong_review"
+  ],
+  "synthesizer_payload": {
+    "version": "v1",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": true,
+      "avg_chars": 1293.7,
+      "n_valid": 2500,
+      "n_train": 20000,
+      "train_uncovered_count": 17185,
+      "valid_abstained_count": 2176
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.104,
+      "valid_coverage": 0.1296,
+      "valid_covered_acc": 0.9012,
+      "train_lf_coverage": 0.1407,
+      "train_conflict_rate": 0.0023
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "Negative",
+        "support": 1250,
+        "correct": 153,
+        "wrong": 27,
+        "abstain": 1070,
+        "recall": 0.1224,
+        "net_q": 0.1008,
+        "per_sample_q_gain": 0.0004
+      },
+      {
+        "class_id": 1,
+        "class_title": "Positive",
+        "support": 1250,
+        "correct": 139,
+        "wrong": 5,
+        "abstain": 1106,
+        "recall": 0.1112,
+        "net_q": 0.1072,
+        "per_sample_q_gain": 0.0004
+      }
+    ],
+    "priority_target_classes": [
+      "0:Negative",
+      "1:Positive"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_positive_strong_review",
+        "valid_votes": 34,
+        "valid_acc": 0.824,
+        "train_cov": 0.0161,
+        "train_conflict": 0.0004,
+        "valid_vote_classes": {
+          "1:Positive": 34
+        }
+      },
+      {
+        "name": "lf_positive_recommendation",
+        "valid_votes": 125,
+        "valid_acc": 0.776,
+        "train_cov": 0.0532,
+        "train_conflict": 0.0019,
+        "valid_vote_classes": {
+          "1:Positive": 125
+        }
+      },
+      {
+        "name": "lf_positive_enjoyment",
+        "valid_votes": 23,
+        "valid_acc": 0.87,
+        "train_cov": 0.0099,
+        "train_conflict": 0.0001,
+        "valid_vote_classes": {
+          "1:Positive": 23
+        }
+      },
+      {
+        "name": "lf_negative_strong_review",
+        "valid_votes": 60,
+        "valid_acc": 1.0,
+        "train_cov": 0.0225,
+        "train_conflict": 0.001,
+        "valid_vote_classes": {
+          "0:Negative": 60
+        }
+      },
+      {
+        "name": "lf_negative_waste",
+        "valid_votes": 104,
+        "valid_acc": 0.942,
+        "train_cov": 0.0396,
+        "train_conflict": 0.001,
+        "valid_vote_classes": {
+          "0:Negative": 104
+        }
+      },
+      {
+        "name": "lf_negative_recommendation",
+        "valid_votes": 17,
+        "valid_acc": 0.882,
+        "train_cov": 0.0088,
+        "train_conflict": 0.0003,
+        "valid_vote_classes": {
+          "0:Negative": 17
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:Negative": [
+        {
+          "cluster_id": 0,
+          "size": 1250,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "imdb_valid_20558",
+              "text": "monster he was great i loved the special effects which created this monster which looked like an updated version of the creature from [...] ays painting our government as corrupt but it looks like the koreans are copying the format and it s very tedious in h [...] r film two hours was way too long for this story how this film drew record crowds in korea i don t know they must not have much in the way of films to enjoy and support",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_22486",
+              "text": "stefan is an x con that five years ago got married to marie their marriage has been stable until stefan past catch up with them and he [...] ind her father no matter what it takes finally back in sweden the whole situation seems to be more complicated than st [...] at it s been americanized alot regina lund and cecilia bergqvist makes it all average the effects makes the movie a little too much though see it and jugde for yourself",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_21768",
+              "text": "this was a fairly creepy movie i found the music to be effective for this the photographs mario took of the village were also unnervin [...] g however i had three problems with this film one is that the lighting was very dark so some of the time it was hard t [...] ple do of course there are also the usual problems of people doing stupid things and the male lead is very s all in all watchable but not even close to being a favorite",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_21202",
+              "text": "it s common practice for a film about repression to be somewhat muted in style and tone there s a difference however between using res [...] clusion seems awkward and patched on the secret lives of dentists takes a common theme and does nothing to improve upon it altogether a disappointing unimaginative film",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_20684",
+              "text": "this film concerns a very young girl cassie melissa sagemiller who leaves her family and heads off to become a college freshman one ni [...] iding with her boyfriend who she likes but never told him she loved him as cassie was driving a car was stopped in the [...] made love to by her boyfriend after he died and finds another guy in her bed and is told she was asking him to make love this is a way out film and not very good at all",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_21714",
+              "text": "very badly made film the action violence scenes are ridiculous point for the presence of burton and mastroianni point for the real tragic event of the massacre of the innocent italians",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_22158",
+              "text": "not to be confused with lewis teague s alligator which actually is an excellent film this il fiume del grande caimano laboriously ends [...] the giggling stops in favor of a sour feeling witnessing such a patronizing attitude we could excuse badly made films and poor fxs but not that kind of mentality never",
+              "gold": 0,
+              "votes": {
+                "lf_positive_strong_review": 1
+              }
+            },
+            {
+              "id": "imdb_valid_21410",
+              "text": "ripping this movie apart is like shooting fish in a barrel it s too easy so i m going to challenge myself to acknowledge the positive [...] ver doubted it for a minute secondly i loved some of the unexpected cameos david alan grier played an annoying restaur [...] r the parents who brought their kids to the screening i was forced to endure if you insist on seeing an idiotic film as least spare your children the pain and suffering",
+              "gold": 0
+            },
+            {
+              "id": "imdb_valid_21624",
+              "text": "some of my old friends suggested me to watch this movie but i got chance only recently i had high hopes of seeing something interestin [...] uism i am more like many religion type but i felt kamal hasan is a man low character to have orchestrated this kind of [...] ing hinduism once again i insult hinduism more but this movie has no equal and my insult is same for religion in general which may have made this movie intellectual one",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:Positive": [
+        {
+          "cluster_id": 0,
+          "size": 1250,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "imdb_valid_20921",
+              "text": "the dentist was made on the time when almost every profession had it s psycho we had mad police officers ambulance men secretery s and [...] or feinstone lives perfect life in his great white house he has beautiful blond wife and great place to work as a dent [...] me and have problem with dentist s then maybe you should skip this one but if you want to try than you should prepare yourself with dark humor and lots nasty drillings",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_20545",
+              "text": "this is by far one of the better made movies and didn t leave me disappointed at all the sound track along with finely shot hand held [...] t hold ones beliefs as well as another but i felt that rhythm of this picture and the timing was excellent dakota fann [...] ith her talent as for mr washington and of course christopher walken they both exceed the challenge of showing the darkest sides of humanity trying to move to the light",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_21987",
+              "text": "i had seen this film many years ago and it had made a lasting impression on me alas i have hardened to many films over the years and d [...] fe as well as contempt for her naivety but she underpins her performance with the kind of subtlety rarely seen by an a [...] e thrillers of the past twenty years highly recommended but not for the weak of stomach or mind this film is disturbing on more than one level but then it s meant to be",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_20255",
+              "text": "page out of stars madhvi konkona sen enters her boyfriend s house and its empty she looks here and there and then goes in his bedroom [...] e and yes indeed he his two timing her but it s a guy this time around and i say brilliant end of spoilers the above s [...] d madhvi informs us that by just smiling at all these people just the reason why i love watching films ecstatic film making the screenplay is beautiful clever and witty",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_21513",
+              "text": "] haven t seen this film haven t even heard of this film it wouldn t surprise me one of the few truly independent films produced in th [...] nominations as did the cinematographer but the film received such little fanfare that i can t even blame the academy o [...] vigorously and brutally stimulating both intellectually and emotionally boesman and lena deserves to be rediscovered of home video hands down the best film of the year",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_20583",
+              "text": "as far as the muppet line goes however this is not the best nor the second best this was marketed towards the kiddies but has some dar [...] the duration of this work beyond that however the story is progressive and highly entertaining one scene in which joa [...] hilarious and there are other parts of this work which contain the same level of levity and fun i like this very much and enjoy it still today it rates a from the fiend",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_21501",
+              "text": "zatoichi the outlaw was the first film made by its hero s shintaro katsu own production company this is perhaps why this is a slightly [...] lesser entry in the series though it is by no means weak overall it tells of our hero coming across two towns rival b [...] and decent doses of zatoichi s trademark ingenious and quirky cool recommended for fans of the series and a reasonable entry point classy stuff though not a true great",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_21831",
+              "text": "this is a movie that i can watch over and over and never ever get tired of it it has lot s of laughs guns action crime good one liners [...] and can act too thomas ian griffin is great in this as the lead character max a dea agent diane is the fbi agent play [...] s everything that one could ever want check out sutherland s toilet in a particular scene very unusual this film is a riot and will make you laugh real hard plus for me",
+              "gold": 1
+            },
+            {
+              "id": "imdb_valid_20083",
+              "text": "allison dean s performance is what stands out in my mind watching this film she balances out the melancholy tone of the film with an iridescent energy i would like to see more of her",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 20000,
+        "sampling": "random_full_train",
+        "top_terms": [],
+        "examples": [
+          {
+            "id": "imdb_train_18887",
+            "text": "the movie is just plain fun maybe more fun for those of us who were young and fans of the ramones around the time the film was made i [...] iece of advice don t look up where the stars are now joey ramone sadly died young dey young who was a major hottie in [...] was more than adequate and should have brought her more teen film roles and does anyone know what happened to dj don steele so watch and enjoy don t think just have fun"
+          },
+          {
+            "id": "imdb_train_4729",
+            "text": "i just saw of human bondage for the first time a few days ago and wow what a mysterious and almost spooky film i loved how the music w [...] o herself right before your eyes she s great not necessarily because this is her best work but because it was so out o [...] lly fall for them in the first place the performances were great but in real life philip would have never been interested in mildred that s just the simple truth see it"
+          },
+          {
+            "id": "imdb_train_5190",
+            "text": "i give this five out of all five marks are for hendrix who delivers a very decent set of his latter day material unfortunately the qua [...] appears to be three cameras on hendrix but amateur fools operate all of them the guy in front of hendrix seems to be k [...] s the one gem it does contain is the incredible johnny b good but all in a pretty poor visual document of the great man and inferior to both woodstock and isle of wight"
+          },
+          {
+            "id": "imdb_train_292",
+            "text": "well i can once and for all put an end to the question what is the worst movie ever made ever it is flight of fury starring and co wri [...] there are lots of famously bad movies but this one takes the cake in that it takes itself so seriously it is a romani [...] again it was released only on video i can t imagine why and i suspect the workers that had to make the dvd s had to wear protective gear and receive regular counseling",
+            "votes": {
+              "lf_negative_waste": 0
+            }
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {},
+    "overfit_warning_terms": {},
+    "structural_profile_by_class": {
+      "0:Negative": {
+        "n_samples": 1250,
+        "avg_chars": 1278.5,
+        "p90_chars": 2464,
+        "rate_exclaim": 0.0,
+        "rate_question": 0.0,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.0,
+        "rate_quotes": 0.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.902
+      },
+      "1:Positive": {
+        "n_samples": 1250,
+        "avg_chars": 1308.8,
+        "p90_chars": 2653,
+        "rate_exclaim": 0.0,
+        "rate_question": 0.0,
+        "rate_hashtag": 0.0,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.0,
+        "rate_quotes": 0.0,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.846
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v1",
+    "parent_valid_q": 0.104,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 6,
+    "existing_lf_names": [
+      "lf_positive_strong_review",
+      "lf_positive_recommendation",
+      "lf_positive_enjoyment",
+      "lf_negative_strong_review",
+      "lf_negative_waste",
+      "lf_negative_recommendation"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_positive_recommendation",
+        "stats": {
+          "valid_votes": 125,
+          "valid_wrong": 28,
+          "valid_precision": 0.776,
+          "train_coverage": 0.0532,
+          "train_conflict_rate": 0.0019,
+          "delete_delta_q": -0.0268
+        },
+        "source_code": "def lf_positive_recommendation(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "imdb_valid_20402",
+            "text": "oh dear what a disappointment i ve been watching old westerns on british tv for decades and i wa [...] years or so and are usually worth watching again the rich colour and outdoor sets we [...] thered makers of many other westerns perhaps it got better in the second half but i couldn t be bothered to wait and see",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_20104",
+            "text": "what in god s name happened here how does one go about creating what is practically a cheap knoc [...] even make a dollars profit but mainly what happened here zombie extreme pestilence [...] ust get it now zombie is hilarious so nevermind the harsh words although extreme pestilence still only deserves one star",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "imdb_valid_20262",
+            "text": "i saw this film on its release and have watched it or more times including last week i regret i [...] casting which gives us the worst performance ever by the woefully miscast jack lemm [...] s to be found in the film but it s a long long movie and by the end one may feel less that they enjoyed than survived it",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_21126",
+            "text": "i had the good fortune of reading the book before seeing the movie it was an epic of adolescence [...] a dream of summers gone a great potential indie film or big budget drama it somehow [...] is meant to pass for a bay in delaware it s a good book but an embarrassing turn for first time director mills goodloe k",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "imdb_train_13898",
+            "text": "wow it s ironic since this movie has been out for awhile i think that someone else just reviewed [...] this movie had some of the worst dialogue i have ever heard it had way too many plo [...] od movie the scene is worth seeing but not worth seeing the rest of the movie for do yourself a favor and don t watch it",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_recommendation": 0
+            }
+          },
+          {
+            "id": "imdb_train_11421",
+            "text": "this is an excellent stand up dvd eddie izzard is the funniest person i have seen in years his r [...] is hilarious and makes for great conversation with others who have seen it i highly [...] st not worth watching however this really is a funny funny stand up show that everyone should see i was dead at the time",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_recommendation": 0
+            }
+          },
+          {
+            "id": "imdb_train_11057",
+            "text": "i wasn t expecting the highest calibre of film making with joel schumacher directing this one so [...] tigerland wasn t a complete waste of time in technique it s often derivative of savi [...] p that i have seen in a film and for that i think it s worth watching it s not a great film but neither is it a bad film",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_waste": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_negative_waste",
+        "stats": {
+          "valid_votes": 104,
+          "valid_wrong": 6,
+          "valid_precision": 0.9423,
+          "train_coverage": 0.0396,
+          "train_conflict_rate": 0.001,
+          "delete_delta_q": -0.0332
+        },
+        "source_code": "def lf_negative_waste(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|isn't|wasn't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:waste of (?:my |your |the )?(?:time|money)|worst (?:movie|film)|unwatchable)\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 0\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "imdb_valid_20327",
+            "text": "this was an excellent film i don t understand why so many people don t like it there was so much [...] n t now how this matched up but i can t imagine this movie could have been a very ba [...] be left of the dimming light in your hearts far from the worst ever this movie was glorious long live the whooping crane",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "imdb_valid_20485",
+            "text": "thomas capano was not anne marie s boss tom carper the governor was that is the reason the feds [...] e claimed to love ann marie but all he wanted was someone that he could control when [...] let him do that anymore he killed her the ultimate form of control i think it s a waste of money that he is still alive",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "imdb_valid_20389",
+            "text": "i don t know why people except a lot from low budget indie films but i enjoyed this one as i m a [...] dget indie horror film with great acting and a good story is it low budget yes can y [...] ll be looking out for their stuff for now on and if they are reading this bring on the sequel i m out jerzee representin",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          },
+          {
+            "id": "imdb_valid_21785",
+            "text": "wow this was another good spin off of the original american pie not as good as band camp but def [...] lead the comedy in this one but i actually preferred the dialogue in this one to the [...] revious american pie films you should like beta house unless you view all of the american pie spin offs a waste of money",
+            "gold": "1:Positive",
+            "lf_vote": "0:Negative",
+            "agg_pred": "0:Negative"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "imdb_train_16370",
+            "text": "i can t say this is the worst movie ever made but personally i think of it that way because when [...] d there s also bo s breasts although her acting is so wooden that the nudity is uner [...] t s bad enough it may be worth watching on the level of unintentional humor definitely the worst film i ever paid to see",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_waste": 0
+            }
+          },
+          {
+            "id": "imdb_train_3391",
+            "text": "i rented this movie from blockbuster on a whim i like alan arkin and the cover was catching i re [...] was going to either be the best or the worst movie i have ever seen i guess i got l [...] t the previews aside from that you shouldn t let the functions of the dvd to deterr you from watching the excellent film",
+            "votes": {
+              "lf_positive_strong_review": 1,
+              "lf_negative_waste": 0
+            }
+          },
+          {
+            "id": "imdb_train_19315",
+            "text": "i rented the film i don t think it got a theatrical release here out expecting the worse the pre [...] views made the film look awful i was in fact very surprised it was well worth watchi [...] ever made i recommend this film for anybody interested in the show a flawed but innovative and interesting piece of film",
+            "votes": {
+              "lf_positive_recommendation": 1,
+              "lf_negative_waste": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_positive_strong_review",
+        "stats": {
+          "valid_votes": 34,
+          "valid_wrong": 6,
+          "valid_precision": 0.8235,
+          "train_coverage": 0.0161,
+          "train_conflict_rate": 0.0004,
+          "delete_delta_q": -0.008
+        },
+        "source_code": "def lf_positive_strong_review(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:excellent|wonderful|brilliant|fantastic|superb|outstanding)\\s+(?:movie|film|cinema)\\b\"\n    )\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        return 1\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "imdb_valid_20246",
+            "text": "okay let s not get confused here if this is a sequel to a remake of an original horror classic d [...] mid s is easily one of the worst and absolute most redundant horror movies ever mad [...] ldiers and my personal favorite assigning the one soldier with a speaking disability to operate the radio communications",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_22158",
+            "text": "not to be confused with lewis teague s alligator which actually is an excellent film this il fiu [...] itnessing such a patronizing attitude we could excuse badly made films and poor fxs but not that kind of mentality never",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_20054",
+            "text": "what a load of rubbish i can t even begin to describe how awful this film was the rating it has [...] e is really hard to believe avoid particularly if you enjoyed the first ginger snaps [...] camp but not a trace inside on the set arrghh so bad i really was hoping it would be at least as good as the second one",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          },
+          {
+            "id": "imdb_valid_20590",
+            "text": "first of all this film is glacially slow moving and i can see most viewers losing patience with [...] would form the basis of an excellent film what was most lacking here was a plot tha [...] ve crushes such as logan s are common among male youths who grow up to have a decided preference for female sex partners",
+            "gold": "0:Negative",
+            "lf_vote": "1:Positive",
+            "agg_pred": "1:Positive"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "imdb_train_906",
+            "text": "if fassbinder has made a worse film i sure don t want to see it anyone who complains that his fi [...] spare style he opted for in excellent films like the bitter tears of petra von kant [...] tion and prove that at the core of this horrible film there was an excellent film struggling to free itself what a waste",
+            "votes": {
+              "lf_positive_strong_review": 1,
+              "lf_negative_strong_review": 0
+            }
+          },
+          {
+            "id": "imdb_train_2166",
+            "text": "a terrible film which is supposed to be an independent one it needed some dependence on somethin [...] walk around in clothes not worth believing the older sister also becomes embittered [...] y punishment for the crooks perhaps the punishment should have been on the writers for failure to create a cohesive film",
+            "votes": {
+              "lf_positive_strong_review": 1,
+              "lf_negative_strong_review": 0
+            }
+          },
+          {
+            "id": "imdb_train_3162",
+            "text": "what happened in the making of this movie so that it ended up as the total mess it is just one y [...] ool misfits from the former but without the grip or discipline in portraying their r [...] elmo s fire or maybe this group of actors took over the set and went their own way that is what i really think happened",
+            "votes": {
+              "lf_positive_strong_review": 1,
+              "lf_negative_strong_review": 0
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_positive_recommendation",
+      "valid_votes": 125,
+      "valid_wrong": 28,
+      "valid_precision": 0.776,
+      "train_coverage": 0.0532,
+      "train_conflict_rate": 0.0019,
+      "delete_delta_q": -0.0268,
+      "severity": 2.2628
+    },
+    {
+      "lf_name": "lf_negative_waste",
+      "valid_votes": 104,
+      "valid_wrong": 6,
+      "valid_precision": 0.9423,
+      "train_coverage": 0.0396,
+      "train_conflict_rate": 0.001,
+      "delete_delta_q": -0.0332,
+      "severity": 1.5567
+    },
+    {
+      "lf_name": "lf_positive_strong_review",
+      "valid_votes": 34,
+      "valid_wrong": 6,
+      "valid_precision": 0.8235,
+      "train_coverage": 0.0161,
+      "train_conflict_rate": 0.0004,
+      "delete_delta_q": -0.008,
+      "severity": 1.0302
+    },
+    {
+      "lf_name": "lf_positive_enjoyment",
+      "valid_votes": 23,
+      "valid_wrong": 3,
+      "valid_precision": 0.8696,
+      "train_coverage": 0.0099,
+      "train_conflict_rate": 0.0001,
+      "delete_delta_q": -0.006,
+      "severity": 0.5425
+    },
+    {
+      "lf_name": "lf_negative_recommendation",
+      "valid_votes": 17,
+      "valid_wrong": 2,
+      "valid_precision": 0.8824,
+      "train_coverage": 0.0088,
+      "train_conflict_rate": 0.0003,
+      "delete_delta_q": -0.0032,
+      "severity": 0.3877
+    },
+    {
+      "lf_name": "lf_negative_strong_review",
+      "valid_votes": 60,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0225,
+      "train_conflict_rate": 0.001,
+      "delete_delta_q": -0.0216,
+      "severity": 0.0
+    }
+  ]
+}

@@ -1,0 +1,969 @@
+{
+  "distiller_enabled": true,
+  "residual_guidance_enabled": false,
+  "sampling_mode": "random_full_dataset_by_class",
+  "sample_budget": {
+    "valid_per_class_cap": 4,
+    "valid_total_sampled": 16,
+    "train_total_sampled": 4,
+    "max_chars": 340
+  },
+  "is_cjk": false,
+  "is_long_text": false,
+  "avg_chars": 189.3,
+  "parent_q": 0.39461372359097224,
+  "priority_target_classes": [
+    "2:Business",
+    "3:Sci/Tech",
+    "0:World",
+    "1:Sports"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_world_politics",
+    "lf_sports_game_report",
+    "lf_tech_consumer_electronics"
+  ],
+  "synthesizer_payload": {
+    "version": "v4",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": false,
+      "avg_chars": 189.3,
+      "n_valid": 12000,
+      "n_train": 96000,
+      "train_uncovered_count": 41955,
+      "valid_abstained_count": 5792
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.39461,
+      "valid_coverage": 0.5173,
+      "valid_covered_acc": 0.8837,
+      "train_lf_coverage": 0.563,
+      "train_conflict_rate": 0.0281
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "World",
+        "support": 2968,
+        "correct": 1424,
+        "wrong": 131,
+        "abstain": 1413,
+        "recall": 0.4798,
+        "net_q": 0.4356,
+        "per_sample_q_gain": 8e-05
+      },
+      {
+        "class_id": 1,
+        "class_title": "Sports",
+        "support": 3271,
+        "correct": 1562,
+        "wrong": 38,
+        "abstain": 1671,
+        "recall": 0.4775,
+        "net_q": 0.4659,
+        "per_sample_q_gain": 8e-05
+      },
+      {
+        "class_id": 2,
+        "class_title": "Business",
+        "support": 3054,
+        "correct": 1325,
+        "wrong": 316,
+        "abstain": 1413,
+        "recall": 0.4339,
+        "net_q": 0.3304,
+        "per_sample_q_gain": 8e-05
+      },
+      {
+        "class_id": 3,
+        "class_title": "Sci/Tech",
+        "support": 2707,
+        "correct": 1175,
+        "wrong": 237,
+        "abstain": 1295,
+        "recall": 0.4341,
+        "net_q": 0.3465,
+        "per_sample_q_gain": 9e-05
+      }
+    ],
+    "priority_target_classes": [
+      "2:Business",
+      "3:Sci/Tech",
+      "0:World",
+      "1:Sports"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_world_politics",
+        "valid_votes": 1168,
+        "valid_acc": 0.782,
+        "train_cov": 0.0843,
+        "train_conflict": 0.0082,
+        "valid_vote_classes": {
+          "0:World": 1168
+        }
+      },
+      {
+        "name": "lf_world_conflict",
+        "valid_votes": 212,
+        "valid_acc": 1.0,
+        "train_cov": 0.0253,
+        "train_conflict": 0.0009,
+        "valid_vote_classes": {
+          "0:World": 212
+        }
+      },
+      {
+        "name": "lf_sports_competition",
+        "valid_votes": 348,
+        "valid_acc": 0.971,
+        "train_cov": 0.0436,
+        "train_conflict": 0.001,
+        "valid_vote_classes": {
+          "1:Sports": 348
+        }
+      },
+      {
+        "name": "lf_sports_results",
+        "valid_votes": 414,
+        "valid_acc": 0.971,
+        "train_cov": 0.0325,
+        "train_conflict": 0.0009,
+        "valid_vote_classes": {
+          "1:Sports": 414
+        }
+      },
+      {
+        "name": "lf_business_earnings",
+        "valid_votes": 104,
+        "valid_acc": 0.894,
+        "train_cov": 0.0187,
+        "train_conflict": 0.0024,
+        "valid_vote_classes": {
+          "2:Business": 104
+        }
+      },
+      {
+        "name": "lf_business_economy",
+        "valid_votes": 220,
+        "valid_acc": 0.895,
+        "train_cov": 0.0229,
+        "train_conflict": 0.0026,
+        "valid_vote_classes": {
+          "2:Business": 220
+        }
+      },
+      {
+        "name": "lf_technology_computing",
+        "valid_votes": 816,
+        "valid_acc": 0.853,
+        "train_cov": 0.0745,
+        "train_conflict": 0.0099,
+        "valid_vote_classes": {
+          "3:Sci/Tech": 816
+        }
+      },
+      {
+        "name": "lf_technology_science",
+        "valid_votes": 183,
+        "valid_acc": 0.913,
+        "train_cov": 0.0193,
+        "train_conflict": 0.0008,
+        "valid_vote_classes": {
+          "3:Sci/Tech": 183
+        }
+      },
+      {
+        "name": "lf_business_finance_energy",
+        "valid_votes": 1370,
+        "valid_acc": 0.843,
+        "train_cov": 0.1269,
+        "train_conflict": 0.01,
+        "valid_vote_classes": {
+          "2:Business": 1370
+        }
+      },
+      {
+        "name": "lf_world_diplomacy_institutions",
+        "valid_votes": 1184,
+        "valid_acc": 0.879,
+        "train_cov": 0.09,
+        "train_conflict": 0.0051,
+        "valid_vote_classes": {
+          "0:World": 1184
+        }
+      },
+      {
+        "name": "lf_tech_consumer_electronics",
+        "valid_votes": 768,
+        "valid_acc": 0.823,
+        "train_cov": 0.0633,
+        "train_conflict": 0.0081,
+        "valid_vote_classes": {
+          "3:Sci/Tech": 768
+        }
+      },
+      {
+        "name": "lf_business_deal_company_suffix",
+        "valid_votes": 556,
+        "valid_acc": 0.835,
+        "train_cov": 0.0565,
+        "train_conflict": 0.0083,
+        "valid_vote_classes": {
+          "2:Business": 556
+        }
+      },
+      {
+        "name": "lf_sports_leagues_teams",
+        "valid_votes": 674,
+        "valid_acc": 0.982,
+        "train_cov": 0.0569,
+        "train_conflict": 0.0012,
+        "valid_vote_classes": {
+          "1:Sports": 674
+        }
+      },
+      {
+        "name": "lf_sports_roles_moves",
+        "valid_votes": 268,
+        "valid_acc": 0.981,
+        "train_cov": 0.0221,
+        "train_conflict": 0.0004,
+        "valid_vote_classes": {
+          "1:Sports": 268
+        }
+      },
+      {
+        "name": "lf_sports_match_narrative",
+        "valid_votes": 202,
+        "valid_acc": 0.975,
+        "train_cov": 0.0162,
+        "train_conflict": 0.0002,
+        "valid_vote_classes": {
+          "1:Sports": 202
+        }
+      },
+      {
+        "name": "lf_sports_game_report",
+        "valid_votes": 499,
+        "valid_acc": 0.938,
+        "train_cov": 0.0397,
+        "train_conflict": 0.0013,
+        "valid_vote_classes": {
+          "1:Sports": 499
+        }
+      },
+      {
+        "name": "lf_science_research_signal",
+        "valid_votes": 235,
+        "valid_acc": 0.8,
+        "train_cov": 0.0244,
+        "train_conflict": 0.0023,
+        "valid_vote_classes": {
+          "3:Sci/Tech": 235
+        }
+      },
+      {
+        "name": "lf_business_market_terms",
+        "valid_votes": 556,
+        "valid_acc": 0.862,
+        "train_cov": 0.0696,
+        "train_conflict": 0.0086,
+        "valid_vote_classes": {
+          "2:Business": 556
+        }
+      },
+      {
+        "name": "lf_tech_internet_security",
+        "valid_votes": 453,
+        "valid_acc": 0.876,
+        "train_cov": 0.0391,
+        "train_conflict": 0.0058,
+        "valid_vote_classes": {
+          "3:Sci/Tech": 453
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:World": [
+        {
+          "cluster_id": 0,
+          "size": 2968,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "agnews_valid_105320",
+              "text": "Iraqi insurgents are targeting fellow Iraqis serving as police or national guardsmen and their families, the New York Times reported Tuesday.",
+              "gold": 0,
+              "votes": {
+                "lf_world_conflict": 0
+              }
+            },
+            {
+              "id": "agnews_valid_97970",
+              "text": "US Secretary of State Colin Powell has arrived in Israel determined to press both Israeli and Palestinian leaders for a process to enable Palestinians to elect a successor to Yasser Arafat.",
+              "gold": 0,
+              "votes": {
+                "lf_world_diplomacy_institutions": 0
+              }
+            },
+            {
+              "id": "agnews_valid_97697",
+              "text": "Gunmen killed the governor of the Baghdad province, Ali al-Haidari, and six of his bodyguards on Tuesday, officials said. Earlier Tuesday, several Iraqis were killed when a suicide bomber rammed a fuel truck into a checkpoint near the fortified Green Zone.",
+              "gold": 0
+            },
+            {
+              "id": "agnews_valid_103375",
+              "text": "Palestinian mainstream Fatahmovement #39;s armed wing announced Sunday its commitment to the movement #39;s decision in choosing Mahmoud Abbas, chairman of thePalestine Liberation Organization",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:Sports": [
+        {
+          "cluster_id": 0,
+          "size": 3271,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "agnews_valid_101862",
+              "text": "The TV timeout is one of the banes of a sports fan's life. You're at a stadium, the game is rolling along . . . until everything just stops for 1 1/2-2 1/2 minutes.",
+              "gold": 1
+            },
+            {
+              "id": "agnews_valid_105720",
+              "text": "Seville, Spain - The United States, led by Andy Roddick, should be the favourite going into the Davis Cup final against Spain - except for a few small details.",
+              "gold": 1
+            },
+            {
+              "id": "agnews_valid_100861",
+              "text": "Phil Mickelson #39;s 59 Wednesday at the PGA Grand Slam of Golf may not have come in an official 72-hole event, but it certainly put him in some elite company.",
+              "gold": 1,
+              "votes": {
+                "lf_sports_competition": 1,
+                "lf_sports_match_narrative": 1
+              }
+            },
+            {
+              "id": "agnews_valid_98555",
+              "text": "Green Bay running back Ahman Green left last night #39;s game against the Houston Texans after aggravating a rib injury. Green had returned in the second quarter after leaving earlier with the rib problem.",
+              "gold": 1,
+              "votes": {
+                "lf_sports_roles_moves": 1
+              }
+            }
+          ]
+        }
+      ],
+      "2:Business": [
+        {
+          "cluster_id": 0,
+          "size": 3054,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "agnews_valid_104191",
+              "text": "Takeover target National Foods came in for a stinging attack yesterday from Fonterra strategy director Graham Stuart. In an aggressive move aimed at lowering market expectations of what Fonterra",
+              "gold": 2
+            },
+            {
+              "id": "agnews_valid_106071",
+              "text": "SYDNEY (Dow Jones)--Under pressure to boost investor interest ahead of aA $30 billion share sale, Australia #39;s largest telephone company Telstra Corp.",
+              "gold": 2,
+              "votes": {
+                "lf_business_finance_energy": 2,
+                "lf_business_deal_company_suffix": 2
+              }
+            },
+            {
+              "id": "agnews_valid_106208",
+              "text": "The European Commission is to warn Greece about publishing false information about its public finances.",
+              "gold": 2
+            },
+            {
+              "id": "agnews_valid_100142",
+              "text": "WALNUT CREEK, Calif. - Oracle Corp. executives, lobbying investors to support the company #39;s $9.2 billion hostile takeover bid, came out swinging Monday against PeopleSoft Inc.",
+              "gold": 2,
+              "votes": {
+                "lf_business_finance_energy": 2,
+                "lf_business_deal_company_suffix": 2
+              }
+            }
+          ]
+        }
+      ],
+      "3:Sci/Tech": [
+        {
+          "cluster_id": 0,
+          "size": 2707,
+          "sampling": "random_full_valid_by_class",
+          "top_terms": [],
+          "examples": [
+            {
+              "id": "agnews_valid_107546",
+              "text": "The most dramatic findings so far from NASA #39;s twin Mars rovers -- telltale evidence for a wet and possibly habitable environment in the arid planet #39;s past -- passed rigorous scientific scrutiny for publication in a major research journal.",
+              "gold": 3,
+              "votes": {
+                "lf_technology_science": 3,
+                "lf_science_research_signal": 3
+              }
+            },
+            {
+              "id": "agnews_valid_107543",
+              "text": "DECEMBER 02, 2004 (IDG NEWS SERVICE) - Microsoft Corp. is again using the courts to pursue individuals allegedly responsible for spam e-mail campaigns, this time going after those who send out unsolicited and sexually explicit e-mail.",
+              "gold": 3
+            },
+            {
+              "id": "agnews_valid_98006",
+              "text": "AP - A British company said Sunday it was releasing a video game recreating the 1963 assassination of President Kennedy.",
+              "gold": 3,
+              "votes": {
+                "lf_world_politics": 0
+              }
+            },
+            {
+              "id": "agnews_valid_106485",
+              "text": "A screensaver developed by Lycos Europe that gives spammers a dose of their own medicine is attracting plenty of attention, but not all of it good.",
+              "gold": 3
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 96000,
+        "sampling": "random_full_train",
+        "top_terms": [],
+        "examples": [
+          {
+            "id": "agnews_train_32056",
+            "text": "The head of InterActiveCorp talks about the confusion that the company's setup provokes and whether he would consider becoming the chief executive at Disney."
+          },
+          {
+            "id": "agnews_train_36115",
+            "text": "AP - Ukrainian prosecutors opened a criminal investigation into the alleged poisoning of a leading candidate in a crucial presidential election scheduled for next month, officials said.",
+            "votes": {
+              "lf_world_politics": 0
+            }
+          },
+          {
+            "id": "agnews_train_36226",
+            "text": "SAN FRANCISCO, SEPTEMBER 22: Peoplesoft Inc will push ahead with a new marketing alliance and other initiatives in the face of a court ruling that raises the chance that Oracle Corps $7."
+          },
+          {
+            "id": "agnews_train_95051",
+            "text": "AP - Fidel Castro says the emergence of an Osama bin Laden videotape just ahead of the U.S. presidential election seemed to have been \"arranged\" to help President Bush.",
+            "votes": {
+              "lf_world_politics": 0,
+              "lf_world_diplomacy_institutions": 0
+            }
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {},
+    "overfit_warning_terms": {},
+    "structural_profile_by_class": {
+      "0:World": {
+        "n_samples": 2968,
+        "avg_chars": 187.2,
+        "p90_chars": 244,
+        "rate_exclaim": 0.001,
+        "rate_question": 0.003,
+        "rate_hashtag": 0.184,
+        "rate_mention": 0.0,
+        "rate_url": 0.004,
+        "rate_digits": 0.411,
+        "rate_quotes": 0.03,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.001,
+        "rate_first_person": 0.008
+      },
+      "1:Sports": {
+        "n_samples": 3271,
+        "avg_chars": 184.4,
+        "p90_chars": 240,
+        "rate_exclaim": 0.003,
+        "rate_question": 0.011,
+        "rate_hashtag": 0.25,
+        "rate_mention": 0.0,
+        "rate_url": 0.001,
+        "rate_digits": 0.589,
+        "rate_quotes": 0.004,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.0,
+        "rate_first_person": 0.024
+      },
+      "2:Business": {
+        "n_samples": 3054,
+        "avg_chars": 194.8,
+        "p90_chars": 250,
+        "rate_exclaim": 0.006,
+        "rate_question": 0.043,
+        "rate_hashtag": 0.254,
+        "rate_mention": 0.0,
+        "rate_url": 0.039,
+        "rate_digits": 0.512,
+        "rate_quotes": 0.035,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.001,
+        "rate_first_person": 0.014
+      },
+      "3:Sci/Tech": {
+        "n_samples": 2707,
+        "avg_chars": 191.5,
+        "p90_chars": 255,
+        "rate_exclaim": 0.007,
+        "rate_question": 0.041,
+        "rate_hashtag": 0.213,
+        "rate_mention": 0.0,
+        "rate_url": 0.05,
+        "rate_digits": 0.408,
+        "rate_quotes": 0.055,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.015,
+        "rate_first_person": 0.047
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v4",
+    "parent_valid_q": 0.39461,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 19,
+    "existing_lf_names": [
+      "lf_world_politics",
+      "lf_world_conflict",
+      "lf_sports_competition",
+      "lf_sports_results",
+      "lf_business_earnings",
+      "lf_business_economy",
+      "lf_technology_computing",
+      "lf_technology_science",
+      "lf_business_finance_energy",
+      "lf_world_diplomacy_institutions",
+      "lf_tech_consumer_electronics",
+      "lf_business_deal_company_suffix",
+      "lf_sports_leagues_teams",
+      "lf_sports_roles_moves",
+      "lf_sports_match_narrative",
+      "lf_sports_game_report",
+      "lf_science_research_signal",
+      "lf_business_market_terms",
+      "lf_tech_internet_security"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_world_politics",
+        "stats": {
+          "valid_votes": 1168,
+          "valid_wrong": 255,
+          "valid_precision": 0.7817,
+          "train_coverage": 0.0843,
+          "train_conflict_rate": 0.0082,
+          "delete_delta_q": -0.013378
+        },
+        "source_code": "def lf_world_politics(text):\n    import re\n    text = text.lower()\n    if re.search('\\\\b(?:president|prime minister|parliament|elections?|diplomats?|united nations)\\\\b', text):\n        return 0\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "agnews_valid_99835",
+            "text": "Two primary architects of Congress's last major tax reform say President Bush so far has failed to lay the groundwork for his ambitious tax agenda.",
+            "gold": "2:Business",
+            "lf_vote": "0:World",
+            "agg_pred": "0:World"
+          },
+          {
+            "id": "agnews_valid_99596",
+            "text": "SAN FRANCSICO (CBS.MW) -- McDonald #39;s Corp. said late Monday that President and Chief Executive Officer Charlie Bell, who has been battling cancer, has stepped down effective immediately.",
+            "gold": "2:Business",
+            "lf_vote": "0:World",
+            "agg_pred": "0:World"
+          },
+          {
+            "id": "agnews_valid_107859",
+            "text": "NEW YORK, December 3 (newratings.com) - The Board members of the Californian state pension fund, Calpers (California Public Employees Retirement System), are scheduled to begin the process of selecting a new President today, after Sean Harrigan was",
+            "gold": "2:Business",
+            "lf_vote": "0:World",
+            "agg_pred": "0:World"
+          },
+          {
+            "id": "agnews_valid_101161",
+            "text": "Urged on by Democratic lawmakers, the Government Accountability Office plans to investigate the way votes were counted in the presidential election. The office cautions, however, that it is powerless to act if irregularities are found.",
+            "gold": "3:Sci/Tech",
+            "lf_vote": "0:World",
+            "agg_pred": "0:World"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "agnews_train_15026",
+            "text": "JAKARTA OPEC is doing all it can to stabilize the world oil market and will increase spare output capacity by about one million barrels per day in the next few months, the cartel #39;s president said Monday.",
+            "votes": {
+              "lf_world_politics": 0,
+              "lf_business_finance_energy": 2
+            }
+          },
+          {
+            "id": "agnews_train_57198",
+            "text": "AP - Oracle Corp.'s hostile #36;7.7 billion bid for rival software maker PeopleSoft Inc. could drop by one-third to one-fourth, Oracle co-president Safra Catz said Monday.",
+            "votes": {
+              "lf_world_politics": 0,
+              "lf_business_deal_company_suffix": 2
+            }
+          },
+          {
+            "id": "agnews_train_81306",
+            "text": "A boost in US crude supplies and the end of American election uncertainties brought some calm to oil markets Thursday, with crude futures falling but still holding above the $50 mark.",
+            "votes": {
+              "lf_world_politics": 0,
+              "lf_business_finance_energy": 2
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_sports_game_report",
+        "stats": {
+          "valid_votes": 499,
+          "valid_wrong": 31,
+          "valid_precision": 0.9379,
+          "train_coverage": 0.0397,
+          "train_conflict_rate": 0.0013,
+          "delete_delta_q": -0.014532
+        },
+        "source_code": "def lf_sports_game_report(text):\n    t = text.lower()\n    nouns = [\"team\", \"coach\", \"player\", \"match\", \"game\", \"season\", \"league\", \"tournament\", \"championship\", \"quarterback\", \"pitcher\", \"goalkeeper\", \"innings\", \"touchdown\", \"batsman\", \"wicket\", \"referee\", \"rookie\", \"franchise\", \"medal\", \"race\"]\n    verbs = [\"defeated\", \"beat\", \"scored\", \"won\", \"lost\", \"tied\", \"qualified\", \"eliminated\", \"clinched\", \"rallied\", \"edge\", \"upset\", \"shut out\", \"victory\"]\n    nhits = sum(1 for w in nouns if w in t)\n    vhits = sum(1 for w in verbs if w in t)\n    if nhits >= 1 and vhits >= 1:\n        return 1\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "agnews_valid_105438",
+            "text": "Games company Valve yesterday announced that it had won a court order prohibiting publisher Vivendi Universal Games from distributing Valves games, which include the Half-Life series, through cyber cafs.",
+            "gold": "3:Sci/Tech",
+            "lf_vote": "1:Sports",
+            "agg_pred": "1:Sports"
+          },
+          {
+            "id": "agnews_valid_100736",
+            "text": "Game invites users to play the role of JFK's assassin, causing some observers to wonder whether video games have gone too far.",
+            "gold": "3:Sci/Tech",
+            "lf_vote": "1:Sports",
+            "agg_pred": "1:Sports"
+          },
+          {
+            "id": "agnews_valid_106305",
+            "text": "Scratch that underwear off your wish list. The Laserpod ambient lighting system is one gift you won't regret getting this holiday season. By Amit Asaravala.",
+            "gold": "3:Sci/Tech",
+            "lf_vote": "1:Sports",
+            "agg_pred": "1:Sports"
+          },
+          {
+            "id": "agnews_valid_105682",
+            "text": "The Bush administration on Tuesday upheld the imposition of penalty tariffs on shrimp imports from China and Vietnam, handing a victory to beleaguered US shrimp producers.",
+            "gold": "2:Business",
+            "lf_vote": "1:Sports",
+            "agg_pred": "1:Sports"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "agnews_train_42497",
+            "text": "USATODAY.com - President Bush leads Sen. John Kerry by 8 percentage points among likely voters, the latest USA TODAY/CNN/Gallup Poll shows. That is a smaller advantage than the president held in mid-September but shows him maintaining a durable edge in a race that was essentially tied for months.",
+            "votes": {
+              "lf_world_politics": 0,
+              "lf_sports_game_report": 1
+            }
+          },
+          {
+            "id": "agnews_train_78684",
+            "text": "The Washington Redskins lost their final home football game before the US presidential election on Sunday -- and that #39;s great news for Democratic Sen. John Kerry and bad news for President Bush.",
+            "votes": {
+              "lf_world_politics": 0,
+              "lf_world_diplomacy_institutions": 0,
+              "lf_sports_game_report": 1
+            }
+          },
+          {
+            "id": "agnews_train_63704",
+            "text": "Sony Corp has unveiled its first MP3-compatible, hard disk Walkman music player in an attempt to recover ground lost to Apple Computers iPod.",
+            "votes": {
+              "lf_tech_consumer_electronics": 3,
+              "lf_sports_game_report": 1
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_tech_consumer_electronics",
+        "stats": {
+          "valid_votes": 768,
+          "valid_wrong": 136,
+          "valid_precision": 0.8229,
+          "train_coverage": 0.0633,
+          "train_conflict_rate": 0.0081,
+          "delete_delta_q": -0.016669
+        },
+        "source_code": "def lf_tech_consumer_electronics(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n        return -1\n    tech = {'phone','phones','cellphone','mobile','camera','cameras','digital','dvd','cd','mp3','gadget','gadgets','device','devices','player','television','tv','video','music','download','downloads','software','computer','computers','laptop','laptops','chip','chips','processor','console','consoles','gaming','internet','online','website','websites','wireless','broadband','battery','screen','display','memory','storage','drive','printer','review','format','usb','blog','email'}\n    business = {'sale','sold','buy','acquire','merger','earnings','profit','revenue','investor','investors','stock','shares','bank','loan','debt','company','corp','inc','ltd'}\n    sports = {'team','coach','player','players','match','game','league','season','tournament','boxing','tennis','golf','nba','nfl','mlb','nhl','fifa','goals','touchdown'}\n    t = sum(1 for x in toks if x in tech)\n    b = sum(1 for x in toks if x in business)\n    s = sum(1 for x in toks if x in sports)\n    if t >= 2 and t > s and (b <= 1 or t >= 3):\n        return 3\n    if 'review' in low and t >= 1:\n        return 3\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "agnews_valid_107369",
+            "text": "eBookers, one of Europe #39;s leading travel website is up for grabs. Cendant, the world #39;s largest travel group, is expected to announce a deal to buy the internet travel site at $145 mn or more.",
+            "gold": "2:Business",
+            "lf_vote": "3:Sci/Tech",
+            "agg_pred": "3:Sci/Tech"
+          },
+          {
+            "id": "agnews_valid_97099",
+            "text": "The US Senate approved modifications to the Internet Tax Non-Discrimination Act Friday, clearing the way for House passage of the bill that would prevent taxing online purchases.",
+            "gold": "2:Business",
+            "lf_vote": "3:Sci/Tech",
+            "agg_pred": "3:Sci/Tech"
+          },
+          {
+            "id": "agnews_valid_98308",
+            "text": "Cables two hungry rivals phone companies and satellite providers are stealing cables disgruntled customers with cheaper all-in-one packages that bundle TV with Internet and phone services.",
+            "gold": "2:Business",
+            "lf_vote": "3:Sci/Tech",
+            "agg_pred": "3:Sci/Tech"
+          },
+          {
+            "id": "agnews_valid_105448",
+            "text": "Lawyers for file-swapping software firm Kazaa launch their defence in a landmark Australian internet music piracy case.",
+            "gold": "2:Business",
+            "lf_vote": "3:Sci/Tech",
+            "agg_pred": "3:Sci/Tech"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "agnews_train_24371",
+            "text": "SEATTLE -- As a father and a player, Trot Nixon will be struck by conflicting emotions as the Re [...] s a father, Nixon will phone home his birthday wishes to his son, Chase , who was born the day of the attacks, while ...",
+            "votes": {
+              "lf_world_diplomacy_institutions": 0,
+              "lf_tech_consumer_electronics": 3,
+              "lf_sports_leagues_teams": 1
+            }
+          },
+          {
+            "id": "agnews_train_22683",
+            "text": "Reuters - Mobile phone maker Nokia raised its third-quarter sales and earnings forecasts on Thursday on the back of strong market demand, reversing a recent spate of grim outlooks and sending its share price higher.",
+            "votes": {
+              "lf_business_earnings": 2,
+              "lf_business_finance_energy": 2,
+              "lf_tech_consumer_electronics": 3,
+              "lf_business_market_terms": 2
+            }
+          },
+          {
+            "id": "agnews_train_58757",
+            "text": "Driven by demand for flash memory chips used in cell phones, Intel's profits rose as it struggled to overcome weak PC sales, growing inventory, product missteps and stiff competition.",
+            "votes": {
+              "lf_tech_consumer_electronics": 3,
+              "lf_business_market_terms": 2
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_world_politics",
+      "valid_votes": 1168,
+      "valid_wrong": 255,
+      "valid_precision": 0.7817,
+      "train_coverage": 0.0843,
+      "train_conflict_rate": 0.0082,
+      "delete_delta_q": -0.013378,
+      "severity": 3.6319
+    },
+    {
+      "lf_name": "lf_sports_game_report",
+      "valid_votes": 499,
+      "valid_wrong": 31,
+      "valid_precision": 0.9379,
+      "train_coverage": 0.0397,
+      "train_conflict_rate": 0.0013,
+      "delete_delta_q": -0.014532,
+      "severity": 2.7726
+    },
+    {
+      "lf_name": "lf_tech_consumer_electronics",
+      "valid_votes": 768,
+      "valid_wrong": 136,
+      "valid_precision": 0.8229,
+      "train_coverage": 0.0633,
+      "train_conflict_rate": 0.0081,
+      "delete_delta_q": -0.016669,
+      "severity": 2.6137
+    },
+    {
+      "lf_name": "lf_business_finance_energy",
+      "valid_votes": 1370,
+      "valid_wrong": 215,
+      "valid_precision": 0.8431,
+      "train_coverage": 0.1269,
+      "train_conflict_rate": 0.01,
+      "delete_delta_q": -0.033389,
+      "severity": 2.5307
+    },
+    {
+      "lf_name": "lf_science_research_signal",
+      "valid_votes": 235,
+      "valid_wrong": 47,
+      "valid_precision": 0.8,
+      "train_coverage": 0.0244,
+      "train_conflict_rate": 0.0023,
+      "delete_delta_q": -0.004885,
+      "severity": 2.3227
+    },
+    {
+      "lf_name": "lf_business_deal_company_suffix",
+      "valid_votes": 556,
+      "valid_wrong": 92,
+      "valid_precision": 0.8345,
+      "train_coverage": 0.0565,
+      "train_conflict_rate": 0.0083,
+      "delete_delta_q": -0.005721,
+      "severity": 2.25
+    },
+    {
+      "lf_name": "lf_technology_computing",
+      "valid_votes": 816,
+      "valid_wrong": 120,
+      "valid_precision": 0.8529,
+      "train_coverage": 0.0745,
+      "train_conflict_rate": 0.0099,
+      "delete_delta_q": -0.019967,
+      "severity": 2.1158
+    },
+    {
+      "lf_name": "lf_sports_results",
+      "valid_votes": 414,
+      "valid_wrong": 12,
+      "valid_precision": 0.971,
+      "train_coverage": 0.0325,
+      "train_conflict_rate": 0.0009,
+      "delete_delta_q": -0.009493,
+      "severity": 2.052
+    },
+    {
+      "lf_name": "lf_sports_leagues_teams",
+      "valid_votes": 674,
+      "valid_wrong": 12,
+      "valid_precision": 0.9822,
+      "train_coverage": 0.0569,
+      "train_conflict_rate": 0.0012,
+      "delete_delta_q": -0.029668,
+      "severity": 2.052
+    },
+    {
+      "lf_name": "lf_sports_competition",
+      "valid_votes": 348,
+      "valid_wrong": 10,
+      "valid_precision": 0.9713,
+      "train_coverage": 0.0436,
+      "train_conflict_rate": 0.001,
+      "delete_delta_q": -0.010207,
+      "severity": 1.9183
+    },
+    {
+      "lf_name": "lf_business_market_terms",
+      "valid_votes": 556,
+      "valid_wrong": 77,
+      "valid_precision": 0.8615,
+      "train_coverage": 0.0696,
+      "train_conflict_rate": 0.0086,
+      "delete_delta_q": -0.002814,
+      "severity": 1.8101
+    },
+    {
+      "lf_name": "lf_world_diplomacy_institutions",
+      "valid_votes": 1184,
+      "valid_wrong": 143,
+      "valid_precision": 0.8792,
+      "train_coverage": 0.09,
+      "train_conflict_rate": 0.0051,
+      "delete_delta_q": -0.025318,
+      "severity": 1.8007
+    },
+    {
+      "lf_name": "lf_tech_internet_security",
+      "valid_votes": 453,
+      "valid_wrong": 56,
+      "valid_precision": 0.8764,
+      "train_coverage": 0.0391,
+      "train_conflict_rate": 0.0058,
+      "delete_delta_q": -0.002413,
+      "severity": 1.4994
+    },
+    {
+      "lf_name": "lf_sports_roles_moves",
+      "valid_votes": 268,
+      "valid_wrong": 5,
+      "valid_precision": 0.9813,
+      "train_coverage": 0.0221,
+      "train_conflict_rate": 0.0004,
+      "delete_delta_q": -0.005245,
+      "severity": 1.4334
+    },
+    {
+      "lf_name": "lf_sports_match_narrative",
+      "valid_votes": 202,
+      "valid_wrong": 5,
+      "valid_precision": 0.9752,
+      "train_coverage": 0.0162,
+      "train_conflict_rate": 0.0002,
+      "delete_delta_q": -0.003036,
+      "severity": 1.4334
+    },
+    {
+      "lf_name": "lf_business_economy",
+      "valid_votes": 220,
+      "valid_wrong": 23,
+      "valid_precision": 0.8955,
+      "train_coverage": 0.0229,
+      "train_conflict_rate": 0.0026,
+      "delete_delta_q": -0.003047,
+      "severity": 0.9968
+    },
+    {
+      "lf_name": "lf_business_earnings",
+      "valid_votes": 104,
+      "valid_wrong": 11,
+      "valid_precision": 0.8942,
+      "train_coverage": 0.0187,
+      "train_conflict_rate": 0.0024,
+      "delete_delta_q": -0.000854,
+      "severity": 0.7885
+    },
+    {
+      "lf_name": "lf_technology_science",
+      "valid_votes": 183,
+      "valid_wrong": 16,
+      "valid_precision": 0.9126,
+      "train_coverage": 0.0193,
+      "train_conflict_rate": 0.0008,
+      "delete_delta_q": -0.00604,
+      "severity": 0.7431
+    },
+    {
+      "lf_name": "lf_world_conflict",
+      "valid_votes": 212,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0253,
+      "train_conflict_rate": 0.0009,
+      "delete_delta_q": -0.005138,
+      "severity": 0.0
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "task": "Yelp",
+  "lf_version": "v7",
+  "aggregator": "simple_vote",
+  "model": "bert",
+  "train": {
+    "total": 30400,
+    "used": 20738,
+    "abstained_removed": 9662,
+    "class_counts": {
+      "0": 8571,
+      "1": 12167
+    }
+  },
+  "overlap_audit": {
+    "valid": 0,
+    "test": 0
+  },
+  "input_sha256": {
+    "versions/v7/simple_vote/metrics.json": "95052876cdcd7d9a50f42a93790661ec7c1486f0ce963672fa5f6b88242f4a72",
+    "versions/v7/lfs.py": "e8ae151a673e80684eb43450a1d8b8024458e27bde877a76d48b888e4f842272",
+    "versions/v7/simple_vote/weak_labels.csv": "9c22e8bab2bda6c2dfa873e3d7aa66b5b6be0d5dc9c76d40071010023b5af9a5",
+    "data/split.json": "b3f2a0d4e91d909d57fc1fd6fcfc619ca9ecbab215566d75a19ad4e72caa1305",
+    "data/train.csv": "22f744f9099617ee9207240859949a75cd209f8d5d4b3cf972becfd3f61717b6",
+    "data/valid.csv": "102d976270662df1637e14dbc2204b4f03ab35435c0b60d30917a5008bee9b32",
+    "data/test.csv": "5269f1f46279edd506621b6568a419d521cffbc006c6561f72621518ae0325c6"
+  },
+  "best_epoch": 3,
+  "resolved_revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+  "device": "cuda",
+  "precision": "bf16",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tokenization_audit": {
+    "train": {
+      "n_samples": 20738,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 5412
+    },
+    "valid": {
+      "n_samples": 3800,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 848
+    },
+    "test": {
+      "n_samples": 3800,
+      "unk_token_fraction": 0.0,
+      "samples_at_length_limit": 769
+    }
+  },
+  "valid": {
+    "n_samples": 3800,
+    "accuracy": 0.8928947368421053,
+    "0": {
+      "precision": 0.9426328502415459,
+      "recall": 0.8334223171382809,
+      "f1": 0.8846698781524511
+    },
+    "1": {
+      "precision": 0.8544776119402985,
+      "recall": 0.9507005708354956,
+      "f1": 0.9000245639891918
+    },
+    "macro_f1": 0.8923472210708214,
+    "confusion_matrix": [
+      [
+        1561,
+        312
+      ],
+      [
+        95,
+        1832
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 3800,
+    "accuracy": 0.8939473684210526,
+    "0": {
+      "precision": 0.9497135582431572,
+      "recall": 0.8215859030837004,
+      "f1": 0.8810156480661352
+    },
+    "1": {
+      "precision": 0.8546433378196501,
+      "recall": 0.9601814516129032,
+      "f1": 0.9043436980773796
+    },
+    "macro_f1": 0.8926796730717574,
+    "confusion_matrix": [
+      [
+        1492,
+        324
+      ],
+      [
+        79,
+        1905
+      ]
+    ]
+  }
+}

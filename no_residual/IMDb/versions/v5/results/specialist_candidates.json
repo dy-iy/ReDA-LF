@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "主攻正面召回：尾部加权净极性、情感背书、瑕不掩瑜转折；负面补工艺批评类。",
+    "PrecisionSurgeon": "三个LF删除收益均为负，故保守修复：补否定/让步/讽刺与尾部负面守卫，收紧触发条件。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_worthwhile_endorse_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "长评论尾部推荐/值得看语汇加权净分转正",
+      "code": "def lf_pos_worthwhile_endorse_balance(text):\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    pos = ['worth watching', 'worth seeing', 'well worth', 'worth the time', 'worth a look', 'highly recommend', 'definitely recommend', 'recommend it', 'must see', 'a gem', 'hidden gem', 'pleasantly surprised', 'holds up', 'one of the best', 'really enjoyed', 'thoroughly enjoyed', 'great fun', 'loved every', 'enjoyed every', 'charming', 'delightful', 'rewarding', 'satisfying', 'entertaining', 'impressive']\n    neg = ['not worth', 'waste of time', 'a waste', 'fell flat', 'falls flat', 'let down', 'letdown', 'disappoint', 'boring', 'dull', 'predictable', 'poorly', 'wooden', 'plot holes', 'ridiculous', 'annoying', 'forgettable', 'lame', 'tedious', 'pointless', 'don t recommend', 'wouldn t recommend', 'not recommend', 'don t bother', 'skip it', 'avoid this']\n    cut = int(len(t) * 0.68)\n    head = t[:cut]\n    tail = t[cut:]\n    p = 0\n    n = 0\n    for w in pos:\n        p += head.count(w) + 2 * tail.count(w)\n    for w in neg:\n        n += head.count(w) + 2 * tail.count(w)\n    if p >= 3 and p - n >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_emotional_endorse_pattern",
+      "paradigm": "pattern",
+      "rationale": "第一人称喜爱/推荐/不失望等显式正面断言",
+      "code": "def lf_pos_emotional_endorse_pattern(text):\n    import re\n    t = text.lower().replace(chr(39), ' ').replace(chr(8217), ' ')\n    if len(t) < 150:\n        return -1\n    if re.search(r'\\b(not|never|wouldn t|would not|don t|do not|didn t|did not|can t|cannot)\\s+(really\\s+)?(recommend|enjoy|like|love)\\b', t):\n        return -1\n    pats = [\n        r'\\bi (really |absolutely |truly |so )?(loved|enjoyed|liked) (this|it)\\b',\n        r'\\bi (highly |strongly )?recommend\\b',\n        r'\\bone of my (all time )?favou?rites?\\b',\n        r'\\byou (will|won t) (not )?be disappointed\\b',\n        r'\\bdo yourself a favou?r\\b',\n        r'\\bdon t miss (this|it)\\b',\n        r'\\bworth (every|the) (minute|time)\\b',\n        r'\\bhad a (great|good|fun) time\\b',\n        r'\\bwatch (it|this) again\\b'\n    ]\n    hits = sum(1 for p in pats if re.search(p, t))\n    if hits >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_pos_flawed_but_verdict",
+      "paradigm": "lexicon_balance",
+      "rationale": "前半承认瑕疵、结尾仍推荐赞赏的瑕不掩瑜正面",
+      "code": "def lf_pos_flawed_but_verdict(text):\n    t = text.lower().replace(chr(39), ' ')\n    if len(t) < 400:\n        return -1\n    cut = int(len(t) * 0.6)\n    head = t[:cut]\n    tail = t[cut:]\n    bad_tail = ['not worth', 'don t recommend', 'wouldn t recommend', 'not recommend', 'didn t enjoy', 'didn t like', 'waste of', 'avoid this', 'skip this']\n    for b in bad_tail:\n        if b in tail:\n            return -1\n    flaw = ['flaw', 'not perfect', 'problem', 'uneven', 'predictable', 'cheesy', 'cliched', 'dated', 'low budget', 'shortcoming', 'complaint', 'weak', 'silly']\n    good = ['still worth', 'worth watching', 'worth seeing', 'well worth', 'recommend', 'enjoyed', 'enjoyable', 'charming', 'delightful', 'solid', 'fun', 'impressive', 'i liked', 'loved', 'good time', 'entertaining', 'satisfying']\n    f = 0\n    for w in flaw:\n        f += head.count(w)\n    g_tail = 0\n    g_all = 0\n    for w in good:\n        g_tail += tail.count(w)\n        g_all += t.count(w)\n    if f >= 2 and g_tail >= 2 and g_all >= 3:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_craft_critique_balance",
+      "paradigm": "lexicon_balance",
+      "rationale": "演技剧本节奏等工艺批评词尾部加权净负",
+      "code": "def lf_neg_craft_critique_balance(text):\n    t = text.lower()\n    if len(t) < 250:\n        return -1\n    neg = ['bad acting', 'wooden acting', 'terrible acting', 'awful acting', 'poor acting', 'bad script', 'poor script', 'weak script', 'bad writing', 'poor writing', 'lazy writing', 'plot holes', 'makes no sense', 'made no sense', 'no sense', 'poorly written', 'poorly directed', 'bad direction', 'wooden', 'unconvincing', 'implausible', 'contrived', 'cliched', 'predictable', 'shallow', 'one dimensional', 'lifeless', 'dull', 'boring', 'tedious', 'drags', 'slow paced', 'falls apart', 'fell apart', 'falls flat', 'fell flat', 'mess', 'pointless', 'stupid', 'ridiculous', 'laughable', 'amateurish', 'cheap looking']\n    pos = ['great acting', 'excellent acting', 'superb', 'brilliant', 'masterpiece', 'well written', 'well made', 'well acted', 'beautifully', 'wonderful', 'loved', 'enjoyed', 'worth watching', 'recommend', 'charming', 'delightful', 'impressive', 'solid', 'compelling', 'gripping']\n    cut = int(len(t) * 0.65)\n    head = t[:cut]\n    tail = t[cut:]\n    n = 0\n    p = 0\n    for w in neg:\n        n += head.count(w) + 2 * tail.count(w)\n    for w in pos:\n        p += head.count(w) + 2 * tail.count(w)\n    if n >= 4 and n - p >= 3:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_neg_criticism_marker_pattern",
+      "paradigm": "pattern",
+      "rationale": "浪费/失望/劝退/白费期待等负面评价句式标记",
+      "code": "def lf_neg_criticism_marker_pattern(text):\n    import re\n    t = text.lower().replace(chr(39), ' ').replace(chr(8217), ' ')\n    if len(t) < 200:\n        return -1\n    pats = [\n        r'\\b(waste|wasting) (of )?(my |the |your )?time\\b',\n        r'\\bfell (flat|apart)\\b',\n        r'\\b(the|my) (only |biggest |main |real )?(problem|complaint|gripe|issue) (is|was)\\b',\n        r'\\bcould (have|of) been (so much )?(better|funnier|scarier)\\b',\n        r'\\bwhat a (disappointment|mess|waste|joke|letdown|bore)\\b',\n        r'\\bdon t (bother|waste your time)\\b',\n        r'\\bavoid (this|it)\\b',\n        r'\\bskip (this|it)\\b',\n        r'\\bnot worth (the|a|watching|seeing)\\b',\n        r'\\bi (regret|hated) (watching|it|this)\\b',\n        r'\\bglad (it|when it) (was|is) over\\b',\n        r'\\bnothing (new|original)\\b',\n        r'\\bdoesn t (work|deliver|hold up)\\b',\n        r'\\bfails to (deliver|entertain|engage)\\b',\n        r'\\bhard (to|time) (watch|watching|sitting through)\\b'\n    ]\n    hits = sum(1 for p in pats if re.search(p, t))\n    if hits >= 2:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_neg_boredom_dull_lexicon",
+      "paradigm": "surgery",
+      "rationale": "让步式 bored 与整体正面词误伤，增加对冲与正面判决抑制",
+      "code": "def lf_neg_boredom_dull_lexicon(text):\n    import re\n    t = text.lower()\n    cut = int(len(t) * 0.6)\n    tail = t[cut:]\n    bore = [\"boring\",\"bored\",\"dull\",\"tedious\",\"slow paced\",\"slow pace\",\"very slow\",\"too slow\",\"drags\",\"dragged\",\"dragging\",\"put you to sleep\",\"put me to sleep\",\"cure for insomnia\",\"fell asleep\",\"checking my watch\",\"checked my watch\",\"nothing happens\",\"goes nowhere\",\"no plot\",\"plotless\",\"repetitive\"]\n    fun = [\"entertaining\",\"enjoyable\",\"gripping\",\"engaging\",\"exciting\",\"hilarious\",\"charming\",\"delightful\"]\n    pos = [\"great\",\"excellent\",\"wonderful\",\"brilliant\",\"masterpiece\",\"enjoyed\",\"loved\",\"best\",\"recommend\",\"worth seeing\",\"worth watching\",\"good film\",\"good movie\",\"classic\",\"fantastic\",\"superb\"]\n    b = 0\n    tb = 0\n    f = 0\n    for w in bore:\n        b += t.count(w)\n        tb += tail.count(w)\n    for w in fun:\n        f += t.count(w)\n    for w in [\"never boring\",\"not boring\",\"anything but boring\",\"far from boring\",\"never dull\",\"not dull\",\"never a dull moment\",\"not too boring\",\"never tedious\",\"not tedious\"]:\n        if w in t:\n            b -= 3\n    hedged = len(re.findall(r\"(?:slightly|a bit|a little|somewhat|occasionally|at times|minor|mildly|sort of|kind of)\\s+(?:\\w+\\s+){0,2}(?:bored|boring|dull|tedious|slow)\", t))\n    b -= hedged\n    for w in pos:\n        f += 2 * t.count(w)\n    score = b + tb\n    if score >= 2 and f <= score:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "引述/条件式推荐误伤，尾部强负面判决时弃权",
+      "code": "def lf_positive_recommendation(text):\n    import re\n\n    text = text.lower().replace(\"’\", \"'\")\n    pattern = (\n        r\"\\b((?:not|never|hardly|wouldn't|don't)(?:\\s+\\w+){0,2}\\s+)?\"\n        r\"(?:highly recommend|must see|one of (?:the )?best (?:movies|films)|worth (?:watching|seeing))\\b\"\n    )\n    neg = [\"waste of time\",\"waste\",\"awful\",\"terrible\",\"horrible\",\"dreadful\",\"boring\",\"disappointing\",\"not worth\",\"worst\",\"lame\",\"stupid\",\"pointless\",\"confusing\",\"poorly\",\"badly\",\"mediocre\",\"annoying\",\"unwatchable\",\"shame\"]\n    if any(match.group(1) is None for match in re.finditer(pattern, text)):\n        cut = int(len(text) * 0.5)\n        tail = text[cut:]\n        negscore = sum(tail.count(w) for w in neg)\n        if negscore >= 2:\n            return ABSTAIN\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_pos_net_tail_positive",
+      "paradigm": "surgery",
+      "rationale": "补讽刺守卫与 bored 负面词，避免尾部反讽/厌倦误判",
+      "code": "def lf_pos_net_tail_positive(text):\n    import re\n    t = text.lower()\n    if \"sarcas\" in t:\n        return -1\n    cut = int(len(t) * 0.65)\n    tail = t[cut:]\n    pos = [\"masterpiece\",\"brilliant\",\"superb\",\"excellent\",\"wonderful\",\"terrific\",\"delightful\",\"fascinating\",\"compelling\",\"captivating\",\"charming\",\"impressive\",\"remarkable\",\"beautifully\",\"superbly\",\"flawless\",\"gem\",\"must see\",\"worth watching\",\"highly recommended\",\"well acted\",\"great fun\",\"loved it\",\"enjoyed it\",\"a joy\",\"top notch\",\"finely crafted\",\"holds up\",\"entertaining\"]\n    neg = [\"boring\",\"bored\",\"dull\",\"tedious\",\"awful\",\"terrible\",\"dreadful\",\"lousy\",\"mediocre\",\"predictable\",\"pointless\",\"annoying\",\"stupid\",\"lame\",\"cheap\",\"waste\",\"disappointing\",\"poorly\",\"badly\",\"wooden\",\"amateurish\",\"forgettable\",\"unwatchable\",\"worst\",\"mess\"]\n    ps = 0\n    ts = 0\n    ns = 0\n    nt = 0\n    for w in pos:\n        ps += t.count(w)\n        ts += tail.count(w)\n    for w in neg:\n        ns += t.count(w)\n        nt += tail.count(w)\n    for w in pos:\n        ps -= len(re.findall(r\"(?:not|never|hardly|barely|isn t|wasn t|doesn t|far from|anything but)\\s+(?:\\w+\\s+){0,2}\" + re.escape(w), t))\n    score = ps + ts - (ns + nt)\n    if ps >= 3 and score >= 3 and ns <= ps - 2:\n        return 1\n    return -1\n"
+    }
+  ]
+}

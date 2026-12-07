@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.614955,
+  "compiled_q": 0.700893,
+  "delta_q": 0.085938,
+  "parent_obj": 0.604201,
+  "compiled_obj": 0.683806,
+  "delta_obj": 0.079605,
+  "fold_mean": 0.701282,
+  "fold_std": 0.064195,
+  "train_conflict": 0.02076,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_promo_directive_imperative",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "句首祈使引流：check out/look up/search 搭配频道或平台词"
+    },
+    {
+      "action": "add",
+      "target": "lf_nostalgia_age_reflection",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "听到老歌感叹变老、回忆童年等怀旧表达，且无引流"
+    },
+    {
+      "action": "add",
+      "target": "lf_multilingual_promo_terms",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "西语/法语/葡语订阅、观看、链接等推广词，补英文规则盲区"
+    },
+    {
+      "action": "add",
+      "target": "lf_performer_voice_opinion",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "评论歌手嗓音、外貌、舞技等真实观感，且排除推广语"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_promo_directive_imperative:0",
+      "action": "add",
+      "target": "lf_promo_directive_imperative",
+      "marginal_delta_obj": 0.042275,
+      "marginal_delta_q": 0.053571,
+      "cumulative_delta_q": 0.053571
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_nostalgia_age_reflection:4",
+      "action": "add",
+      "target": "lf_nostalgia_age_reflection",
+      "marginal_delta_obj": 0.020104,
+      "marginal_delta_q": 0.015625,
+      "cumulative_delta_q": 0.069196
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_multilingual_promo_terms:1",
+      "action": "add",
+      "target": "lf_multilingual_promo_terms",
+      "marginal_delta_obj": 0.010358,
+      "marginal_delta_q": 0.008929,
+      "cumulative_delta_q": 0.078125
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_performer_voice_opinion:3",
+      "action": "add",
+      "target": "lf_performer_voice_opinion",
+      "marginal_delta_obj": 0.006867,
+      "marginal_delta_q": 0.007812,
+      "cumulative_delta_q": 0.085938
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_promo_directive_imperative:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_promo_directive_imperative",
+      "paradigm": "pattern",
+      "rationale": "句首祈使引流：check out/look up/search 搭配频道或平台词",
+      "selected": true,
+      "atomic_delta_q": 0.053571,
+      "atomic_delta_obj": 0.042275,
+      "valid_hits": 13,
+      "valid_correct": 13,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 229,
+      "train_new_cov_hits": 175,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_multilingual_promo_terms:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_multilingual_promo_terms",
+      "paradigm": "pattern",
+      "rationale": "西语/法语/葡语订阅、观看、链接等推广词，补英文规则盲区",
+      "selected": true,
+      "atomic_delta_q": 0.008929,
+      "atomic_delta_obj": 0.012193,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 6,
+      "train_new_cov_hits": 5,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_underdog_support_plea:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_underdog_support_plea",
+      "paradigm": "pattern",
+      "rationale": "小创作者求支持话术：给个机会、没钱推广、帮帮我",
+      "selected": false,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": 0.0,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 14,
+      "train_new_cov_hits": 4,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_performer_voice_opinion:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_performer_voice_opinion",
+      "paradigm": "pattern",
+      "rationale": "评论歌手嗓音、外貌、舞技等真实观感，且排除推广语",
+      "selected": true,
+      "atomic_delta_q": 0.007812,
+      "atomic_delta_obj": 0.006976,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 7,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_nostalgia_age_reflection:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_nostalgia_age_reflection",
+      "paradigm": "pattern",
+      "rationale": "听到老歌感叹变老、回忆童年等怀旧表达，且无引流",
+      "selected": true,
+      "atomic_delta_q": 0.015625,
+      "atomic_delta_obj": 0.019884,
+      "valid_hits": 3,
+      "valid_correct": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 11,
+      "train_new_cov_hits": 5,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

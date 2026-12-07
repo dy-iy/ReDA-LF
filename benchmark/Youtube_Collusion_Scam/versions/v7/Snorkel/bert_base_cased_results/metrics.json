@@ -1,0 +1,104 @@
+{
+  "task": "Youtube_Collusion_Scam",
+  "lf_version": "v7",
+  "aggregator": "Snorkel",
+  "model": "bert",
+  "train": {
+    "total": 1256,
+    "used": 846,
+    "abstained_removed": 410,
+    "class_counts": {
+      "0": 441,
+      "1": 405
+    }
+  },
+  "overlap_audit": {
+    "valid": 0,
+    "test": 0
+  },
+  "input_sha256": {
+    "versions/v7/Snorkel/weak_labels.csv": "8da297fd4f2a92893940386b9a53a50ee4aa6176e03f8852ce3d89a6ae128d7f",
+    "versions/v7/Snorkel/metrics.json": "87d03d25308e43cb8fc335acac19791af890990edc6762de16cc9b36e3892b04",
+    "versions/v7/lfs.py": "3e1da1c14441249c53f5e47a24d4bd3c1472edb2571d37565ebe6dbf014b762c",
+    "data/split.json": "0c2fc538ee236ec8acd796cfc8b30ef6ea83206576134e6fa37acd7d33144fec",
+    "data/train.csv": "eaa3df77fde1bc5f161f34884f69732f579886333619c7cf001eb5a46cfa71f7",
+    "data/validation.csv": "acc832c1abd681904c656be2e748441c2f927d87ba856d9b235d371b7ef2f947",
+    "data/test.csv": "14623d89e761965d0c4c231ac882561a62f0e6e6267fc3dc71ed3d525e7879ea"
+  },
+  "best_epoch": 2,
+  "resolved_revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+  "device": "cuda",
+  "precision": "bf16",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tokenization_audit": {
+    "train": {
+      "n_samples": 846,
+      "unk_token_fraction": 0.005936173397408338,
+      "samples_truncated": 333
+    },
+    "valid": {
+      "n_samples": 308,
+      "unk_token_fraction": 0.006193868070610096,
+      "samples_truncated": 131
+    },
+    "test": {
+      "n_samples": 639,
+      "unk_token_fraction": 0.006089303515338462,
+      "samples_truncated": 217
+    }
+  },
+  "valid": {
+    "n_samples": 308,
+    "accuracy": 0.9772727272727273,
+    "0": {
+      "support": 173,
+      "precision": 0.9715909090909091,
+      "recall": 0.9884393063583815,
+      "f1": 0.9799426934097422
+    },
+    "1": {
+      "support": 135,
+      "precision": 0.9848484848484849,
+      "recall": 0.9629629629629629,
+      "f1": 0.9737827715355806
+    },
+    "macro_f1": 0.9768627324726613,
+    "confusion_matrix": [
+      [
+        171,
+        2
+      ],
+      [
+        5,
+        130
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 639,
+    "accuracy": 0.97339593114241,
+    "0": {
+      "support": 355,
+      "precision": 0.9694444444444444,
+      "recall": 0.9830985915492958,
+      "f1": 0.9762237762237762
+    },
+    "1": {
+      "support": 284,
+      "precision": 0.978494623655914,
+      "recall": 0.9612676056338029,
+      "f1": 0.9698046181172292
+    },
+    "macro_f1": 0.9730141971705026,
+    "confusion_matrix": [
+      [
+        349,
+        6
+      ],
+      [
+        11,
+        273
+      ]
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.291295,
+  "compiled_q": 0.592634,
+  "delta_q": 0.301339,
+  "parent_obj": 0.25954,
+  "compiled_obj": 0.558545,
+  "delta_obj": 0.299005,
+  "fold_mean": 0.59021,
+  "fold_std": 0.130899,
+  "train_conflict": 0.02728,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_short_praise_approval",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "短句纯赞美/喜爱评价，排除促销与负面词。"
+    },
+    {
+      "action": "add",
+      "target": "lf_engagement_bait_cta",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "覆盖显式求关注/求点击的推广号召，区别于单纯自推。"
+    },
+    {
+      "action": "add",
+      "target": "lf_long_promo_boilerplate",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "长文本且多促销信号共现，抓商业软文与广告。"
+    },
+    {
+      "action": "add",
+      "target": "lf_social_recruit_spam",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "识别交友、互粉、加群等社交招募式垃圾推广。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_short_praise_approval:3",
+      "action": "add",
+      "target": "lf_short_praise_approval",
+      "marginal_delta_obj": 0.147924,
+      "marginal_delta_q": 0.148438,
+      "cumulative_delta_q": 0.148438
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_engagement_bait_cta:0",
+      "action": "add",
+      "target": "lf_engagement_bait_cta",
+      "marginal_delta_obj": 0.104884,
+      "marginal_delta_q": 0.108259,
+      "cumulative_delta_q": 0.256696
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_long_promo_boilerplate:2",
+      "action": "add",
+      "target": "lf_long_promo_boilerplate",
+      "marginal_delta_obj": 0.036905,
+      "marginal_delta_q": 0.035714,
+      "cumulative_delta_q": 0.292411
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_social_recruit_spam:1",
+      "action": "add",
+      "target": "lf_social_recruit_spam",
+      "marginal_delta_obj": 0.009291,
+      "marginal_delta_q": 0.008929,
+      "cumulative_delta_q": 0.301339
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_engagement_bait_cta:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_engagement_bait_cta",
+      "paradigm": "pattern",
+      "rationale": "覆盖显式求关注/求点击的推广号召，区别于单纯自推。",
+      "selected": true,
+      "atomic_delta_q": 0.108259,
+      "atomic_delta_obj": 0.102819,
+      "valid_hits": 22,
+      "valid_correct": 21,
+      "valid_wrong": 1,
+      "valid_precision": 0.9545,
+      "train_hits": 329,
+      "train_new_cov_hits": 139,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_social_recruit_spam:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_social_recruit_spam",
+      "paradigm": "pattern",
+      "rationale": "识别交友、互粉、加群等社交招募式垃圾推广。",
+      "selected": true,
+      "atomic_delta_q": 0.008929,
+      "atomic_delta_obj": 0.008555,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 53,
+      "train_new_cov_hits": 14,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_long_promo_boilerplate:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_long_promo_boilerplate",
+      "paradigm": "structural",
+      "rationale": "长文本且多促销信号共现，抓商业软文与广告。",
+      "selected": true,
+      "atomic_delta_q": 0.0625,
+      "atomic_delta_obj": 0.06027,
+      "valid_hits": 13,
+      "valid_correct": 13,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 152,
+      "train_new_cov_hits": 52,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_short_praise_approval:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_short_praise_approval",
+      "paradigm": "lexicon_balance",
+      "rationale": "短句纯赞美/喜爱评价，排除促销与负面词。",
+      "selected": true,
+      "atomic_delta_q": 0.148438,
+      "atomic_delta_obj": 0.147924,
+      "valid_hits": 35,
+      "valid_correct": 35,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 254,
+      "train_new_cov_hits": 169,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_video_context_comment:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_video_context_comment",
+      "paradigm": "structural",
+      "rationale": "时间戳或剧情/表演细节讨论，排除推广线索。",
+      "selected": false,
+      "atomic_delta_q": -0.008929,
+      "atomic_delta_obj": -0.012113,
+      "valid_hits": 2,
+      "valid_correct": 1,
+      "valid_wrong": 1,
+      "valid_precision": 0.5,
+      "train_hits": 50,
+      "train_new_cov_hits": 29,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

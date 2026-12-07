@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "聚焦Sci/Tech与Business短板，补互联网安全、科研医学、市场财报、公司法律及体育战报五类互补信号",
+    "PrecisionSurgeon": "保留三个核心LF，收紧政治/商业/科技边界，抑制跨域误触。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_internet_security",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sci/Tech：互联网/软件/安全/通信高泛化术语",
+      "code": "def lf_tech_internet_security(text):\n    t = text.lower()\n    terms = [\"internet\", \"online\", \"software\", \"website\", \"web site\", \"computer\", \"digital\", \"wireless\", \"broadband\", \"network\", \"server\", \"hacker\", \"virus\", \"spam\", \"email\", \"e-mail\", \"download\", \"file-sharing\", \"file sharing\", \"browser\", \"database\", \"cyber\", \"router\", \"cell phone\", \"mobile phone\", \"telecom\"]\n    hits = sum(1 for w in terms if w in t)\n    strong = any(w in t for w in [\"software\", \"internet\", \"online\", \"website\", \"hacker\", \"cyber\", \"wireless\", \"broadband\", \"cell phone\", \"mobile phone\", \"telecom\", \"file-sharing\", \"server\", \"browser\", \"database\"])\n    if hits >= 2 and strong:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_science_research_signal",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sci/Tech：科研医学太空类研究报道术语",
+      "code": "def lf_science_research_signal(text):\n    t = text.lower()\n    cues = [\"scientists\", \"researchers\", \"study\", \"research\", \"disease\", \"cancer\", \"vaccine\", \"gene\", \"dna\", \"species\", \"cells\", \"bacteria\", \"medicine\", \"medical\", \"therapy\", \"clinical\", \"experiment\", \"laboratory\", \"space\", \"nasa\", \"planet\", \"mars\", \"asteroid\", \"satellite\", \"moon\", \"solar\", \"biology\", \"evolution\"]\n    hits = sum(1 for w in cues if w in t)\n    strong = any(w in t for w in [\"scientists\", \"researchers\", \"study\", \"research\", \"disease\", \"cancer\", \"vaccine\", \"gene\", \"dna\", \"species\", \"nasa\", \"space\", \"experiment\", \"laboratory\", \"clinical\"])\n    if hits >= 2 and strong:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_market_terms",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准Business：股市财报并购等高密度财务词簇",
+      "code": "def lf_business_market_terms(text):\n    t = text.lower()\n    cues = [\"shares\", \"stock\", \"profit\", \"revenue\", \"earnings\", \"quarter\", \"billion\", \"million\", \"investor\", \"merger\", \"acquisition\", \"dividend\", \"retail\", \"sales\", \"fiscal\", \"analyst\", \"buyout\", \"shareholders\", \"nasdaq\", \"wall street\", \"market share\", \"economy\", \"inflation\", \"interest rate\", \"corporate\", \"ceo\", \"firm\", \"business\", \"deal\"]\n    hits = sum(1 for w in cues if w in t)\n    strong = any(w in t for w in [\"shares\", \"stock\", \"profit\", \"revenue\", \"earnings\", \"merger\", \"acquisition\", \"dividend\", \"shareholders\", \"wall street\", \"nasdaq\", \"inflation\", \"interest rate\", \"buyout\", \"fiscal\"])\n    if hits >= 2 and strong:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_corporate_legal",
+      "paradigm": "pattern",
+      "rationale": "瞄准Business：破产诉讼并购监管等公司法务报道",
+      "code": "def lf_business_corporate_legal(text):\n    t = text.lower()\n    cues = [\"bankruptcy\", \"lawsuit\", \"court\", \"creditor\", \"reorganization\", \"debt\", \"antitrust\", \"regulator\", \"settlement\", \"indict\", \"investigation\", \"merger\", \"acquisition\", \"buyout\", \"shareholder\", \"bonds\", \"lender\", \"recapitalization\", \"grand jury\", \"probe\", \"alleged\"]\n    hits = sum(1 for w in cues if w in t)\n    strong = any(w in t for w in [\"bankruptcy\", \"lawsuit\", \"creditor\", \"reorganization\", \"antitrust\", \"regulator\", \"settlement\", \"indict\", \"merger\", \"acquisition\", \"buyout\", \"shareholder\", \"lender\", \"recapitalization\", \"grand jury\"])\n    if hits >= 2 and strong:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_game_report",
+      "paradigm": "pattern",
+      "rationale": "瞄准Sports：赛事胜负动词结合运动实体词判定",
+      "code": "def lf_sports_game_report(text):\n    t = text.lower()\n    nouns = [\"team\", \"coach\", \"player\", \"match\", \"game\", \"season\", \"league\", \"tournament\", \"championship\", \"quarterback\", \"pitcher\", \"goalkeeper\", \"innings\", \"touchdown\", \"batsman\", \"wicket\", \"referee\", \"rookie\", \"franchise\", \"medal\", \"race\"]\n    verbs = [\"defeated\", \"beat\", \"scored\", \"won\", \"lost\", \"tied\", \"qualified\", \"eliminated\", \"clinched\", \"rallied\", \"edge\", \"upset\", \"shut out\", \"victory\"]\n    nhits = sum(1 for w in nouns if w in t)\n    vhits = sum(1 for w in verbs if w in t)\n    if nhits >= 1 and vhits >= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "去掉孤立总统触发，结合机构与领域计数守卫",
+      "code": "def lf_world_politics(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n        return -1\n    pol = {'president','prime','minister','parliament','election','elections','diplomat','diplomats','government','senate','congress','official','officials','treaty','sanctions','summit','policy','coalition','opposition','council','secretary','administration'}\n    biz = {'business','trade','market','markets','stock','shares','company','companies','profit','revenue','sales','economy','economic','deal','agreement','investment','investor'}\n    sports = {'team','teams','coach','player','players','game','games','match','season','league','tournament','championship','scored','score','boxing','tennis','golf','nba','nfl','mlb','nhl'}\n    tech = {'software','computer','internet','online','digital','wireless','phone','camera','chip','processor','console','gadget','dvd','download','website','network','satellite','technology','cloning','clone','video','game'}\n    p = sum(1 for t in toks if t in pol)\n    strong = re.search(r'\\b(?:united nations|european union|white house|state department|foreign ministry|security council)\\b', low)\n    if strong:\n        p += 2\n    b = sum(1 for t in toks if t in biz)\n    s = sum(1 for t in toks if t in sports)\n    h = sum(1 for t in toks if t in tech)\n    if p == 0:\n        return -1\n    if s >= 2 and p <= 2:\n        return -1\n    if h >= 2 and p <= 3 and b < 2:\n        return -1\n    if b >= 2 and p <= b + 1 and not re.search(r'\\b(?:election|parliament|diplomat|sanctions|war|security council)\\b', low):\n        return -1\n    if p >= 3 or strong:\n        return 0\n    if p >= 2 and b <= 1 and s <= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_business_finance_energy",
+      "paradigm": "surgery",
+      "rationale": "扩展科技/政治语境计数，要求商业信号明显占优",
+      "code": "def lf_business_finance_energy(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n        return -1\n    biz = {'share','shares','stock','stocks','market','markets','profit','profits','revenue','revenues','sales','earnings','merger','acquisition','investor','investors','bank','banking','loan','loans','debt','bankruptcy','financial','economy','economic','inflation','currency','dollar','dollars','euro','oil','gas','energy','buyout','ipo','dividend','bond','fund','funds','investment','investments','trade','export','exports','import','imports','retail','consumer','company','companies','corp','corporation','firm','business','deal','deals','maker'}\n    sports = {'team','teams','coach','player','players','game','games','match','season','league','tournament','championship','scored','score','touchdown','inning','boxing','tennis','golf','nba','nfl','mlb','nhl'}\n    tech = {'computer','computers','software','internet','online','digital','wireless','phone','phones','camera','cameras','chip','chips','microchip','semiconductor','processor','console','gadget','gadgets','dvd','download','website','websites','network','satellite','technology','browser','browsers','file','sharing','operating','system','memory','storage'}\n    world = {'president','prime','minister','parliament','election','elections','diplomat','diplomats','government','official','officials','united','nations','secretary-general','secretary','general','iraq','war','sanctions','council','security','treaty','policy','scandal','investigation'}\n    b = sum(1 for t in toks if t in biz)\n    s = sum(1 for t in toks if t in sports)\n    h = sum(1 for t in toks if t in tech)\n    w = sum(1 for t in toks if t in world)\n    if b >= 2 and b > s + 1 and b > h + 1:\n        if w >= 2 and b <= w + 1:\n            return -1\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_tech_consumer_electronics",
+      "paradigm": "surgery",
+      "rationale": "区分强科技词与泛词，压制体育/商业/政治场景",
+      "code": "def lf_tech_consumer_electronics(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n        return -1\n    strong = {'phone','phones','cellphone','mobile','camera','cameras','digital','dvd','cd','mp3','gadget','gadgets','device','devices','player','television','tv','laptop','laptops','chip','chips','processor','console','consoles','gaming','broadband','battery','screen','display','usb','software','computer','computers','wireless'}\n    weak = {'download','downloads','music','video','internet','online','website','websites','memory','storage','drive','printer','review','format','blog','email','network','digital'}\n    business = {'sale','sales','sold','buy','acquire','merger','earnings','profit','profits','revenue','investor','investors','stock','shares','bank','loan','debt','company','corp','inc','ltd','market','maker','deal'}\n    sports = {'team','teams','coach','player','players','match','game','games','league','season','tournament','boxing','tennis','golf','nba','nfl','mlb','nhl','fifa','goals','touchdown'}\n    world = {'united','nations','government','policy','terrorism','suspects','committee','court','war','election','president','minister','parliament','diplomat','security','council','iraq','uk'}\n    t = sum(1 for x in toks if x in strong)\n    w = sum(1 for x in toks if x in weak)\n    b = sum(1 for x in toks if x in business or 'profit' in x or 'revenue' in x)\n    s = sum(1 for x in toks if x in sports)\n    g = sum(1 for x in toks if x in world)\n    if t >= 2 and t >= s + 2 and t > b and g == 0:\n        return 3\n    if t >= 1 and w >= 2 and b <= 1 and s == 0 and g == 0:\n        return 3\n    if 'review' in low and t >= 1 and b <= 1 and s == 0 and g == 0:\n        return 3\n    return -1\n"
+    }
+  ]
+}

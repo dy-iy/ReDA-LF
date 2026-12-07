@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 聚焦Sci/Tech与Business短板，补互联网安全、科研医学、市场财报、公司法律及体育战报五类互补信号；PrecisionSurgeon: 保留三个核心LF，收紧政治/商业/科技边界，抑制跨域误触。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sports_game_report",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准Sports：赛事胜负动词结合运动实体词判定"
+    },
+    {
+      "action": "add",
+      "target": "lf_science_research_signal",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准Sci/Tech：科研医学太空类研究报道术语"
+    },
+    {
+      "action": "modify",
+      "target": "lf_business_finance_energy",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "扩展科技/政治语境计数，要求商业信号明显占优"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_market_terms",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "瞄准Business：股市财报并购等高密度财务词簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_tech_internet_security",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "瞄准Sci/Tech：互联网/软件/安全/通信高泛化术语"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.152093,
+  "compiled_q": 0.713303,
+  "delta_q": 0.56121,
+  "parent_obj": 0.147132,
+  "compiled_obj": 0.702042,
+  "delta_obj": 0.554909,
+  "fold_mean": 0.713388,
+  "fold_std": 0.044563,
+  "train_conflict": 0.00241,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_no_digit_private",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "无数字、无网址且含私人代词/聊天词，判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_paid_subscription",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "付费订阅/短码指令/高费率号码，判spam"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_daily_personal",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "日常活动+人称且排除促销词，判ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_greeting_courtesy",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "问候/感谢/告别语且无长数字与订阅词，判ham"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_no_digit_private:0",
+      "action": "add",
+      "target": "lf_ham_no_digit_private",
+      "marginal_delta_obj": 0.284094,
+      "marginal_delta_q": 0.283687,
+      "cumulative_delta_q": 0.283687
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_paid_subscription:3",
+      "action": "add",
+      "target": "lf_spam_paid_subscription",
+      "marginal_delta_obj": 0.252738,
+      "marginal_delta_q": 0.257812,
+      "cumulative_delta_q": 0.541499
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_daily_personal:1",
+      "action": "add",
+      "target": "lf_ham_daily_personal",
+      "marginal_delta_obj": 0.013555,
+      "marginal_delta_q": 0.013761,
+      "cumulative_delta_q": 0.555261
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_greeting_courtesy:2",
+      "action": "add",
+      "target": "lf_ham_greeting_courtesy",
+      "marginal_delta_obj": 0.004523,
+      "marginal_delta_q": 0.005949,
+      "cumulative_delta_q": 0.56121
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_no_digit_private:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_no_digit_private",
+      "paradigm": "structural",
+      "rationale": "无数字、无网址且含私人代词/聊天词，判ham",
+      "selected": true,
+      "atomic_delta_q": 0.283687,
+      "atomic_delta_obj": 0.284094,
+      "valid_hits": 272,
+      "valid_correct": 270,
+      "valid_wrong": 2,
+      "valid_precision": 0.9926,
+      "train_hits": 2598,
+      "train_new_cov_hits": 2533,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_daily_personal:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_daily_personal",
+      "paradigm": "pattern",
+      "rationale": "日常活动+人称且排除促销词，判ham",
+      "selected": true,
+      "atomic_delta_q": 0.058486,
+      "atomic_delta_obj": 0.057448,
+      "valid_hits": 54,
+      "valid_correct": 54,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 489,
+      "train_new_cov_hits": 471,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_greeting_courtesy:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_greeting_courtesy",
+      "paradigm": "pattern",
+      "rationale": "问候/感谢/告别语且无长数字与订阅词，判ham",
+      "selected": true,
+      "atomic_delta_q": 0.028885,
+      "atomic_delta_obj": 0.029317,
+      "valid_hits": 39,
+      "valid_correct": 38,
+      "valid_wrong": 1,
+      "valid_precision": 0.9744,
+      "train_hits": 420,
+      "train_new_cov_hits": 375,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_paid_subscription:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_paid_subscription",
+      "paradigm": "pattern",
+      "rationale": "付费订阅/短码指令/高费率号码，判spam",
+      "selected": true,
+      "atomic_delta_q": 0.257812,
+      "atomic_delta_obj": 0.255193,
+      "valid_hits": 44,
+      "valid_correct": 44,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 362,
+      "train_new_cov_hits": 266,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_urgency_award:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_urgency_award",
+      "paradigm": "structural",
+      "rationale": "紧急+期限+金额/奖项+行动号召多线索组合，判spam",
+      "selected": false,
+      "atomic_delta_q": 0.109375,
+      "atomic_delta_obj": 0.102529,
+      "valid_hits": 23,
+      "valid_correct": 23,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 217,
+      "train_new_cov_hits": 150,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

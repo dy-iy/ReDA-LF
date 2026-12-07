@@ -1,0 +1,182 @@
+{
+  "parent_q": 0.713303,
+  "compiled_q": 0.766342,
+  "delta_q": 0.053039,
+  "parent_obj": 0.700933,
+  "compiled_obj": 0.75387,
+  "delta_obj": 0.052937,
+  "fold_mean": 0.766429,
+  "fold_std": 0.049363,
+  "train_conflict": 0.00263,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_net_promo_personal",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "促销词与私人词净分对比，双向边界投票"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_discourse_particles",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "语气助词lah/lar/lor等为私人聊天强信号"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_question",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "含问号且指向对方的私人问询，无数字推广词"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_first_person_narrative",
+      "source_agent": "CoverageSynthesizer",
+      "rationale": "第一人称叙述日常或情绪，排除促销与号码"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_net_promo_personal:0",
+      "action": "add",
+      "target": "lf_net_promo_personal",
+      "marginal_delta_obj": 0.033356,
+      "marginal_delta_q": 0.033544,
+      "cumulative_delta_q": 0.033544
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_discourse_particles:3",
+      "action": "add",
+      "target": "lf_ham_discourse_particles",
+      "marginal_delta_obj": 0.007937,
+      "marginal_delta_q": 0.008028,
+      "cumulative_delta_q": 0.041571
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_question:1",
+      "action": "add",
+      "target": "lf_ham_personal_question",
+      "marginal_delta_obj": 0.00737,
+      "marginal_delta_q": 0.006881,
+      "cumulative_delta_q": 0.048452
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_first_person_narrative:2",
+      "action": "add",
+      "target": "lf_ham_first_person_narrative",
+      "marginal_delta_obj": 0.004274,
+      "marginal_delta_q": 0.004587,
+      "cumulative_delta_q": 0.053039
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_net_promo_personal:0",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_net_promo_personal",
+      "paradigm": "lexicon_balance",
+      "rationale": "促销词与私人词净分对比，双向边界投票",
+      "selected": true,
+      "atomic_delta_q": 0.033544,
+      "atomic_delta_obj": 0.033356,
+      "valid_hits": 50,
+      "valid_correct": 50,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 522,
+      "train_new_cov_hits": 48,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_personal_question:1",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_personal_question",
+      "paradigm": "structural",
+      "rationale": "含问号且指向对方的私人问询，无数字推广词",
+      "selected": true,
+      "atomic_delta_q": 0.006881,
+      "atomic_delta_obj": 0.00695,
+      "valid_hits": 34,
+      "valid_correct": 34,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 449,
+      "train_new_cov_hits": 46,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_first_person_narrative:2",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_first_person_narrative",
+      "paradigm": "structural",
+      "rationale": "第一人称叙述日常或情绪，排除促销与号码",
+      "selected": true,
+      "atomic_delta_q": 0.005734,
+      "atomic_delta_obj": 0.00574,
+      "valid_hits": 40,
+      "valid_correct": 40,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 435,
+      "train_new_cov_hits": 33,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_ham_discourse_particles:3",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_ham_discourse_particles",
+      "paradigm": "pattern",
+      "rationale": "语气助词lah/lar/lor等为私人聊天强信号",
+      "selected": true,
+      "atomic_delta_q": 0.008028,
+      "atomic_delta_obj": 0.008449,
+      "valid_hits": 11,
+      "valid_correct": 11,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 193,
+      "train_new_cov_hits": 78,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "CoverageSynthesizer:add:lf_spam_bulk_greeting:4",
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_spam_bulk_greeting",
+      "paradigm": "structural",
+      "rationale": "冠名群发、最后机会、紧急等广播话术",
+      "selected": false,
+      "atomic_delta_q": 0.0,
+      "atomic_delta_obj": -1.1e-05,
+      "valid_hits": 15,
+      "valid_correct": 15,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 87,
+      "train_new_cov_hits": 10,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

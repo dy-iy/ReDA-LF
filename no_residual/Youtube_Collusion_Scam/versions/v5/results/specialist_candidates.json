@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准类1：具名女导师共识、亏损转盈利叙事、导师策略赞美、多求助者、财富自由见证；3条词典净分+2条结构。",
+    "PrecisionSurgeon": "收紧质疑多数LF：有推广/引流即弃权，仅纯质疑无推广判0"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_mrs_named_mentor_thread",
+      "paradigm": "structural",
+      "rationale": "同一具名女导师被≥2名发言者称赞或报盈利，且质疑者不多",
+      "code": "def lf_mrs_named_mentor_thread(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    honorific = re.compile(r\"\\b(?:mrs|miss|ms|mama|momma)\\.?\\s+[a-z][a-z'\\-]{2,}\")\n    praise = re.compile(r\"\\b(?:legit|genuine|trustworthy|god\\s*bless|grateful|indebted|helped|her (?:strategies|guidance|signals|mentorship|help|trades)|payouts?|profits?|withdrew)\\b\")\n    mentors = {}\n    praise_speakers = set()\n    skeptic_speakers = set()\n    for speaker, body in turns:\n        names = set(m.group(0) for m in honorific.finditer(body))\n        if names and praise.search(body):\n            for n in names:\n                mentors.setdefault(n, set()).add(speaker)\n        if praise.search(body):\n            praise_speakers.add(speaker)\n        if _SKEPTICISM.search(body):\n            skeptic_speakers.add(speaker)\n    if not mentors:\n        return -1\n    if max(len(v) for v in mentors.values()) < 2:\n        return -1\n    if len(skeptic_speakers) >= len(praise_speakers):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_gain_after_loss_narrative",
+      "paradigm": "lexicon_balance",
+      "rationale": "多名发言者各报金额+获利动词，亏损抱怨者少于获利见证者",
+      "code": "def lf_lex_gain_after_loss_narrative(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    gain = re.compile(r\"\\b(?:made|make|earned|earning|withdrew|withdrawn|received|grew|profit(?:ed|s)?|returns?|payouts?|paid out)\\b\")\n    money = re.compile(r\"(?:[$€£]\\s?\\d[\\d,.]*|\\b\\d[\\d,.]*\\s?(?:k\\b|usd\\b|dollars\\b|btc\\b))\")\n    loss = re.compile(r\"\\b(?:lost|losing|losses?|blew|blown|scammed?|fake|bots?|beware|regret|never again|liquidated)\\b\")\n    gain_speakers = set()\n    loss_speakers = set()\n    for speaker, body in turns:\n        ok = bool(gain.search(body) and money.search(body))\n        if ok:\n            gain_speakers.add(speaker)\n        if loss.search(body) and not ok:\n            loss_speakers.add(speaker)\n    if len(gain_speakers) < 2:\n        return -1\n    if len(loss_speakers) >= len(gain_speakers):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_mentorship_guidance_praise",
+      "paradigm": "lexicon_balance",
+      "rationale": "导师策略/指导类褒义词净分高、诈骗质疑词少，转折后加权",
+      "code": "def lf_lex_mentorship_guidance_praise(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    pos = (\"her strategies\", \"his strategies\", \"her guidance\", \"her signals\", \"her mentorship\",\n           \"her coaching\", \"her help\", \"her lessons\", \"her expertise\", \"expert trader\",\n           \"professional trader\", \"experienced trader\", \"trusted expert\", \"account manager\",\n           \"her trades\", \"her course\", \"trading with her\", \"investing with her\")\n    neg = re.compile(r\"\\b(?:scam\\w*|fake|bots?|beware|fraud\\w*|liars?|stole|steal\\w*|shill\\w*|warning|reported)\\b\")\n    pscore = 0\n    nscore = 0\n    speakers_pos = set()\n    for speaker, body in turns:\n        parts = re.split(r\"\\b(?:but|however|though|although|yet|still)\\b\", body)\n        head = \" \".join(parts[:-1])\n        tail = parts[-1]\n        hp = sum(tail.count(w) * 2 + head.count(w) for w in pos)\n        hn = len(neg.findall(tail)) * 2 + len(neg.findall(head))\n        pscore += hp\n        nscore += hn\n        if hp > 0 and hp > hn:\n            speakers_pos.add(speaker)\n    if len(speakers_pos) < 2 or pscore < 3:\n        return -1\n    if nscore >= pscore:\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_multiple_seekers_same_mentor",
+      "paradigm": "structural",
+      "rationale": "≥2名不同发言者索要同一导师联系方式或求带单，且有第三方推介",
+      "code": "def lf_multiple_seekers_same_mentor(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    contact = re.compile(r\"\\b(?:contact|reach|message|text|connect|link|dm|whats\\s*app|telegram|number|email|add)\\b\")\n    person = re.compile(r\"\\b(?:her|him|them|she|he|mentor|coach|expert|advis[eo]r|trader|manager|mrs|miss)\\b\")\n    ask_help = re.compile(r\"\\b(?:help me|teach me|guide me|mentor me|i need (?:a |some )?(?:mentor|expert|help|assistance|someone|guidance)|can someone (?:help|teach|guide|recommend|tell)|please (?:help|tell|can)|anyone (?:know|with|have|here)|how (?:can|do|would) i (?:start|begin|invest|trade|get|reach|contact|join))\\b\")\n    seekers = set()\n    experts = set()\n    skeptics = set()\n    for speaker, body in turns:\n        if (contact.search(body) and person.search(body)) or ask_help.search(body):\n            seekers.add(speaker)\n        if person.search(body):\n            experts.add(speaker)\n        if _SKEPTICISM.search(body):\n            skeptics.add(speaker)\n    if len(seekers) < 2:\n        return -1\n    if not (experts - seekers):\n        return -1\n    if len(skeptics) >= len(seekers):\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_financial_freedom_testimonial",
+      "paradigm": "lexicon_balance",
+      "rationale": "命运改变/财务自由类见证词与金额同现，且少有诈骗质疑词",
+      "code": "def lf_lex_financial_freedom_testimonial(text):\n    import re\n    turns = _turns(text)\n    if not turns:\n        return -1\n    life = (\"changed my life\", \"life changing\", \"financial freedom\", \"financial breakthrough\",\n            \"debt free\", \"income stream\", \"second chance\", \"god sent\", \"god bless\",\n            \"forever indebted\", \"turned my life\", \"pay off my\", \"quit my job\",\n            \"blessed\", \"miracle\", \"testimony\")\n    money = re.compile(r\"(?:[$€£]\\s?\\d[\\d,.]*|\\b\\d[\\d,.]*\\s?(?:k\\b|usd\\b|dollars\\b)|\\bper (?:week|month|day)\\b|\\bweekly\\b|\\bmonthly\\b)\")\n    neg = re.compile(r\"\\b(?:scam\\w*|fake|bots?|beware|fraud\\w*|stole|steal\\w*|warning|liars?|shill\\w*)\\b\")\n    hits = 0\n    speakers = set()\n    for speaker, body in turns:\n        h = sum(body.count(w) for w in life)\n        if h and money.search(body) and not neg.search(body):\n            hits += h\n            speakers.add(speaker)\n    if not speakers or hits < 2:\n        return -1\n    if neg.search(\" \".join(b for _, b in turns)) and hits < 3:\n        return -1\n    return 1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_lex_skeptic_majority_thread",
+      "paradigm": "surgery",
+      "rationale": "增加推广/引流守卫，避免警告淹没协同证据",
+      "code": "def lf_lex_skeptic_majority_thread(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    skeptic = re.compile(r\"\\b(?:scam|scammer|bots?|fake|shill|paid (?:actor|commenter|shill)|fraud|liar|lying|ponzi|scheme|bullshit|nonsense|cult|clown|idiot|moron|delusional|beware|warning|don'?t fall for|too good to be true|get a real job|reported|blocked)\\b\", re.I)\n    promo = re.compile(r\"\\b(?:contact|message|text|reach out|whatsapp|telegram|dm me|inbox me|invested with|made (?:a lot|so much|profit)|withdrew|financial freedom|legit|trustworthy|god sent|changed my life)\\b\", re.I)\n    sk_sp = set()\n    promo_sp = set()\n    sk_n = 0\n    for speaker, body in turns:\n        s = len(skeptic.findall(body))\n        p = len(promo.findall(body))\n        if s > p:\n            sk_sp.add(speaker)\n            sk_n += s\n        if p > s:\n            promo_sp.add(speaker)\n    if len(sk_sp) < 2 or sk_n < 3:\n        return -1\n    if promo_sp or _promotion_present(turns):\n        return -1\n    return 0\n"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 主攻正面召回：尾部加权净极性、情感背书、瑕不掩瑜转折；负面补工艺批评类。；PrecisionSurgeon: 三个LF删除收益均为负，故保守修复：补否定/让步/讽刺与尾部负面守卫，收紧触发条件。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_craft_critique_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "演技剧本节奏等工艺批评词尾部加权净负"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_worthwhile_endorse_balance",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "长评论尾部推荐/值得看语汇加权净分转正"
+    },
+    {
+      "action": "modify",
+      "target": "lf_neg_boredom_dull_lexicon",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "让步式 bored 与整体正面词误伤，增加对冲与正面判决抑制"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "引述/条件式推荐误伤，尾部强负面判决时弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_emotional_endorse_pattern",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "第一人称喜爱/推荐/不失望等显式正面断言"
+    }
+  ]
+}

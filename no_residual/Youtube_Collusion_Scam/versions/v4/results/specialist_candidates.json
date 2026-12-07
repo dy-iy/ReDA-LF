@@ -1,0 +1,57 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "瞄准协同诈骗召回：受益人叙事、信任共识、求助-推荐链；辅以怀疑多数与行情闲聊负类。",
+    "PrecisionSurgeon": "收紧短闲聊放行：出现隐性见证、导师影响或私信/社媒引流时弃权"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_seeker_to_named_broker_chain",
+      "paradigm": "structural",
+      "rationale": "求助者发问、他人点名经纪人背书并给联系方式的协同问答链",
+      "code": "def lf_seeker_to_named_broker_chain(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    seek = re.compile(r\"\\b(?:can (?:anyone|someone|somebody)|does anyone know|who (?:is|knows)|how (?:can|do|do i) (?:i )?(?:contact|reach|find|get in touch|start)|(?:any|some) (?:recommendation|recommendations|advice) (?:on|for)|looking for (?:a |an )?(?:mentor|coach|broker|trader|adviser|advisor)|need (?:a |an )?(?:mentor|coach|broker|trader|adviser|advisor))\\b\", re.I)\n    endorse = re.compile(r\"\\b(?:she|he|they)(?:'s| is| are)? (?:really |so |very )?(?:legit|trustworthy|genuine|reliable|honest|the best|a pro|professional|god[- ]sent|a blessing)\\b|\\b(?:legit|trustworthy|genuine|reliable|honest) (?:and|&) (?:kind|patient|professional|reliable)\\b\", re.I)\n    named = re.compile(r\"\\b(?:mrs?|ms|dr)\\.?\\s+[a-z][a-z'-]{2,}\\b|\\b(?:her|him|them)\\b\", re.I)\n    seek_sp = {s for s, b in turns if seek.search(b)}\n    endorse_sp = {s for s, b in turns if endorse.search(b) and (named.search(b) or _ADVISER.search(b))}\n    contact_sp = {s for s, b in turns if _REFERRAL.search(b) or _CONTACT_CHANNEL.search(b) or re.search(r\"\\b(?:dm|inbox|text|message|whatsapp|telegram)\\b\", b, re.I)}\n    other = endorse_sp | contact_sp\n    if seek_sp and other and len(other - seek_sp) >= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_hardship_rescue_narrative",
+      "paradigm": "lexicon_balance",
+      "rationale": "先亏损受挫后遇导师翻身的叙事，跨发言者互证且少质疑",
+      "code": "def lf_lex_hardship_rescue_narrative(text):\n    import re\n    turns = _turns(text)\n    if not turns:\n        return -1\n    hardship = re.compile(r\"\\b(?:lost (?:a lot|so much|everything|my savings|my investment)|was losing|losing (?:a lot|money|trades)|almost gave up|gave up on trading|in debt|deep in debt|struggling (?:financially|to pay)|couldn'?t pay|rock bottom|depressed|frustrated|tired of losing|scammed (?:before|several)|blew my account)\\b\", re.I)\n    rescue = re.compile(r\"\\b(?:until|then|after) (?:i )?(?:met|found|contacted|started with|invested with|joined)\\b|\\b(?:changed my (?:life|whole life|financial life)|turned my life around|now i (?:make|earn|profit|withdraw)|i (?:make|earn|withdraw) (?:a lot|so much|good|profits?|every)|recovered (?:all|my)|paid off my (?:debt|bills)|financial freedom|debt[- ]free)\\b\", re.I)\n    witness = re.compile(r\"\\b(?:me too|same here|i can testify|i'?m also|i too|can vouch|confirms?|living testimony|i'?m a (?:living )?(?:witness|beneficiary)|my story (?:too|as well))\\b\", re.I)\n    neg = re.compile(r\"\\b(?:scam|scammer|fake|bot|beware|warning|don'?t (?:trust|send|pay)|too good to be true|ponzi)\\b\", re.I)\n    pos_speakers = set()\n    witness_speakers = set()\n    pos_count = 0\n    neg_count = 0\n    for speaker, body in turns:\n        h = len(hardship.findall(body))\n        r = len(rescue.findall(body))\n        if h and r:\n            pos_speakers.add(speaker)\n            pos_count += h + r\n        if witness.search(body):\n            witness_speakers.add(speaker)\n        neg_count += len(neg.findall(body))\n    if pos_count >= 3 and neg_count <= 1 and (len(pos_speakers) >= 2 or (len(pos_speakers) >= 1 and len(witness_speakers - pos_speakers) >= 1)):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_broker_trust_consensus",
+      "paradigm": "lexicon_balance",
+      "rationale": "多名发言者围绕具名经纪人使用可信/靠谱类赞誉且含引流语境",
+      "code": "def lf_lex_broker_trust_consensus(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 3:\n        return -1\n    praise = re.compile(r\"\\b(?:legit|trustworthy|genuine|reliable|honest|real deal|god[- ]sent|blessing|angel|the best|amazing|professional|expert|kind|patient|humble|down[- ]to[- ]earth|knows (?:her|his) stuff|highly recommend)\\b\", re.I)\n    accuse = re.compile(r\"\\b(?:scam|scammer|fake|fraud|bot|shill|paid actor|liar|thief|stole|stolen|ponzi|scheme|beware|warning|don'?t trust)\\b\", re.I)\n    context = re.compile(r\"\\b(?:mrs?|ms|dr)\\.?\\s+[a-z][a-z'-]{2,}\\b|\\b(?:her|him|them|broker|trader|mentor|coach|advis[eo]r)\\b\", re.I)\n    commercial = re.compile(r\"\\b(?:invest(?:ed|ing)? with|trad(?:e|ed|ing) with|beneficiary|contact (?:her|him|them)|message (?:her|him|them)|reach out to (?:her|him|them)|whatsapp|telegram|dm (?:her|him|them))\\b\", re.I)\n    if not any(commercial.search(body) for _, body in turns):\n        return -1\n    praise_speakers = set()\n    praise_n = 0\n    accuse_n = 0\n    for speaker, body in turns:\n        p = len(praise.findall(body))\n        a = len(accuse.findall(body))\n        if p and context.search(body) and not accuse.search(body):\n            praise_speakers.add(speaker)\n            praise_n += p\n        accuse_n += a\n    if len(praise_speakers) >= 2 and praise_n >= 3 and accuse_n <= 1:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_lex_skeptic_majority_thread",
+      "paradigm": "lexicon_balance",
+      "rationale": "多名发言者以诈骗、机器人、骗子等质疑主导且几乎无推广",
+      "code": "def lf_lex_skeptic_majority_thread(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    skeptic = re.compile(r\"\\b(?:scam|scammer|bots?|fake|shill|paid (?:actor|commenter|shill)|fraud|liar|lying|ponzi|scheme|bullshit|nonsense|cult|clown|idiot|moron|delusional|beware|warning|don'?t fall for|too good to be true|get a real job|reported|blocked)\\b\", re.I)\n    promo = re.compile(r\"\\b(?:contact|message|text|reach out|whatsapp|telegram|dm me|inbox me|invested with|made (?:a lot|so much|profit)|withdrew|financial freedom|legit|trustworthy|god sent|changed my life)\\b\", re.I)\n    sk_sp = set()\n    promo_sp = set()\n    sk_n = 0\n    for speaker, body in turns:\n        s = len(skeptic.findall(body))\n        p = len(promo.findall(body))\n        if s > p:\n            sk_sp.add(speaker)\n            sk_n += s\n        if p > s:\n            promo_sp.add(speaker)\n    if len(sk_sp) >= 2 and sk_n >= 3 and len(promo_sp) <= 1:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_price_banter_no_pitch",
+      "paradigm": "structural",
+      "rationale": "多发言者只谈币种价格点位且无导师、联系方式或收益见证",
+      "code": "def lf_price_banter_no_pitch(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2:\n        return -1\n    ticker = re.compile(r\"\\b(?:btc|bitcoin|eth|ethereum|ada|cardano|sol|solana|xrp|doge|shib|matic|polkadot|dot|bnb|ltc|link|avax)\\b\", re.I)\n    price = re.compile(r\"(?:[$€£]\\s?\\d[\\d,.]*(?:\\s?k)?|\\b\\d[\\d,.]*\\s?(?:%|x|dollars?|usd|cents?)\\b|\\b(?:ath|all[- ]time high|support|resistance|price target|bull run|bear market|market cap|halving|altseason|cycle)\\b)\", re.I)\n    pitch = re.compile(r\"\\b(?:contact|message|text|reach out|whatsapp|telegram|dm|inbox|mentor|coach|broker|adviser|advisor|invested with|withdrew|financial freedom|legit|trustworthy|god sent|changed my life|recommend(?:ed)? (?:him|her|them))\\b\", re.I)\n    ticker_sp = set()\n    price_n = 0\n    for speaker, body in turns:\n        if ticker.search(body) or price.search(body):\n            ticker_sp.add(speaker)\n            price_n += len(price.findall(body))\n    if len(ticker_sp) >= 2 and price_n >= 3 and not any(pitch.search(body) for _, body in turns):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_short_benign_conversation",
+      "paradigm": "surgery",
+      "rationale": "短串中隐性见证与引流未触发推广判断，需补充通用弃权守卫",
+      "code": "def lf_short_benign_conversation(text):\n    import re\n    turns = _turns(text)\n    if len(turns) < 2 or len(text) > 1500:\n        return ABSTAIN\n    if _promotion_present(turns):\n        return ABSTAIN\n    if _speakers_matching(turns, _SEEK_HELP):\n        return ABSTAIN\n    low = text.lower()\n    if not re.search(r\"\\b(?:crypto|bitcoin|btc|eth|ethereum|cardano|ada|xrp|blockchain|altcoin|token|market|price|invest|trading|stock|chart)\\b\", low):\n        return ABSTAIN\n    stealth = re.compile(\n        r\"\\b(?:changed my life|change(?:d)? (?:my|our) life|significant impact|\"\n        r\"preach about (?:your|her|his) name|never thought (?:this|it) was real until i met|\"\n        r\"in[- ]?debt(?:ed)?|in[- ]?dept(?:ed)?|testif(?:y|ied)|\"\n        r\"(?:send|dm|direct message|message me|inbox me)[^.!?\\n]{0,55}\"\n        r\"(?:invest|trading|crypto|guide|mentor|signal|profit|return))\\b|\"\n        r\"\\b(?:whats\\s*app|telegram|instagram|signal)\\b\"\n    )\n    for speaker, body in turns:\n        if stealth.search(speaker + \" \" + body):\n            return ABSTAIN\n    return NO_COLLUSION_SCAM\n"
+    }
+  ]
+}

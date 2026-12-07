@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 本轮主攻Business与Sports，辅以科技消费电子及国际外交，采用财经词表净分与公司交易模式。；PrecisionSurgeon: 三个LF删除均降分，故保留并收紧跨域误触边界。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_business_finance_energy",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "财经能源词净分覆盖商业新闻，压低体育科技误报"
+    },
+    {
+      "action": "add",
+      "target": "lf_world_diplomacy_institutions",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "国际组织外交峰会和冲突词，补足世界政治语境"
+    },
+    {
+      "action": "add",
+      "target": "lf_tech_consumer_electronics",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "消费电子软件网络词，区分科技评测与商业销售"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_deal_company_suffix",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "公司后缀与并购出售借贷词共现，精准抓企业交易"
+    },
+    {
+      "action": "modify",
+      "target": "lf_technology_science",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "卫星需太空语境，科学家需研究语境"
+    }
+  ]
+}

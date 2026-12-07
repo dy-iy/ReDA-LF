@@ -1,0 +1,73 @@
+{
+  "summaries": {
+    "CoverageSynthesizer": "本轮主攻Business与Sports，辅以科技消费电子及国际外交，采用财经词表净分与公司交易模式。",
+    "PrecisionSurgeon": "三个LF删除均降分，故保留并收紧跨域误触边界。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_finance_energy",
+      "paradigm": "lexicon_balance",
+      "rationale": "财经能源词净分覆盖商业新闻，压低体育科技误报",
+      "code": "def lf_business_finance_energy(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n        return -1\n    biz = {'share','shares','stock','stocks','market','markets','profit','profits','revenue','revenues','sales','earnings','merger','acquisition','investor','investors','bank','banking','loan','loans','debt','bankruptcy','financial','economy','economic','inflation','currency','dollar','dollars','euro','oil','gas','energy','buyout','ipo','dividend','bond','fund','funds','investment','investments','trade','export','exports','import','imports','retail','consumer','company','companies','corp','corporation','firm','business'}\n    sports = {'team','teams','coach','player','players','game','games','match','season','league','tournament','championship','scored','score','touchdown','inning','boxing','tennis','golf','nba','nfl','mlb','nhl'}\n    tech = {'computer','software','internet','online','digital','wireless','phone','camera','chip','processor','console','gadget','dvd','download','website','network','satellite','technology'}\n    b = sum(1 for t in toks if t in biz)\n    s = sum(1 for t in toks if t in sports)\n    h = sum(1 for t in toks if t in tech)\n    if b >= 2 and b > s + 1 and (b >= 3 or h <= 1):\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_business_deal_company_suffix",
+      "paradigm": "pattern",
+      "rationale": "公司后缀与并购出售借贷词共现，精准抓企业交易",
+      "code": "def lf_business_deal_company_suffix(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if not toks:\n        return -1\n    has_org = any(t in {'corp','inc','ltd','plc','co','company','firm','holdings','industries','airlines','airways','bank','oil','telecom'} for t in toks)\n    deal = any(t in {'sale','sold','buy','buys','bought','acquire','acquires','acquisition','merger','merge','merges','deal','stake','shares','investors','investor','bankruptcy','creditors','lenders','suppliers','bid','buyout','takeover','partnership'} for t in toks)\n    if has_org and deal:\n        return 2\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_sports_personnel_management",
+      "paradigm": "lexicon_balance",
+      "rationale": "教练球员伤病合同等体育人事词，补充比赛结果规则",
+      "code": "def lf_sports_personnel_management(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n    return -1\n    sports = {'coach','coaches','manager','managers','player','players','team','teams','club','clubs','squad','season','contract','contracts','signing','signed','injured','injury','injuries','roster','franchise','league','playoff','playoffs','match','matches','game','games','tournament','championship','cup','boxing','tennis','golf','racing','olympic','olympics','nba','nfl','mlb','nhl','fifa','quarterback','pitcher','goalkeeper','striker','midfielder','defender','wicket','innings','touchdown','rebound','assists','points','goals'}\n    strong = {'coach','coaches','manager','player','players','club','squad','season','contract','signing','injured','injury','roster','franchise','league','playoff','playoffs','quarterback','pitcher','goalkeeper','striker','midfielder','defender','wicket','innings','touchdown','rebound','assists','goals'}\n    s = sum(1 for t in toks if t in sports)\n    st = sum(1 for t in toks if t in strong)\n    if s >= 3 and st >= 1:\n        return 1\n    if st >= 2:\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_tech_consumer_electronics",
+      "paradigm": "lexicon_balance",
+      "rationale": "消费电子软件网络词，区分科技评测与商业销售",
+      "code": "def lf_tech_consumer_electronics(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 5:\n        return -1\n    tech = {'phone','phones','cellphone','mobile','camera','cameras','digital','dvd','cd','mp3','gadget','gadgets','device','devices','player','television','tv','video','music','download','downloads','software','computer','computers','laptop','laptops','chip','chips','processor','console','consoles','gaming','internet','online','website','websites','wireless','broadband','battery','screen','display','memory','storage','drive','printer','review','format','usb','blog','email'}\n    business = {'sale','sold','buy','acquire','merger','earnings','profit','revenue','investor','investors','stock','shares','bank','loan','debt','company','corp','inc','ltd'}\n    sports = {'team','coach','player','players','match','game','league','season','tournament','boxing','tennis','golf','nba','nfl','mlb','nhl','fifa','goals','touchdown'}\n    t = sum(1 for x in toks if x in tech)\n    b = sum(1 for x in toks if x in business)\n    s = sum(1 for x in toks if x in sports)\n    if t >= 2 and t > s and (b <= 1 or t >= 3):\n        return 3\n    if 'review' in low and t >= 1:\n        return 3\n    return -1\n"
+    },
+    {
+      "source_agent": "CoverageSynthesizer",
+      "action": "add",
+      "target": "lf_world_diplomacy_institutions",
+      "paradigm": "lexicon_balance",
+      "rationale": "国际组织外交峰会和冲突词，补足世界政治语境",
+      "code": "def lf_world_diplomacy_institutions(text):\n    import re\n    low = text.lower()\n    toks = re.findall(r'[a-z]+', low)\n    if len(toks) < 6:\n        return -1\n    world = {'united','nations','un','nato','eu','european','union','summit','treaty','diplomatic','diplomacy','ambassador','ambassadors','embassy','embassies','sanctions','ceasefire','peacekeeping','resolution','security','council','foreign','minister','ministers','secretary','president','prime','government','governments','election','elections','vote','parliament','leaders','international','global','terror','terrorism','troops','military','war','conflict','attack','attacks','killed','bomb','bombing','violence','peace','israel','israeli','palestinian','iraq','afghanistan','bosnia'}\n    business = {'sale','sold','buy','acquire','merger','earnings','profit','revenue','investor','investors','stock','shares','bank','loan','debt','company','corp','inc','ltd','market','oil','gas'}\n    sports = {'team','coach','player','players','match','game','league','season','tournament','boxing','tennis','golf','nba','nfl','mlb','nhl','fifa','goals','touchdown'}\n    w = sum(1 for t in toks if t in world)\n    b = sum(1 for t in toks if t in business)\n    s = sum(1 for t in toks if t in sports)\n    strong = any(x in toks for x in ('nations','nato','summit','treaty','diplomatic','embassy','sanctions','peacekeeping','foreign','election','parliament','military','troops','terror','terrorism'))\n    if w >= 2 and w > b + s and (w >= 3 or strong):\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_world_politics",
+      "paradigm": "surgery",
+      "rationale": "收紧总统与议会触发，加入商业/冲突语境守卫",
+      "code": "def lf_world_politics(text):\n    import re\n    t = text.lower()\n    business = r'\\b(?:company|corp|corporation|shares?|stocks?|earnings?|revenue|profit|ceo|chief executive|investors?|market|free trade|trade agreement|budget|deficit|tax breaks?)\\b'\n    hard = r'\\b(?:war|conflict|military|troops?|attack|killed|violence|ceasefire|sanctions|summit|diplomat|diplomats|election|elections|vote|campaign)\\b'\n    if re.search(r'\\b(?:prime minister|parliament|elections?|diplomats?|united nations|foreign minister|government|opposition leader|referendum|cabinet|coalition)\\b', t):\n        if re.search(business, t) and not re.search(hard, t):\n            return ABSTAIN\n        return 0\n    if re.search(r'\\bpresident\\b', t):\n        if re.search(r'\\b(?:administration|white house|election|campaign|government|nation|country|congress|senate|parliament|minister|diplomat|united nations|foreign|policy|vote)\\b', t):\n            if re.search(business, t) and not re.search(hard, t):\n                return ABSTAIN\n            return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_computing",
+      "paradigm": "surgery",
+      "rationale": "排除商业体育语境，互联网需技术共现",
+      "code": "def lf_technology_computing(text):\n    import re\n    t = text.lower()\n    strong = r'\\b(?:software|cybersecurity|operating system|search engine|microchip|semiconductor|computer virus|malware|encryption|broadband|wireless network|computer chip|data storage|processor|hardware|programming language|algorithm|database|cloud computing)\\b'\n    business = r'\\b(?:shares?|stocks?|earnings?|revenue|profit|ceo|chief executive|investors?|market|price|acquisition|merger|contract|deal|company|corp|studios?)\\b'\n    sports = r'\\b(?:coach|football|baseball|basketball|game|team|player|season|tournament|league)\\b'\n    techctx = r'\\b(?:research|developer|development|security|data|network|software|system|technology)\\b'\n    if re.search(strong, t):\n        if re.search(business, t) and not re.search(techctx, t):\n            return ABSTAIN\n        if re.search(sports, t) and not re.search(r'\\b(?:software|data|network|system|computer|technology)\\b', t):\n            return ABSTAIN\n        return 3\n    if re.search(r'\\b(?:internet|computer|computers|online)\\b', t) and re.search(r'\\b(?:website|web|network|server|users?|digital|email|browser|access|security|technology|software)\\b', t):\n        if re.search(sports, t):\n            return ABSTAIN\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "PrecisionSurgeon",
+      "action": "modify",
+      "target": "lf_technology_science",
+      "paradigm": "surgery",
+      "rationale": "卫星需太空语境，科学家需研究语境",
+      "code": "def lf_technology_science(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:nasa|spacecraft|mars rover|genome|stem cells?|astronomers?|telescope|particle accelerator|dna|fossil|quantum|nuclear reactor)\\b', t):\n        return 3\n    if re.search(r'\\bsatellite\\b', t):\n        if re.search(r'\\b(?:space|orbit|launch|nasa|astronomers?|telescope|planet|moon|mars|earth observation|communications satellite)\\b', t) and not re.search(r'\\b(?:radio|tv|television|venture|shares?|stocks?|company|ceo|investors?|media)\\b', t):\n            return 3\n    if re.search(r'\\b(?:scientists?|researchers?)\\b', t):\n        if re.search(r'\\b(?:study|studies|research|experiment|discovered|found|published|journal|university|laboratory|genetic|dna|species|fossil|climate|physics|biology|chemistry)\\b', t) and not re.search(r'\\b(?:election|campaign|president|administration|policy|hostages?|killed|military|business|company|shares?|stocks?|ceo|investors?)\\b', t):\n            return 3\n    return ABSTAIN\n"
+    }
+  ]
+}

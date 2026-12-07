@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "mixed",
+  "summary": "CoverageSynthesizer: 瞄准协同诈骗召回：受益人叙事、信任共识、求助-推荐链；辅以怀疑多数与行情闲聊负类。；PrecisionSurgeon: 收紧短闲聊放行：出现隐性见证、导师影响或私信/社媒引流时弃权",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_lex_broker_trust_consensus",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "多名发言者围绕具名经纪人使用可信/靠谱类赞誉且含引流语境"
+    },
+    {
+      "action": "modify",
+      "target": "lf_short_benign_conversation",
+      "source_agent": "PrecisionSurgeon",
+      "paradigm": "surgery",
+      "reason": "短串中隐性见证与引流未触发推广判断，需补充通用弃权守卫"
+    },
+    {
+      "action": "add",
+      "target": "lf_seeker_to_named_broker_chain",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "求助者发问、他人点名经纪人背书并给联系方式的协同问答链"
+    },
+    {
+      "action": "add",
+      "target": "lf_lex_skeptic_majority_thread",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "lexicon_balance",
+      "reason": "多名发言者以诈骗、机器人、骗子等质疑主导且几乎无推广"
+    },
+    {
+      "action": "add",
+      "target": "lf_price_banter_no_pitch",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "structural",
+      "reason": "多发言者只谈币种价格点位且无导师、联系方式或收益见证"
+    }
+  ]
+}

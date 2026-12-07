@@ -1,0 +1,21 @@
+{
+  "method": "ResCo-LF (w/o Residual Guidance)",
+  "action": "add",
+  "summary": "CoverageSynthesizer: 主攻ham召回：非正式拼写、社交问询、联系延续、道歉玩笑四类互补规则，外加高精度付费短码spam规则。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_ham_social_question_coord",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "个人社交/协调性问句，排除推广词与短码，投ham"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_apology_humor",
+      "source_agent": "CoverageSynthesizer",
+      "paradigm": "pattern",
+      "reason": "道歉、玩笑、澄清语气，排除推广与短码，投ham"
+    }
+  ]
+}
