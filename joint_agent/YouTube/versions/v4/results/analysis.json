@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "add",
+  "summary": "JointAgent: 本轮聚焦spam残差：新增搜索引流、评论点赞诱导、调查赚钱、短链混淆及怀旧ham规则。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_comment_upvote_bait",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "识别“thumb/upvote this comment”等评论点赞诱导。"
+    },
+    {
+      "action": "add",
+      "target": "lf_nostalgia_year_viewing",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "识别含年份的怀旧观看/聆听ham，排除推广CTA。"
+    },
+    {
+      "action": "add",
+      "target": "lf_search_checkout_cover",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "识别“check out+搜索+作品”式引流，覆盖cover推广残差。"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 新增3条商业、1条体育、1条科技规则；对3条问题LF收紧业务/体育/政治误伤边界。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_sports_match_report",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "体育赛事：教练/球队/赛季/比分多线索，排除财经冲突。"
+    },
+    {
+      "action": "modify",
+      "target": "lf_world_politics",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "保留高危世界词；政治角色遇商业/体育语境即弃权。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_company_deal",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "商业并购/财报：公司主体+交易或业绩动作，排除体育政治。"
+    },
+    {
+      "action": "add",
+      "target": "lf_business_currency_commodities",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "商业汇市商品：货币/油价+行情动作，覆盖财经短讯。"
+    },
+    {
+      "action": "add",
+      "target": "lf_technology_product_gadgets",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "科技产品：无线/设备/平台/应用+发布语境，避商业财报。"
+    }
+  ]
+}

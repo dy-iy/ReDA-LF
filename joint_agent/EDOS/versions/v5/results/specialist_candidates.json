@@ -1,0 +1,73 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增暴力/非人化/从属化与反性别歧视、男性靶向规则；收紧三条问题LF边界。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_add_violence_slur_target",
+      "paradigm": "pattern",
+      "rationale": "落后类1：女性辱称或女性宾语+暴力动词，排除新闻与自指。",
+      "code": "def lf_add_violence_slur_target(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    slur = r\"\\b(?:bitch|cunt|whore|slut|skank|twat|wench|hag)\\w*\\b\"\n    if \"[url]\" in t and not re.search(slur, t):\n        return ABSTAIN\n    viol = r\"\\b(?:kill|murder|shoot|hang|lynch|strangle|beat|punch|slap|stone|rape|stab|choke|burn)\\w*\\b\"\n    fem = r\"\\b(?:her|she|women|girls|females|the bitch|that bitch|this bitch)\\b\"\n    if re.search(r\"\\b(?:please|don't|do not|never|no)\\b[^.!?]{0,15}\" + viol, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:rape|abuse|violence)\\s+(?:culture|survivors?|victims?|awareness|charges?|allegations?)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:rapist|murderer|abuser|killer|police|court|charged|arrested)\\b\", t):\n        return ABSTAIN\n    if re.search(slur + r\"[^.!?]{0,40}\" + viol, t):\n        return 1\n    if re.search(viol + r\"[^.!?]{0,25}\" + fem, t):\n        return 1\n    if re.search(fem + r\"[^.!?]{0,20}\" + viol, t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_add_dehumanize_copula",
+      "paradigm": "pattern",
+      "rationale": "类1：女性与动物/物品/肉块等同的非人化等同句，排除反驳句。",
+      "code": "def lf_add_dehumanize_copula(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    fem = r\"\\b(?:women|girls|females|a woman|a girl|she|her)\\b\"\n    dehum = r\"\\b(?:animals?|livestock|cattle|breeders?|meat|holes?|objects?|property|tools?|toys?|trash|garbage|dogshit|dogs?|pigs?|cows?|parasites?|vermin|slaves?|subhuman)\\b\"\n    if re.search(r\"\\b(?:not|never|don't|shouldn't|isn't|aren't|no one|wrong to|disgusting to)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:treated|treat|considered|regarded|viewed|compared)\\s+(?:as|like|to)\\b\", t):\n        return ABSTAIN\n    if re.search(fem + r\"[^.!?]{0,30}\" + dehum, t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_add_subjugation_modal",
+      "paradigm": "pattern",
+      "rationale": "类1：剥夺权利、回归厨房、服从闭嘴等从属化要求。",
+      "code": "def lf_add_subjugation_modal(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:not all|stereotype|misogyn\\w*|is sexist|are sexist|isn't sexist)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:equal|same|more|their|full|human|reproductive|abortion|voting)\\s+rights\\b\", t) and not re.search(r\"\\bno\\s+rights\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:should|must|shall)\\s+(?:not\\s+)?(?:have|get|be\\s+given)\\s+(?:no|fewer|less)\\s+(?:rights?|say|voice|freedoms?)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:shouldn't|should\\s+not|must\\s+not|mustn't|don't\\s+let)\\s+(?:be\\s+allowed\\s+to\\s+)?(?:vote|work|drive|decide|speak|leave|study)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:go\\s+back|belong|belongs|get\\s+back)\\b[^.!?]{0,30}\\b(?:kitchen|home|bedroom|barefoot)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:should|must|needs?\\s+to|has\\s+to|ought\\s+to)\\s+(?:be|stay|remain|keep)\\s+(?:silent|quiet|submissive|obedient|subservient|barefoot|pregnant)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:women|girls|females|women's)\\b[^.!?]{0,25}\\b(?:are|is)\\s+(?:only\\s+)?(?:good\\s+for|meant\\s+for|made\\s+for|here\\s+for)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:only\\s+good\\s+for|made\\s+to|exist\\s+to|meant\\s+to)\\b[^.!?]{0,25}\\b(?:serve|please|obey|breed|cook|clean)\\b\", t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_add_condemn_sexism_marker",
+      "paradigm": "lexicon_balance",
+      "rationale": "类0：明确谴责性别歧视/厌女的元话语，扣除辱称攻击。",
+      "code": "def lf_add_condemn_sexism_marker(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    attack = len(re.findall(r\"\\b(?:bitch|cunt|whore|slut|skank|twat|femoid)\\w*\\b\", t))\n    score = 0\n    if re.search(r\"\\b(?:that's|this is|thats|so|how is (?:that|this)|why is (?:that|this))\\s+(?:so\\s+|not\\s+|still\\s+)?(?:sexist|misogyn\\w*)\\b\", t):\n        score += 2\n    if re.search(r\"\\b(?:sexist|misogyn\\w*)\\s+(?:bullshit|bs|crap|trash|garbage|nonsense|shit)\\b\", t):\n        score += 2\n    if re.search(r\"\\b(?:not\\s+okay|not\\s+ok|unacceptable|disgusting|repulsive|horrifying|gross)\\b[^.!?]{0,30}\\b(?:sexis\\w*|misogyn\\w*)\\b\", t):\n        score += 2\n    if re.search(r\"\\b(?:stop\\s+being\\s+sexist|don't\\s+be\\s+sexist|end\\s+misogyny|fight\\s+misogyny|misogyny\\s+is)\\b\", t):\n        score += 2\n    if score >= 2 and attack == 0:\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_add_men_targeted_critique",
+      "paradigm": "structural",
+      "rationale": "类0：攻击对象是男性而非女性的批评，且无女性贬损。",
+      "code": "def lf_add_men_targeted_critique(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:bitch|cunt|whore|slut|skank|femoid|roastie|landwhale|twat)\\w*\\b\", t):\n        return ABSTAIN\n    fembad = r\"\\b(?:women|girls|females|woman)\\b[^.!?]{0,25}\\b(?:stupid|dumb|inferior|ugly|fat|worthless|trash|garbage|objects?|property|emotional|crazy|hysterical|manipulative|entitled|shallow|dogshit)\\b\"\n    if re.search(fembad, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:men|males|guys)\\b[^.!?]{0,30}\\b(?:are|is|be)\\b[^.!?]{0,30}\\b(?:obsessed|stupid|trash|garbage|awful|terrible|toxic|creepy|gross|pathetic|violent|predators?|abusers?|insecure|entitled)\\b\", t):\n        return 0\n    if re.search(r\"\\b(?:hate|despise|can't stand|tired of)\\b[^.!?]{0,15}\\b(?:men|males|guys)\\b\", t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_res_one_negative_generalization",
+      "paradigm": "surgery",
+      "rationale": "精度0.47：限定女性+系动词+贬义谓语，排除并列男性/引述/假设。",
+      "code": "def lf_res_one_negative_generalization(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:sexist|misogyn\\w*|stereotype|not all|not every)\\b\", t):\n        return ABSTAIN\n    female = r\"\\b(?:women|girls|females|a woman|women's)\\b\"\n    neg = r\"\\b(?:stupid|dumb|inferior|irrational|emotional|hysterical|crazy|incompetent|weak|useless|brainless|incapable|shallow|manipulative|entitled|nagging|gossipy|catty|dramatic|oversensitive|dishonest|ugly)\\b\"\n    m = re.search(female + r\"\\s+(?:are|is|be|r)\\s+(?:all\\s+|just\\s+|so\\s+|a\\s+|such\\s+)*(?:a\\s+)?(?:bunch\\s+of\\s+)?\" + neg, t)\n    if not m:\n        m = re.search(neg + r\"\\s+(?:women|girls|females)\\b\", t)\n    if not m:\n        return ABSTAIN\n    seg = t[max(0, m.start()-35):m.end()+35]\n    if re.search(r\"\\b(?:not|never|no|isn't|aren't|don't|do not)\\b\", seg):\n        return ABSTAIN\n    if re.search(r\"\\b(?:and|or|&)\\s+(?:boys|men|males|guys)\\b\", seg):\n        return ABSTAIN\n    if re.search(r\"\\b(?:kind of|sort of|type of|i know|women i know|i would|we would|wouldn't|i don't)\\b\", seg):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_res_zero_casual_banter",
+      "paradigm": "surgery",
+      "rationale": "补强辱称复数、SMV/训练/外貌贬损等守卫，避免性歧视句误判0。",
+      "code": "def lf_res_zero_casual_banter(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if len(t) > 220:\n        return ABSTAIN\n    slur = r\"\\b(?:bitch|cunt|whore|slut|pussy|twat|skank|wench|hag|thot|roastie|femoid|landwhale)\\w*\\b\"\n    if re.search(slur, t):\n        return ABSTAIN\n    female = r\"\\b(?:women|girls|females|woman|girl|lady|ladies|she|her)\\b\"\n    degrade = r\"\\b(?:stupid|dumb|inferior|ugly|fat|gross|irrational|emotional|hysterical|crazy|incompetent|useless|brainless|shallow|manipulative|entitled|nasty|creepy|trash|garbage|dogshit|worthless|subhuman|objects?|property|tools?|meat|holes?|breeders?)\\b\"\n    if re.search(female + r\"[^.!?]{0,30}\" + degrade, t) or re.search(degrade + r\"[^.!?]{0,25}\" + female, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:all|every|most|both)\\s+(?:women|girls|females)\\b\", t):\n        return ABSTAIN\n    if re.search(female + r\"[^.!?]{0,20}\\b(?:hate|despise|loathe|can't stand)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:hate|despise|loathe|can't stand)\\b[^.!?]{0,20}\" + female, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:dominat|subjugat|objectif|dehumaniz|rape|kill|beat|punch|slap|murder|violence|shave|give\\s+head|hypergamy|smv)\\w*\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:train(?:ing)?\\s+(?:them|her)|make\\s+(?:them|her)\\s+loyal|sub\\s+\\d+|\\d+\\s*lbs)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:should|must|belong|only good|made to|supposed to|exist for|inferior)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:i|i'm|im|me|my|we|our|us|you|your|yeah|lol|thanks|ok|sorry)\\b\", t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_res_zero_neutral_short_question",
+      "paradigm": "surgery",
+      "rationale": "辱称覆盖复数/脏话变体，加入dogshit、训练、忠诚、外貌守卫。",
+      "code": "def lf_res_zero_neutral_short_question(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if len(t) > 160:\n        return ABSTAIN\n    female = r\"\\b(?:woman|women|girl|girls|female|females|lady|ladies|she|her)\\b\"\n    if not re.search(female, t):\n        return ABSTAIN\n    slurs = r\"\\b(?:bitch|cunt|whore|slut|pussy|twat|skank|wench|hag|thot|roastie|femoid|landwhale|fuck|fking|fk)\\w*\\b\"\n    if re.search(slurs, t):\n        return ABSTAIN\n    neg = r\"\\b(?:stupid|dumb|inferior|ugly|fat|gross|irrational|emotional|hysterical|crazy|incompetent|useless|brainless|shallow|manipulative|entitled|nasty|creepy|trash|garbage|dogshit|worthless|subhuman|objects?|property|holes?|meat|cute|hot|attractive|sexy|weight|lbs)\\b\"\n    if re.search(neg, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:should|must|belong|only good|made to|supposed to|make them|make her|train)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:all|most|every)\\s+(?:women|girls|females)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:hypergamy|smv|loyal\\?|be loyal|game other)\\b\", t):\n        return ABSTAIN\n    if \"?\" in t or re.search(r\"\\b(?:no|not|never|don't|do not)\\b\", t):\n        return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

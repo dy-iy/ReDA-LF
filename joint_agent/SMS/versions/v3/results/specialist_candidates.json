@@ -1,0 +1,57 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增3条ham与2条spam互补规则，并收紧个人聊天规则以排除推广与号码。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_ham_affection_personal",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖ham情感私人对话；亲昵词加人称，排除推广和长号码。",
+      "code": "def lf_ham_affection_personal(text):\n    import re\n    t = text.lower()\n    if len(t) > 220:\n        return ABSTAIN\n    if re.search(r'\\b(www|http|prize|cash|urgent|offer|subscription|ringtone|download|awarded|bonus|claim|stop|txt|ppm|shortcode)\\b', t):\n        return ABSTAIN\n    if len(re.findall(r'\\d', t)) >= 6:\n        return ABSTAIN\n    aff = re.findall(r'\\b(love|miss|happy|smile|sweetie|dear|hun|babe|darling|lovely|care|kiss|hug|heart|wonderful|beautiful|glad|enjoy|fun|great|thinking of you)\\b', t)\n    pers = re.findall(r'\\b(i|i'm|i've|my|me|we|our|you|your|u|ur)\\b', t)\n    if len(aff) >= 2 and len(pers) >= 1:\n        return HAM\n    if len(aff) >= 1 and len(pers) >= 2 and len(t) <= 140:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_ham_casual_plan_short",
+      "paradigm": "pattern",
+      "rationale": "覆盖ham短日常安排/确认；含计划词与人称，排除推广长号码。",
+      "code": "def lf_ham_casual_plan_short(text):\n    import re\n    t = text.lower()\n    if len(t) > 140:\n        return ABSTAIN\n    if re.search(r'\\b(www|http|prize|cash|urgent|offer|subscription|ringtone|download|awarded|bonus|claim|stop|txt|ppm|shortcode|po box|16\\+)\\b', t):\n        return ABSTAIN\n    if len(re.findall(r'\\d', t)) >= 6:\n        return ABSTAIN\n    plan = re.search(r'\\b(just|got|come|coming|going|gonna|see you|later|tomorrow|tonight|morning|afternoon|home|upstairs|here|there|on my way|be there|meet|waiting|ready|done|ok|okay|alright|fine|sure|no problem)\\b', t)\n    pers = re.search(r'\\b(i|i'm|i've|my|me|we|our|you|your|u|ur)\\b', t)\n    if plan and pers:\n        return HAM\n    if re.search(r'\\b(come|call|text|ring) (me|us)\\b', t) and not re.search(r'\\b(call|text|ring) (now|today|080|090)\\b', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_ham_polite_request",
+      "paradigm": "pattern",
+      "rationale": "覆盖ham私人礼貌请求/询问；结合请求词与人称，排除推广。",
+      "code": "def lf_ham_polite_request(text):\n    import re\n    t = text.lower()\n    if len(t) > 180:\n        return ABSTAIN\n    if re.search(r'\\b(www|http|prize|cash|urgent|offer|subscription|ringtone|download|awarded|bonus|claim|stop|txt|ppm|shortcode|po box|16\\+)\\b', t):\n        return ABSTAIN\n    if len(re.findall(r'\\d', t)) >= 6:\n        return ABSTAIN\n    req = re.search(r'\\b(can you|could you|would you|will you|please|pls|let me know|do you know|are you|did you|have you|what time|where are|how are|text me|call me|ring me|send me)\\b', t)\n    pers = re.search(r'\\b(i|i'm|my|me|we|our|you|your|u|ur)\\b', t)\n    if req and pers:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_spam_urgent_cash_landline",
+      "paradigm": "pattern",
+      "rationale": "覆盖spam紧急领奖/现金假日类；急迫+奖励+09电话或领取动作。",
+      "code": "def lf_spam_urgent_cash_landline(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(urgent|hurry|act now|last chance)\\b', t) and re.search(r'\\b(cash|holiday|prize|bonus|award|collection|voucher|reward)\\b', t):\n        if re.search(r'\\b09\\d{7,9}\\b', t) or re.search(r'\\b(claim|collect|call)\\b', t):\n            return SPAM\n    if re.search(r'\\b(complimentary|free)\\b', t) and re.search(r'\\b(holiday|cash|voucher|reward)\\b', t) and re.search(r'\\b(urgent|collection|claim|call)\\b', t):\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_spam_subscription_charge",
+      "paradigm": "pattern",
+      "rationale": "覆盖spam订阅扣费/铃声推广；付费词加回复/网址/短码组合。",
+      "code": "def lf_spam_subscription_charge(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(subscription|renewed|charged|billing|premium|ringtone|poly|polys|sms|msg|text)\\b', t):\n        if re.search(r'\\b(reply|stop|call|www|http|cost|ppm|per msg|mobile|shortcode)\\b', t) or re.search(r'\\b\\d{4,}\\b', t):\n            if not re.search(r'\\b(hi|hello|dear|love|miss)\\b', t):\n                return SPAM\n    if re.search(r'\\b(free|complimentary)\\b', t) and re.search(r'\\b(msg|text|ringtone|chat|reply|call|www)\\b', t) and re.search(r'\\b(stop|reply|call|www|now)\\b', t):\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_personal_chat",
+      "paradigm": "surgery",
+      "rationale": "保留私人聊天覆盖，新增推广词与号码守卫，避免订阅/手机促销误判ham。",
+      "code": "def lf_personal_chat(text):\n    import re\n    t = text.lower()\n    if len(t) > 160:\n        return ABSTAIN\n    promo = r'\\b(www|http|prize|cash|txt|urgent|stop|cost|ppm|shortcode|po box|16\\+|ringtone|download|subscription|renewed|charged|billing|account statement|unlimited|handset|network mins|camcorder|awarded|bonus|claim|offer|reply now|call now)\\b'\n    if re.search(promo, t):\n        return ABSTAIN\n    if re.search(r'\\b(free|mobile|update|points|colour|camera|texts?|mins?)\\b', t) and re.search(r'\\b(call|reply|now|free|unlimited|latest|new)\\b', t):\n        return ABSTAIN\n    if len(re.findall(r'\\d', t)) >= 6:\n        return ABSTAIN\n    score = 0\n    if re.search(r'\\b(i'm|i'll|i've|i'd|my|me|we|us)\\b', t):\n        score += 1\n    if re.search(r'\\b(you|your|u|ur)\\b', t):\n        score += 1\n    if re.search(r'\\b(think|know|sure|sorry|good|like|come|going|got|get|text|call|ask|tell|let|need|want)\\b', t):\n        score += 1\n    if score >= 2 and len(re.findall(r\"[a-z']+\", t)) <= 28:\n        return HAM\n    return ABSTAIN\n"
+    }
+  ]
+}

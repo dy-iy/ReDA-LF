@@ -1,0 +1,821 @@
+% Compile from this directory with latexmk -pdf ResCo-LF.tex.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\hypersetup{pdftitle={ResCo-LF: Residual-Guided Labeling Function Optimization for Programmatic Weak Supervision},
+  pdfauthor={Anonymous ACL submission}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,commentstyle=\normalfont\ttfamily}
+
+\newcommand{\dev}{\mathcal{D}_{v}}
+\newcommand{\unlab}{\mathcal{D}_{u}}
+\newcommand{\testset}{\mathcal{D}_{\mathrm{te}}}
+\newcommand{\conflict}{\operatorname{Conflict}}
+\newcommand{\abstain}{\ensuremath{-1}}
+\newcommand{\pp}{\ensuremath{\,\mathrm{pp}}}
+
+\title{ResCo-LF: Residual-Guided Labeling Function Optimization\\for Programmatic Weak Supervision}
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Programmatic weak supervision uses executable labeling functions to assign training labels to unlabeled text. A local rule edit can change which examples receive labels, how often those labels are wrong, and how frequently rules disagree. We introduce ResCo-LF, an iterative framework in which a generation agent proposes rules for uncovered cases and a refinement agent repairs rules associated with errors or conflicts. The framework selects combinations of edits and accepts an update when it improves class-balanced net labeling utility on labeled development data. Across seven English text classification tasks, weak labels from simple voting yield average test Macro-F1 scores of 87.41 for TF-IDF logistic regression and 88.51 for BERT. The latter exceeds the strongest weak-supervision baseline in our comparison by 8.80 points on the same aggregate metric. Under a four-attempt budget, merging the agents, removing residual guidance, and removing set-level selection reduce average logistic regression Macro-F1 by 1.45, 1.89, and 0.44 points, respectively. The resulting Python rules can label later batches for the same task without further large language model calls.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Labeled data are costly to produce when annotation requires domain knowledge or consistent judgment across many examples. Programmatic weak supervision addresses this problem by encoding annotation heuristics as labeling functions (LFs) and aggregating their outputs \citep{ratner2016dataprogramming,ratner2017snorkel}. Large language models (LLMs) can also label text directly with task instructions and examples \citep{gilardi2023chatgpt,brown2020language}. Direct inference invokes the model for each new example. A reusable rule can instead express a decision criterion once and apply it locally to later batches.
+
+LLMs can synthesize executable labeling code \citep{huang2024alchemist,guan2025datasculpt}. Refining multiple rules raises a separate question about their joint behavior. A broader keyword pattern can correctly label examples that previously received no votes, while also causing tied votes or incorrect labels on examples the existing set handled well. A rule with high individual precision can contribute little if other rules already cover the same cases. The effect of an edit therefore depends on the other rules in the set and on the aggregator.
+
+ResCo-LF starts from an initial LF set, unlabeled training text, and a labeled development set. A generation agent sees examples of coverage gaps and proposes additions. A refinement agent sees a small set of problematic LFs and proposes modifications or deletions. A local search evaluates combinations of these edits under a fixed budget. An update is accepted if it improves class-balanced utility, which rewards correct weak labels and penalizes wrong ones. Once frozen, the LFs can produce weak labels for training downstream classifiers or be run again on new text from the same task.
+
+We evaluate the resulting weak labels and downstream classifiers on seven English text classification tasks spanning spam detection, sentiment, topic classification, sexism detection, and coordinated scams. We report rule quality, downstream performance, and rule development cost. We also test the effect of the agent design, residual feedback, and set-level selection, and examine development-set size, text perturbations, and cross-source script transfer.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Programmatic weak supervision.}
+Data programming \citep{ratner2016dataprogramming} and Snorkel \citep{ratner2017snorkel} combine noisy and potentially conflicting labels to train downstream models. MeTaL extends this framework to multiple tasks \citep{ratner2019metal}. WeShap estimates the marginal contribution of individual supervision sources in a proxy weak-supervision pipeline \citep{guan2024weshap}. We use removal-based diagnostics to identify rules worth repairing and evaluate edits on the aggregate vote.
+
+\paragraph{Automatic rule generation.}
+Snuba learns abstaining rules from small labeled sets and generates new candidates from examples that existing rules handle poorly \citep{varma2018snuba}. ALCHEmist generates reusable annotation programs from task descriptions and optional domain knowledge \citep{huang2024alchemist}. DataSculpt extracts keyword-based LFs with few-shot prompting and screens them for validity, accuracy, and redundancy \citep{guan2025datasculpt}. ResCo-LF uses labeled and unlabeled examples to distinguish gaps in the current rule set from errors caused by specific rules.
+
+\paragraph{Feedback-driven refinement.}
+AFlow searches over code-represented agent workflows using execution feedback \citep{zhang2025aflow}. RuleCleaner uses a small labeled set to identify changes to LF outputs and refine the corresponding decision trees \citep{li2025rulecleaner}. LGIWL uses errors or uncertainty from a downstream classifier to prompt new LFs \citep{sosnovikov2025iterative}. RuleChef shares several ingredients with our approach, including error-driven patches, held-out acceptance, and leave-one-rule-out analysis \citep{kovacs2026rulechef}. ResCo-LF evaluates joint edits under a class-balanced utility defined on weak-label votes. We then evaluate the resulting labels as supervision for a separate classifier.
+
+\section{Problem Setup}
+\label{sec:setup}
+
+Let $\unlab=\{x_i\}_{i=1}^{N}$ be an unlabeled training set, $\dev=\{(x_i,y_i)\}_{i=1}^{M}$ a labeled development set, and $\testset$ a test set for evaluation. The task has $K$ classes, with labels $\mathcal{Y}=\{0,\ldots,K-1\}$. An LF $\lambda$ maps a text $x$ to a class or to \abstain{} (abstain). A set $\Lambda$ induces a vote matrix $L_{\mathcal D}(\Lambda)$ whose $ij$ entry is $\lambda_j(x_i)$. A row is LF-covered if at least one rule votes. It is conflicting if its non-abstaining votes name more than one class. We use $\conflict(\Lambda,\mathcal D)$ for the fraction of all rows that are conflicting.
+
+An aggregator produces a weak label $\hat y_i(\Lambda)$. Simple voting ignores abstentions, returns the unique highest-vote class, and abstains on ties and all-abstain rows. We also evaluate Snorkel aggregation. The optimization objective uses simple voting throughout. For true class $k$, let $C_k$, $W_k$, and $A_k$ count correct labels, wrong labels, and abstentions on $\dev$, respectively, and let $M_k=C_k+W_k+A_k$. Net labeling utility is
+\begin{equation}
+\label{eq:utility}
+  \begin{aligned}
+  u_k(\Lambda)&=\frac{C_k-\alpha W_k}{M_k},\\
+  Q(\Lambda)&=\frac{1}{K}\sum_{k=0}^{K-1}u_k(\Lambda).
+  \end{aligned}
+\end{equation}
+A correct weak label contributes $+1$, an abstention contributes $0$, and a wrong label contributes $-\alpha$ before class normalization. We use $\alpha=1$ and average the classes with equal weight.
+
+An edit is an action (add, modify, or delete), a target LF name, and Python code when applicable. Given $\Lambda^{(0)}$, each round may apply a set $\mathcal O$ of at most $B$ edits with distinct target names. We write $\Lambda\oplus\mathcal O$ for the resulting LF set.
+
+\section{Method}
+\label{sec:method}
+
+Figure~\ref{fig:overview} summarizes one iteration. The local diagnosis stage produces feedback for coverage and repair. The agents propose executable edits, which are then screened, combined, and evaluated on the development set.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw=black!55, rounded corners=2pt, fill=black!4,
+    text width=2.95cm, minimum height=1.12cm, align=center, font=\small},
+  node distance=4.0mm, flow/.style={-{Stealth[length=2mm]},semithick}]
+  \node[stage] (diagnose) {\textbf{Diagnose}\\Residuals and problematic votes};
+  \node[stage,right=of diagnose] (propose) {\textbf{Propose edits}\\Generate or refine LFs};
+  \node[stage,right=of propose] (select) {\textbf{Select a set}\\Screen and combine};
+  \node[stage,right=of select] (accept) {\textbf{Accept or retain}\\Check development utility};
+  \draw[flow] (diagnose) -- (propose);
+  \draw[flow] (propose) -- (select);
+  \draw[flow] (select) -- (accept);
+  \draw[flow] (accept.south) -- ++(0,-.42) -|
+      node[pos=.27,below,font=\small]{Continue from the retained LF set} (diagnose.south);
+\end{tikzpicture}
+\caption{One round of ResCo-LF. Once the search stops, the retained Python rules are run on unlabeled text. The resulting non-abstaining labels train a downstream classifier.}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{Residual and Error Diagnosis}
+
+\paragraph{Coverage feedback.}
+We prioritize classes with $u_k < \tau_u$, sort them by increasing utility, and break ties by class recall $C_k/M_k$. If every class meets the threshold, we retain the lowest-ranked class as a priority. For each development class we collect examples on which the aggregate vote abstains. On unlabeled data we collect examples on which every LF abstains. We separately cluster each development residual group and the unlabeled residual group using TF-IDF and $k$-means. Feedback contains examples nearest each cluster center, high-weight terms, summaries of existing LFs, and aggregate text structure such as lengths, links, punctuation, and line breaks.
+
+We also score terms by their development-set precision, residual frequency, and unlabeled support. Let $n_v(w)$ be the development document frequency of term $w$, $s_{v,k}(w)$ its frequency in true class $k$, $m_{v,k}(w)$ its frequency in the development residuals of that class, and $n_u(w)$ its frequency in the unlabeled residuals. With $p_{\mathrm{lb},k}(w)$ the Wilson lower bound \citep{wilson1927probable} for $s_{v,k}(w)/n_v(w)$, the score is
+\begin{equation}
+  \begin{aligned}
+  g_k(w)={}&p_{\mathrm{lb},k}(w)\log(1+m_{v,k}(w))\\
+           &\times \log(1+n_u(w)).
+  \end{aligned}
+\label{eq:term}
+\end{equation}
+High-precision terms with little unlabeled support are flagged as potential development-set artifacts.
+
+\paragraph{Repair feedback.}
+We recompute development predictions with the $j$-th vote column removed and calculate
+\begin{equation}
+d_j=Q(\Lambda\setminus\{\lambda_j\})-Q(\Lambda).
+\label{eq:removal}
+\end{equation}
+A positive value indicates that removing the rule improves the current aggregate utility. We also consider individual mistakes, low precision, and participation in unlabeled vote conflicts. The refinement agent receives code and examples only for the selected problematic LFs. If none is selected, the framework skips that agent for the round.
+
+\subsection{Parallel Rule Generation and Refinement}
+
+The generation agent receives the coverage feedback and proposes new Python LFs. Candidate patterns include keyword or regular-expression matches, weighted scores, and contextual or structural tests. The refinement agent receives the repair feedback and can narrow a rule's trigger, add guards for negation or other contextual distinctions, or propose deletion. The two agents run in parallel when repair is needed. Their edits enter a single candidate pool.
+
+\subsection{Set-Level Selection and Acceptance}
+
+\paragraph{Screening and scoring.}
+The system checks the candidate interface and syntax, executes added or modified rules on $\dev$ and $\unlab$, and caches their vote columns. It filters additions with no matches or insufficient unlabeled support. To score an edit combination, we partition $\dev$ by class into disjoint subsets. Let $Q_f(\Lambda)$ be the utility in subset $f$, computed from the same predictions restricted to that subset. Let $\sigma_F(\Lambda)$ be the population standard deviation of these scores. The set-level score is
+\begin{equation}
+\label{eq:score}
+\begin{aligned}
+ S(\Lambda)={}&Q(\Lambda)-\beta\sigma_F(\Lambda)\\
+ &-\gamma\conflict(\Lambda,\unlab).
+\end{aligned}
+\end{equation}
+The subsets measure how consistent the development-set improvements are across examples. The conflict penalty uses unlabeled data.
+
+\paragraph{Search.}
+Starting from the current LF set, we select the eligible edit with the largest positive marginal gain in $S$ subject to a nonnegative change in $Q$, up to numerical tolerance. Marginal gains are recomputed after each addition to the edit set. We stop when there are no eligible edits or the budget $B$ is exhausted. A backward pass removes any selected edit whose withdrawal preserves $Q$ and preserves or increases $S$ within tolerance. Appendix~\ref{app:method} describes the single-edit fallback and one optional refinement request.
+
+\paragraph{Acceptance and downstream labels.}
+The candidate set $\widetilde{\Lambda}$ is accepted if
+\begin{equation}
+Q(\widetilde{\Lambda})>Q(\Lambda^{(t)})+\epsilon.
+\label{eq:accept}
+\end{equation}
+On rejection the current LF set is retained. Search stops at the attempt budget or after $P$ consecutive rejections of valid proposals. The retained rules are then applied to $\unlab$. Each aggregator supplies hard weak labels, and we train on the examples for which it returns a class.
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+
+\paragraph{Datasets.}
+We evaluate seven English classification tasks (Table~\ref{tab:data}). SMS, YouTube spam, IMDb, Yelp, and AGNews use WRENCH splits \citep{zhang2021wrench,almeida2011sms,alberto2015tubespam,maas2011imdb,zhang2015character}. EDOS uses the official Task A split \citep{kirk2023edos}. In YouTube Collusion Scam (YCS) \citep{shahriar2023collusion}, the main comment and replies are concatenated in order. Records without a video identifier or replies are removed, and splitting groups examples by video and identical normalized thread text. AGNews has four classes. The other tasks are binary. The seven test splits contain 23,689 examples in total.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Dataset & Train & Dev & Test \\
+\midrule
+SMS & 4,571 & 500 & 500 \\
+YouTube & 1,686 & 120 & 250 \\
+IMDb & 20,000 & 2,500 & 2,500 \\
+Yelp & 30,400 & 3,800 & 3,800 \\
+AGNews & 96,000 & 12,000 & 12,000 \\
+EDOS & 14,000 & 2,000 & 4,000 \\
+YCS & 1,256 & 308 & 639 \\
+\bottomrule
+\end{tabular}
+\caption{Dataset splits.}
+\label{tab:data}
+\end{table}
+
+\paragraph{Baselines.}
+For downstream comparison, we use \textbf{Fixed LFs + MeTaL + BERT/LR} and \textbf{DataSculpt Base} \citep{guan2025datasculpt}. The fixed method uses WRENCH vote matrices where available and task-specific keyword rules for EDOS and YCS. The two baselines use MeTaL aggregation and LR over BERT text representations. In comparison, ResCo-LF uses simple voting or Snorkel aggregation to train TF-IDF LR or a BERT classifier \citep{devlin2019bert}. Thus the downstream comparison is between complete pipelines.
+
+For weak-label evaluation, we include \textbf{Fixed LFs + Snorkel} as a reference using a separate benchmark rule set. We also evaluate \textbf{Initial LFs + Vote} and \textbf{RuleCleaner + Snorkel} \citep{li2025rulecleaner} alongside ResCo-LF under the same-start comparison. For direct inference, \textbf{DeepSeek 0-shot} receives task and class definitions, and \textbf{DeepSeek 3-shot} also receives three labeled examples \citep{brown2020language,liu2025hypobench,deepseek2026v4}. Both reference configurations use DeepSeek-V4-Pro. Unusable responses are counted as abstentions.
+
+\paragraph{Training protocol.}
+The two agents use DeepSeek-V4-Pro at temperature~0.1. Each task starts with a manually authored rule set. Main runs use four to nine attempts depending on the task. The ablations and development-size runs use at most four attempts. Appendix~\ref{app:single} gives rule counts, version identifiers, and downstream hyperparameters.
+
+\paragraph{Metrics.}
+We report accuracy and Macro-F1 on the full test set. For weak labels, abstention counts as a missed prediction for the true class, while Macro-F1 averages over task classes. LF coverage is the share with a non-abstaining rule vote. Output coverage is the share for which the aggregator returns a class. Covered accuracy conditions on having an output label. Conflict rate measures disagreement among the underlying rules. Cross-task averages give each task equal weight.
+
+\subsection{Main Results}
+
+Across the seven tasks, all four ResCo-LF configurations exceed both downstream weak-supervision baselines on average Macro-F1 (Table~\ref{tab:main}). Vote + BERT obtains the strongest average Macro-F1 among the weak-supervision systems (88.51), and Vote + LR has their strongest average accuracy (90.08). Compared with DataSculpt Base, these differences are 10.35 and 7.89 points, respectively. Direct DeepSeek inference achieves higher average Macro-F1 (90.25 for 0-shot and 89.79 for 3-shot), while some ResCo-LF configurations score higher on individual tasks including SMS, YouTube, and EDOS.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Y*{9}{r}@{}}
+\toprule
+\textbf{Method} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Mean F1} & \textbf{Mean Acc.} \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Direct LLM inference (reference)}} \\
+DeepSeek 0-shot & 92.86 & 91.45 & 94.48 & 98.51 & 87.99 & 68.20 & 98.25 & 90.25 & 91.11 \\
+DeepSeek 3-shot & 95.90 & 88.08 & 94.23 & 98.68 & 87.55 & 66.45 & 97.62 & 89.79 & 90.38 \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Weak-supervision baselines}} \\
+Fixed LFs + MeTaL + BERT/LR & 83.95 & 87.32 & 76.54 & 83.80 & 83.41 & 48.21 & 94.74 & 79.71 & 84.80 \\
+DataSculpt Base & 92.89 & 77.27 & 79.28 & 84.71 & 74.73 & 50.15 & 88.10 & 78.16 & 82.19 \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{ResCo-LF variants}} \\
+Snorkel + LR & 94.90 & 91.43 & 85.26 & 86.13 & 85.03 & 58.83 & 97.29 & 85.55 & 86.58 \\
+Vote + LR & 96.37 & 93.09 & \textbf{86.31} & \textbf{91.09} & 85.41 & 62.98 & 96.64 & 87.41 & \textbf{90.08} \\
+Snorkel + BERT & \textbf{97.77} & \textbf{95.56} & 83.16 & 87.79 & \textbf{85.96} & 56.96 & \textbf{97.30} & 86.36 & 86.88 \\
+Vote + BERT & 97.31 & 95.15 & 83.80 & 89.27 & 85.77 & \textbf{72.45} & 95.84 & \textbf{88.51} & 89.78 \\
+\bottomrule
+\end{tabularx}
+\caption{Downstream test Macro-F1 by task and mean test accuracy, in percent. The best weak-supervision score in each column is bold. LR is logistic regression.}
+\label{tab:main}
+\end{table*}
+
+ResCo-LF + Vote obtains 72.94 full-test weak-label Macro-F1, 13.76 points above RuleCleaner + Snorkel (Table~\ref{tab:weak}). The RuleCleaner configuration covers more test examples on average (97.27 vs.\ 67.37), and its underlying rules also conflict more often (71.88 vs.\ 4.36). EDOS and YCS are exceptions to the average weak-label ranking, with higher scores for RuleCleaner. Both ResCo-LF aggregators improve substantially over the initial rule set. Appendix~\ref{app:main} gives the detailed results.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Y*{11}{r}@{}}
+\toprule
+\textbf{Method} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Avg. F1} & \textbf{Acc.} & \textbf{Cov.} & \textbf{Conf.} \\
+\midrule
+\multicolumn{12}{@{}l}{\textit{Fixed benchmark LFs (reference)}} \\
+\textbf{Fixed LFs + Snorkel} & 40.86 & 63.91 & 53.49 & 63.90 & 64.82 & 14.62 & 64.00 & 52.23 & 48.58 & 60.35 & 7.85 \\
+\midrule
+\multicolumn{12}{@{}l}{\textit{Optimization from the same initial LFs}} \\
+Initial LFs (v1) + Vote & 26.26 & 42.86 & 22.72 & 30.51 & 36.61 & 4.61 & 37.87 & 28.78 & 16.47 & 18.23 & 0.20 \\
+\textbf{RuleCleaner + Snorkel} & 71.59 & 56.30 & 55.26 & 55.07 & 34.69 & \textbf{55.11} & \textbf{86.21} & 59.18 & 60.44 & 97.27 & 71.88 \\
+ResCo-LF + Snorkel & 87.52 & 78.06 & \textbf{72.32} & 73.01 & \textbf{62.15} & 44.62 & 82.04 & 71.39 & 62.04 & 69.26 & 4.36 \\
+ResCo-LF + Vote & \textbf{88.64} & \textbf{82.88} & 71.75 & \textbf{75.65} & 62.00 & 48.53 & 81.10 & \textbf{72.94} & \textbf{62.80} & 67.37 & 4.36 \\
+\bottomrule
+\end{tabularx}
+\caption{Weak-label Macro-F1 by task and cross-task means for F1, accuracy, output coverage, and LF conflict rate (\%). Bold indicates the best same-start F1 or accuracy.}
+\label{tab:weak}
+\end{table*}
+
+\subsection{Efficiency}
+
+Under a four-attempt budget, the rule development workflow averaged 103.2k tokens and 586.6 seconds per task. In the reported measurements, DataSculpt Base used 125.3k tokens and 700.8 seconds. The corresponding downstream Macro-F1 scores are 87.47 for ResCo-LF Vote + LR and 78.16 for DataSculpt Base.
+
+The full development runs averaged 170.0k LLM tokens per task. The direct 0-shot and 3-shot runs consumed 545.5k and 1,512.1k tokens per task for test-set inference, respectively. These statistics refer to different stages. Once the LF script is frozen, generating weak labels requires local rule execution and aggregation. Appendix~\ref{app:cost} reports separate timing totals and the span of each measurement. Four attempts yield similar average Vote + LR Macro-F1 to the full configuration (87.47 vs.\ 87.41), while the latter has higher average weak-label output coverage (67.37 vs.\ 60.55).
+
+\subsection{Ablations and Iteration Dynamics}
+
+We run three ablations under the same four-attempt budget and initial rules, with Vote + LR for downstream evaluation. \textbf{Joint Agent} uses a single agent that receives both feedback types. \textbf{Without Residual Guidance} replaces residual clustering and cross-split term scoring with random development sampling by class and random unlabeled sampling. \textbf{Without Set-Level Selection} ranks candidates by their independent scores and omits greedy recomputation and backward pruning.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Y*{10}{r}@{}}
+\toprule
+\textbf{Variant} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Mean F1} & \textbf{LF Cov.} & \textbf{Tokens} \\
+\midrule
+\textbf{ResCo-LF (4 attempts)} & 96.37 & 93.09 & \textbf{86.31} & \textbf{91.47} & \textbf{85.44} & 64.41 & 95.18 & \textbf{87.47} & 62.70 & 103.2k \\
+Joint Agent & 95.89 & 92.27 & 84.02 & 84.71 & 84.20 & 63.79 & \textbf{97.29} & 86.02 (-1.45) & 63.65 & 109.9k \\
+No Residual Guidance & 96.37 & \textbf{93.93} & 85.11 & 88.95 & 84.42 & 55.89 & 94.37 & 85.58 (-1.89) & 61.71 & 100.6k \\
+No Set-Level Selection & \textbf{97.80} & 91.85 & 84.58 & 87.09 & 84.78 & \textbf{67.08} & 96.00 & 87.03 (-0.44) & 57.17 & 107.8k \\
+\bottomrule
+\end{tabularx}
+\caption{Four-attempt ablations with Vote + LR. F1 and LF coverage are percentages. Parentheses give the change in mean Macro-F1 in points.}
+\label{tab:ablation}
+\end{table*}
+
+The observed average Macro-F1 differences are $-1.45$, $-1.89$, and $-0.44$ points, respectively (Table~\ref{tab:ablation}). Removing residual guidance has the largest difference on EDOS (64.41 to 55.89). Merging the agents increases mean token use (103.2k to 109.9k) and reduces measured mean runtime (586.6 to 491.5 seconds). Removing set-level selection lowers mean LF coverage by 5.53 points, with the largest downstream decrease on Yelp. Some ablations improve individual tasks, and these comparisons have no across-run uncertainty estimates.
+
+Figure~\ref{fig:dynamics} illustrates how net labeling utility, output coverage, and covered accuracy evolve in two tasks. On EDOS, the sixth proposal is rejected and later accepted versions improve development utility. Appendix~\ref{app:ablation} gives complete ablation details and a YouTube rule editing example.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{iteration-dynamics.png}
+\caption{Development-set iteration dynamics for SMS and EDOS with simple voting. Utility is shown on the right axes. The rejected EDOS proposal is denoted by $v_6^\times$.}
+\label{fig:dynamics}
+\end{figure*}
+
+\subsection{Sensitivity, Robustness, and Transfer}
+
+\paragraph{Development-set size.}
+On SMS, Yelp, AGNews, and IMDb, we use nested stratified subsets of 50, 100, and 200 development examples, together with the full development split. Under a four-attempt budget, Vote + LR reaches mean Macro-F1 scores of 85.35, 86.27, 87.00, and 89.90. The progression is monotonic on SMS, Yelp, and AGNews. IMDb is nonmonotonic in this draw. Figure~\ref{fig:sensitivity} compares both aggregators. Appendix~\ref{app:sensitivity} reports per-task results.
+
+\paragraph{Input perturbations.}
+We test spelling changes, inserted symbols, unrelated prefix text, and tail truncation, following the broader practice of behavioral and perturbation-based NLP evaluation \citep{ribeiro2020checklist,wang2021textflint,pruthi2019misspellings,sorin2025perturbations,jia2017adversarial}. On full test sets with 20\% of examples selected for perturbation, the average Macro-F1 changes for pure rules are $-0.57$, $-0.34$, $-0.41$, and $-3.71$ points, respectively. On the perturbed examples alone, tail truncation reduces Macro-F1 by 22.02 points for pure rules, 6.90 for Vote + LR, and 10.37 for Vote + BERT. Under prefix distraction on those examples, the losses are 3.27, 4.72, and 5.39 points, respectively. For spelling, symbols, and prefixes, the share of perturbed examples whose rules change from a correct label to a wrong non-abstaining label stays at or below 0.07\%. Appendix~\ref{app:robust} provides the full-test comparison with baselines and the perturbed-subset breakdown.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth,height=4.5cm,
+  xlabel={Labeled development examples},ylabel={Macro-F1 (\%)},
+  symbolic x coords={50,100,200,Full},xtick=data,
+  ymin=84,ymax=91,ytick={84,86,88,90},
+  ymajorgrids=true,grid style={black!15},
+  tick label style={font=\small},label style={font=\small},
+  legend style={font=\small,draw=none,at={(0.02,0.98)},anchor=north west}
+]
+\addplot+[mark=*,thick,blue!65!black] coordinates {(50,85.35) (100,86.27) (200,87.00) (Full,89.90)};
+\addlegendentry{Vote + LR}
+\addplot+[mark=square*,thick,dashed,red!65!black] coordinates {(50,85.08) (100,86.46) (200,86.16) (Full,88.83)};
+\addlegendentry{Snorkel + LR}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth,height=4.5cm,
+  ylabel={Macro-F1 change (points)},
+  ybar,bar width=6pt,enlarge x limits=0.14,
+  symbolic x coords={Spelling,Symbols,Prefix,Truncation},xtick=data,
+  ymin=-24,ymax=0,ytick={-24,-18,-12,-6,0},
+  ymajorgrids=true,grid style={black!15},
+  tick label style={font=\small},label style={font=\small},
+  legend style={font=\small,draw=none,at={(0.02,0.04)},anchor=south west}
+]
+\addplot+[draw=blue!70!black,fill=blue!38] coordinates {(Spelling,-3.04) (Symbols,-1.90) (Prefix,-3.27) (Truncation,-22.02)};
+\addlegendentry{Rules (Vote)}
+\addplot+[draw=red!65!black,fill=red!55] coordinates {(Spelling,-0.74) (Symbols,-0.09) (Prefix,-4.72) (Truncation,-6.90)};
+\addlegendentry{Vote + LR}
+\addplot+[draw=black!75,fill=black!65] coordinates {(Spelling,-0.30) (Symbols,-0.41) (Prefix,-5.39) (Truncation,-10.37)};
+\addlegendentry{Vote + BERT}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Left, mean downstream Macro-F1 on four tasks under a four-attempt budget, by development-set size. Right, mean changes across seven tasks on the perturbed subset at the 20\% perturbation level.}
+\label{fig:sensitivity}
+\end{figure*}
+
+\paragraph{Cross-source script transfer.}
+We freeze the SMS and YouTube rule sets and apply each to unlabeled training text from the other source. LR is trained on the resulting weak labels in the target source. Under simple voting, the YouTube script covers 11.40\% of the SMS test split, with 94.74 covered accuracy and 78.11 downstream Macro-F1. The SMS script covers 52.80\% of YouTube test examples, with 58.33 covered accuracy and 39.08 downstream Macro-F1. The target-source scripts achieve 96.37 and 93.09 Macro-F1, respectively. These two directions show that higher coverage is compatible with weaker target-source supervision when the matching rules are less precise. Table~\ref{tab:transfer_main} summarizes the simple-vote results. Appendix~\ref{app:transfer} reports both aggregators and the rule-level diagnostics.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Script and target & LF Cov. & Cov. Acc. & LR F1 \\
+\midrule
+SMS $\rightarrow$ YouTube & 52.80 & 58.33 & 39.08 \\
+YouTube baseline & 75.60 & 97.33 & 93.09 \\
+\addlinespace
+YouTube $\rightarrow$ SMS & 11.40 & 94.74 & 78.11 \\
+SMS baseline & 83.20 & 98.55 & 96.37 \\
+\bottomrule
+\end{tabular}
+\caption{Cross-source transfer with simple voting. Baselines use scripts optimized on the target source. All scores are percentages.}
+\label{tab:transfer_main}
+\end{table}
+
+\section{Conclusion}
+
+ResCo-LF iteratively improves executable labeling functions by directing generation toward coverage gaps, directing repair toward problematic rules, and evaluating edit combinations on aggregate votes. Across seven tasks, the strongest configuration reaches 88.51 average Macro-F1 using BERT trained on majority-vote weak labels. The input perturbation and transfer experiments show where frozen rule sets lose coverage or precision, even when they perform well on the original task.
+
+\section*{Limitations}
+
+All tasks use English text, and script transfer is evaluated only between two spam detection datasets. The method starts from an initial LF set and depends on a labeled development set for diagnosis and update acceptance. The same development set is queried across rounds, so stability across its subsets is an internal selection criterion. The ablations and nested development-set experiments do not estimate run-to-run uncertainty. The downstream baseline comparisons combine changes to LF generation, aggregation, and classifier representation. Finally, the timing comparison reports development and inference measurements with different scopes. Tail truncation can remove evidence a rule or classifier relies on.
+
+\bibliography{references}
+
+\appendix
+\setcounter{dbltopnumber}{4}
+\section{Implementation Details}
+\label{app:method}
+
+\paragraph{Residual representations.}
+We use word 1--2 grams for English and character 2--4 grams for Chinese. Clustering uses mini-batch $k$-means with up to three clusters and three examples per cluster for development residuals in binary tasks. Multiclass development residuals and unlabeled residuals use up to two clusters and two examples per cluster. The number of clusters decreases for small groups. Selection uses the original text. For long examples, feedback retains the beginning, end, and middle spans near salient terms or discourse markers. The Wilson bound uses $z=1.28$ for a one-sided 90\% interval. Candidate terms must meet development precision and unlabeled support thresholds.
+
+\paragraph{Repair diagnosis.}
+Removal gains receive first priority in the rule risk score. Development-set errors, low individual precision, and unlabeled vote conflicts also contribute. At most three rules enter repair feedback. Each is paired with up to four development errors and three unlabeled conflicts. Candidate Python functions accept a text string and return a class index or \abstain. The prompt asks for reusable conditions rather than matching the supplied example verbatim.
+
+\paragraph{Subset selection and fallback.}
+We take $F=\max(2,\min(F_{\max},\min_k M_k))$ using a fixed seed and stratified allocation. When $\min_k M_k \ge 2$, each subset contains examples of every class. The forward search requires $\Delta S>10^{-6}$ and $\Delta Q\ge -10^{-6}$. A backward trial is allowed if it preserves exact $Q$ and decreases $S$ by at most $10^{-7}$. A deletion must leave at least three LFs. If the forward step selects nothing from a valid candidate pool, the highest-scoring feasible single edit is passed to acceptance, with $\Delta Q$ breaking score ties. If a proposed set gives little improvement, one promising unselected addition or modification with some local false positives may be returned to the agent for a targeted revision and screened again.
+
+\paragraph{Aggregation.}
+Simple vote uses the fraction of non-abstaining votes assigned to each class. Snorkel is fit on the unlabeled training vote matrix using class proportions from the development labels. The TF-IDF LR and BERT models train on non-abstaining weak labels. Development labels are used to choose model hyperparameters or checkpoints.
+
+\begin{table}[t]
+\centering
+\begin{tabularx}{\columnwidth}{@{}lXr@{}}
+\toprule
+Parameter & Meaning & Value \\
+\midrule
+$B$ & Maximum number of edits per round & 5 \\
+$\alpha$ & Penalty for a wrong label & 1 \\
+$\tau_u$ & Priority-class utility threshold & 0.75 \\
+$z$ & Wilson bound parameter & 1.28 \\
+$K_{\mathrm{bad}}$ & Maximum number of targeted rules & 3 \\
+$F_{\max}$ & Maximum development subsets & 5 \\
+$\beta$ & Stability penalty weight & 0.25 \\
+$\gamma$ & Conflict penalty weight & 0.05 \\
+$\epsilon$ & Acceptance threshold & 0.01 \\
+$P$ & Consecutive rejection limit & 2 \\
+\bottomrule
+\end{tabularx}
+\caption{Default optimization parameters.}
+\label{tab:defaults}
+\end{table}
+
+\section{Run Configuration and Single-Agent Comparison}
+\label{app:single}
+
+\subsection{Run Configuration}
+In the order SMS, YouTube, IMDb, Yelp, AGNews, EDOS, and YCS, the manual initial scripts contain 6, 6, 6, 6, 8, 9, and 6 LFs. The full runs attempted 7, 4, 4, 6, 6, 9, and 6 rounds, respectively. The retained versions are $v_8$, $v_5$, $v_4$, $v_7$, $v_7$, $v_{10}$, and $v_7$, with 34, 20, 19, 33, 36, 33, and 27 rules, respectively. Under four attempts the retained versions are $v_5$, $v_5$, $v_4$, $v_5$, $v_5$, $v_5$, and $v_5$.
+
+LR uses word 1--2 gram TF-IDF with sublinear term frequency and a 100,000-term vocabulary cap. It uses \texttt{liblinear} for binary tasks, \texttt{lbfgs} for multiclass tasks, 2,000 maximum iterations, and seed 42. We select $C\in\{0.1,1,10\}$ using positive-class F1 on binary development data and Macro-F1 on multiclass development data.
+
+BERT uses full fine-tuning of \texttt{bert-base-cased} for three epochs with AdamW, a learning rate of $2\times10^{-5}$, weight decay 0.01, a linear warmup ratio of 0.1, and seed 42. Checkpoint selection uses the same development metrics as LR. The maximum sequence length is 128 for SMS, YouTube, AGNews, and EDOS, 256 for IMDb and Yelp, and 512 with head-and-tail truncation for YCS.
+
+\subsection{Monolithic Single-Agent Comparison}
+This auxiliary comparison combines three changes. A single agent receives the complete current script and up to 30 randomly sampled examples in each feedback group. It returns up to five edits of one type in a single call. The batch uses the same acceptance threshold as ResCo-LF. Both methods start from the same manual LFs and run at most four attempts. Table~\ref{tab:single} reports the results. The monolithic agent has higher weak-label F1 and LF coverage, while ResCo-LF has higher mean downstream F1 and accuracy and uses fewer tokens. The Joint Agent experiment in Section~\ref{sec:experiments} instead changes only the agent structure under its fixed budget.
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}p{1.85cm}p{2.35cm}*{7}{r}X@{}}
+\toprule
+\textbf{Metric} & \textbf{Method} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Mean} \\
+\midrule
+\textbf{LR Macro-F1} & \textbf{ResCo-LF (4 attempts)} & 96.37 & \textbf{93.09} & \textbf{86.31} & \textbf{91.47} & \textbf{85.44} & \textbf{64.41} & 95.18 & \textbf{87.47} \\
+ & Monolithic agent & \textbf{97.77} & 89.33 & 81.72 & 91.12 & 84.53 & 62.68 & \textbf{97.13} & 86.32 (-1.14 pp) \\
+\addlinespace[2pt]
+\textbf{LR Accuracy} & \textbf{ResCo-LF (4 attempts)} & 98.40 & \textbf{93.20} & \textbf{86.32} & \textbf{91.55} & \textbf{85.38} & \textbf{74.75} & 95.31 & \textbf{89.27} \\
+ & Monolithic agent & \textbf{99.00} & 89.60 & 82.04 & 91.21 & 84.49 & 69.17 & \textbf{97.18} & 87.53 (-1.74 pp) \\
+\addlinespace[2pt]
+\textbf{LF Coverage} & ResCo-LF (4 attempts) & 73.00 & 75.60 & \textbf{75.52} & 69.58 & 49.47 & \textbf{25.00} & 70.74 & 62.70 \\
+ & Monolithic agent & \textbf{92.60} & \textbf{92.40} & 39.52 & \textbf{86.16} & \textbf{80.26} & 12.03 & \textbf{85.29} & 69.75 (+7.05 pp) \\
+\addlinespace[2pt]
+\textbf{Weak Full F1} & ResCo-LF (4 attempts) & 84.60 & 82.88 & \textbf{71.75} & 71.74 & 57.38 & \textbf{28.23} & 77.19 & 67.68 \\
+ & Monolithic agent & \textbf{93.88} & \textbf{90.33} & 47.29 & \textbf{79.84} & \textbf{71.88} & 23.95 & \textbf{87.14} & 70.62 (+2.94 pp) \\
+\addlinespace[2pt]
+\textbf{Accepted Rounds} & \textbf{ResCo-LF (4 attempts)} & \textbf{4} & \textbf{4} & 3 & \textbf{4} & \textbf{4} & \textbf{4} & \textbf{4} & \textbf{3.86} \\
+ & Monolithic agent & \textbf{4} & 3 & \textbf{4} & 3 & 3 & 3 & 3 & 3.29 \\
+\addlinespace[2pt]
+\textbf{Total Tokens} & \textbf{ResCo-LF (4 attempts)} & \textbf{64.3k} & \textbf{69.8k} & \textbf{135.6k} & \textbf{104.4k} & \textbf{125.7k} & \textbf{114.1k} & \textbf{108.6k} & \textbf{103.2k} \\
+ & Monolithic agent & 144.8k & 153.9k & 301.8k & 267.6k & 208.8k & 174.4k & 387.4k & 234.1k (+126.9\%) \\
+\addlinespace[2pt]
+\textbf{Total Runtime (s)} & \textbf{ResCo-LF (4 attempts)} & \textbf{263.7} & \textbf{251.5} & 1,626.1 & \textbf{813.3} & \textbf{578.0} & \textbf{331.4} & \textbf{241.9} & \textbf{586.6} \\
+ & Monolithic agent & 575.5 & 622.4 & \textbf{804.2} & 862.1 & 1,064.1 & 779.0 & 830.9 & 791.2 (+34.9\%) \\
+\bottomrule
+\end{tabularx}
+\caption{Auxiliary monolithic-agent comparison. The final column reports the mean, with the change from ResCo-LF where available.}
+\label{tab:single}
+\end{table*}
+
+\section{Additional Main Results}
+\label{app:main}
+Tables~\ref{tab:acc} and~\ref{tab:weak_detail} give per-task accuracy for the downstream systems and coverage and accuracy for the rule systems.
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Y*{8}{r}@{}}
+\toprule
+\textbf{Method} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Mean Acc.} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Direct LLM inference (reference)}} \\
+DeepSeek 0-shot & 96.40 & 91.60 & 94.44 & 98.50 & 88.14 & 70.43 & 98.28 & 91.11 \\
+DeepSeek 3-shot & 98.00 & 88.40 & 94.16 & 98.58 & 87.73 & 68.13 & 97.65 & 90.38 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Weak-supervision baselines}} \\
+Fixed LFs + MeTaL + BERT/LR & 93.60 & 87.60 & 76.55 & 84.08 & 83.51 & 73.43 & 94.84 & 84.80 \\
+DataSculpt Base & 96.60 & 77.92 & 79.30 & 84.98 & 75.30 & 73.10 & 88.11 & 82.19 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{ResCo-LF variants}} \\
+Snorkel + LR & 97.80 & 91.60 & 85.32 & 86.45 & 84.97 & 62.55 & \textbf{97.34} & 86.58 \\
+Vote + LR & 98.40 & 93.20 & \textbf{86.32} & \textbf{91.18} & 85.37 & 79.35 & 96.71 & \textbf{90.08} \\
+Snorkel + BERT & \textbf{99.00} & \textbf{95.60} & 83.16 & 87.97 & \textbf{85.83} & 59.27 & \textbf{97.34} & 86.88 \\
+Vote + BERT & 98.80 & 95.20 & 83.80 & 89.39 & 85.64 & \textbf{79.72} & 95.93 & 89.78 \\
+\bottomrule
+\end{tabularx}
+\caption{Full-test downstream accuracy (\%). Direct LLM inference is a reference.}
+\label{tab:acc}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}Y*{8}{r}@{}}
+\toprule
+\textbf{Method} & \textbf{Metrics} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Mean} \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Fixed benchmark LFs (reference)}} \\
+Fixed LFs + Snorkel & \shortstack[l]{Output cov.\\Conflict rate} & \shortstack[r]{82.00\\6.40} & \shortstack[r]{73.20\\17.20} & \shortstack[r]{54.16\\5.72} & \shortstack[r]{70.13\\11.45} & \shortstack[r]{66.65\\7.90} & \shortstack[r]{20.13\\0.03} & \shortstack[r]{56.18\\6.26} & \shortstack[r]{60.35\\7.85} \\
+ & \shortstack[l]{Full F1\\Full Acc.} & \shortstack[r]{40.86\\68.40} & \shortstack[r]{63.91\\54.40} & \shortstack[r]{53.49\\43.04} & \shortstack[r]{63.90\\55.55} & \shortstack[r]{64.82\\54.33} & \shortstack[r]{14.62\\13.93} & \shortstack[r]{64.00\\50.39} & \shortstack[r]{52.23\\48.58} \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Optimization from the same initial LFs}} \\
+Initial LFs (v1) + Vote & \shortstack[l]{Output cov.\\Conflict rate} & \shortstack[r]{6.20\\0.00} & \shortstack[r]{30.40\\0.00} & \shortstack[r]{14.76\\0.28} & \shortstack[r]{20.87\\0.32} & \shortstack[r]{27.47\\0.77} & \shortstack[r]{1.75\\0.03} & \shortstack[r]{26.13\\0.00} & \shortstack[r]{18.23\\0.20} \\
+ & \shortstack[l]{Full F1\\Full Acc.} & \shortstack[r]{26.26\\6.00} & \shortstack[r]{42.86\\28.00} & \shortstack[r]{22.72\\13.04} & \shortstack[r]{30.51\\19.03} & \shortstack[r]{36.61\\23.67} & \shortstack[r]{4.61\\1.47} & \shortstack[r]{37.87\\24.10} & \shortstack[r]{28.78\\16.47} \\
+ & Covered accuracy & 96.77 & 92.11 & 88.35 & 91.17 & 86.17 & 84.29 & 92.22 & 90.15 \\
+RuleCleaner + Snorkel & \shortstack[l]{Output cov.\\Conflict rate} & \shortstack[r]{98.60\\46.80} & \shortstack[r]{82.80\\57.60} & \shortstack[r]{100.00\\93.28} & \shortstack[r]{99.95\\66.13} & \shortstack[r]{100.00\\98.08} & \shortstack[r]{99.55\\76.33} & \shortstack[r]{100.00\\64.95} & \shortstack[r]{97.27\\71.88} \\
+ & \shortstack[l]{Full F1\\Full Acc.} & \shortstack[r]{71.59\\80.40} & \shortstack[r]{56.30\\51.60} & \shortstack[r]{55.26\\55.28} & \shortstack[r]{55.07\\55.11} & \shortstack[r]{34.69\\35.28} & \shortstack[r]{\textbf{55.11}\\\textbf{59.18}} & \shortstack[r]{\textbf{86.21}\\\textbf{86.23}} & \shortstack[r]{59.18\\60.44} \\
+ResCo-LF + Snorkel & \shortstack[l]{Output cov.\\Conflict rate} & \shortstack[r]{83.20\\1.20} & \shortstack[r]{75.60\\0.80} & \shortstack[r]{75.52\\10.04} & \shortstack[r]{76.39\\10.34} & \shortstack[r]{54.73\\4.98} & \shortstack[r]{46.42\\0.78} & \shortstack[r]{72.93\\2.35} & \shortstack[r]{69.26\\4.36} \\
+ & \shortstack[l]{Full F1\\Full Acc.} & \shortstack[r]{87.52\\81.40} & \shortstack[r]{78.06\\69.20} & \shortstack[r]{\textbf{72.32}\\\textbf{63.68}} & \shortstack[r]{73.01\\65.47} & \shortstack[r]{\textbf{62.15}\\\textbf{48.20}} & \shortstack[r]{44.62\\35.73} & \shortstack[r]{82.04\\70.58} & \shortstack[r]{71.39\\62.04} \\
+ & Covered accuracy & 97.84 & 91.53 & 84.32 & 85.70 & 88.06 & 76.95 & 96.78 & 88.74 \\
+ResCo-LF + Vote & \shortstack[l]{Output cov.\\Conflict rate} & \shortstack[r]{83.00\\1.20} & \shortstack[r]{74.80\\0.80} & \shortstack[r]{71.16\\10.04} & \shortstack[r]{72.97\\10.34} & \shortstack[r]{52.45\\4.98} & \shortstack[r]{45.85\\0.78} & \shortstack[r]{71.36\\2.35} & \shortstack[r]{67.37\\4.36} \\
+ & \shortstack[l]{Full F1\\Full Acc.} & \shortstack[r]{\textbf{88.64}\\\textbf{81.80}} & \shortstack[r]{\textbf{82.88}\\\textbf{72.80}} & \shortstack[r]{71.75\\61.52} & \shortstack[r]{\textbf{75.65}\\\textbf{66.21}} & \shortstack[r]{62.00\\47.34} & \shortstack[r]{48.53\\40.73} & \shortstack[r]{81.10\\69.17} & \shortstack[r]{\textbf{72.94}\\\textbf{62.80}} \\
+ & Covered accuracy & 98.55 & 97.33 & 86.45 & 90.73 & 90.26 & 88.82 & 96.93 & \textbf{92.72} \\
+\bottomrule
+\end{tabularx}
+\caption{Detailed weak-label evaluation (\%). For stacked cells, the top and bottom entries correspond to the two listed metrics.}
+\label{tab:weak_detail}
+\end{table*}
+
+\section{Timing and Token Use}
+\label{app:cost}
+
+Table~\ref{tab:cost} reports effective rule-development effort for ResCo-LF, including the initial evaluation and completed attempts rejected by the acceptance criterion. The measurements exclude transient network retry waits and repeated initialization checks when a run resumes. The direct-inference entries cover the test sets only. The 3-shot average time excludes AGNews because that time is unavailable.
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Yl*{7}{r}r@{}}
+\toprule
+\textbf{Method} & \textbf{Metric} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Total / Mean} \\
+\midrule
+Fixed LFs + Snorkel & Time (s) & 1.7 & 2.1 & 3.1 & 3.3 & 83.9 & 7.0 & 1.5 & 102.5 / 14.6 \\
+RuleCleaner + Snorkel & Time (s) & 7.8 & 23.5 & 28.0 & 26.1 & 186.5 & 67.0 & 78.7 & 417.6 / 59.7 \\
+Fixed LFs + MeTaL + BERT/LR & Time (s) & 14.2 & 7.8 & 147.4 & 261.8 & 1,308.8 & 170.6 & 43.6 & 1,954.0 / 279.1 \\
+DataSculpt Base & Time (s) & 189.7 & 159.5 & 734.1 & 1,232.6 & 2,141.3 & 227.8 & 220.3 & 4,905.3 / 700.8 \\
+ & Tokens & 89.3k & 70.5k & 175.8k & 237.0k & 140.5k & 69.2k & 94.8k & 877.1k / 125.3k \\
+DeepSeek 0-shot (test) & Time (s) & 253.9 & 118.7 & 1,010.6 & 1,668.3 & 5,563.4 & 1,681.6 & 366.6 & 10,663.1 / 1,523.3 \\
+ & Tokens & 37.4k & 21.9k & 773.4k & 826.6k & 1,297.4k & 489.3k & 372.3k & 3,818.2k / 545.5k \\
+DeepSeek 3-shot (test) & Time (s) & 204.0 & 103.8 & 1,452.0 & 1,661.8 & --- & 1,993.8 & 469.9 & 5,885.4 / 980.9\textsuperscript{\dag} \\
+ & Tokens & 91.7k & 38.6k & 2,628.8k & 2,201.2k & 2,941.6k & 909.3k & 1,773.6k & 10,584.9k / 1,512.1k \\
+\textbf{ResCo-LF (4-round)} & Time (s) & 263.7 & 251.5 & 1,626.1 & 813.3 & 578.0 & 331.4 & 241.9 & 4,105.9 / 586.6 \\
+ & Tokens & 64.3k & 69.8k & 135.6k & 104.4k & 125.7k & 114.1k & 108.6k & 722.4k / 103.2k \\
+\textbf{ResCo-LF (Full)} & Time (s) & 482.2 & 251.5 & 1,626.1 & 1,310.4 & 885.2 & 1,036.9 & 437.8 & 6,030.0 / 861.4 \\
+ & Tokens & 115.2k & 69.8k & 135.6k & 186.9k & 185.3k & 334.0k & 163.2k & 1,190.0k / 170.0k \\
+\bottomrule
+\end{tabularx}
+\caption{Effective time in seconds and token use by task. \textsuperscript{\dag} excludes AGNews from the time total and mean.}
+\label{tab:cost}
+\end{table*}
+
+\section{Ablation Details and Example Edits}
+\label{app:ablation}
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}p{2.25cm}X*{8}{r}@{}}
+\toprule
+\textbf{Metric} & \textbf{Variant} & \textbf{SMS} & \textbf{YouTube} & \textbf{IMDb} & \textbf{Yelp} & \textbf{AGNews} & \textbf{EDOS} & \textbf{YCS} & \textbf{Mean} \\
+\midrule
+\textbf{LR Accuracy} & \textbf{ResCo-LF (4 attempts)} & 98.40 & 93.20 & \textbf{86.32} & \textbf{91.55} & \textbf{85.38} & 74.75 & 95.31 & \textbf{89.27} \\
+ & Joint Agent & 98.20 & 92.40 & 84.16 & 85.18 & 84.03 & \textbf{80.33} & \textbf{97.34} & 88.80 \\
+ & No Residual Guidance & 98.40 & \textbf{94.00} & 85.12 & 89.11 & 84.44 & 58.23 & 94.52 & 86.26 \\
+ & No Set-Level Selection & \textbf{99.00} & 92.00 & 84.72 & 87.39 & 84.71 & 76.78 & 96.09 & 88.67 \\
+\addlinespace[2pt]
+\textbf{LF Coverage} & \textbf{ResCo-LF (4 attempts)} & 73.00 & \textbf{75.60} & \textbf{75.52} & \textbf{69.58} & 49.47 & 25.00 & 70.74 & 62.70 \\
+ & Joint Agent & 58.80 & 75.20 & 52.60 & 66.79 & \textbf{60.72} & \textbf{57.27} & 74.18 & \textbf{63.65} \\
+ & No Residual Guidance & 77.60 & 72.00 & 49.72 & 69.34 & 60.33 & 17.22 & \textbf{85.76} & 61.71 \\
+ & No Set-Level Selection & \textbf{81.20} & 61.20 & 57.36 & 61.87 & 48.65 & 28.73 & 61.19 & 57.17 \\
+\addlinespace[2pt]
+\textbf{Weak Full F1} & \textbf{ResCo-LF (4 attempts)} & 84.60 & 82.88 & \textbf{71.75} & \textbf{71.74} & 57.38 & 28.23 & 77.19 & 67.68 \\
+ & Joint Agent & 77.85 & \textbf{83.03} & 60.04 & 68.18 & \textbf{64.83} & \textbf{51.27} & 80.39 & \textbf{69.37} \\
+ & No Residual Guidance & 88.21 & 82.00 & 58.03 & 70.71 & 64.72 & 29.33 & \textbf{86.65} & 68.52 \\
+ & No Set-Level Selection & \textbf{89.97} & 71.68 & 63.63 & 68.25 & 58.19 & 35.30 & 72.19 & 65.60 \\
+\addlinespace[2pt]
+\textbf{Accepted Rounds} & \textbf{ResCo-LF (4 attempts)} & 4 & 4 & 3 & 4 & 4 & 4 & 4 & \textbf{3.86} \\
+ & Joint Agent & 4 & 4 & 4 & 3 & 4 & 4 & 4 & \textbf{3.86} \\
+ & No Residual Guidance & 3 & 4 & 3 & 4 & 4 & 3 & 4 & 3.57 \\
+ & No Set-Level Selection & 4 & 3 & 4 & 3 & 4 & 4 & 4 & 3.71 \\
+\addlinespace[2pt]
+\textbf{Total Tokens} & \textbf{ResCo-LF (4 attempts)} & 64.3k & 69.8k & 135.6k & \textbf{104.4k} & 125.7k & 114.1k & 108.6k & 103.2k \\
+ & Joint Agent & 67.0k & 59.6k & 128.7k & 128.6k & 152.6k & \textbf{91.7k} & 140.8k & 109.9k \\
+ & No Residual Guidance & 60.9k & 62.6k & \textbf{122.3k} & 133.5k & \textbf{113.0k} & 106.9k & 105.3k & \textbf{100.6k} \\
+ & No Set-Level Selection & \textbf{54.1k} & \textbf{49.2k} & 141.4k & 158.5k & 124.8k & 122.7k & \textbf{104.1k} & 107.8k \\
+\addlinespace[2pt]
+\textbf{Total Runtime (s)} & \textbf{ResCo-LF (4 attempts)} & 263.7 & 251.5 & 1,626.1 & 813.3 & \textbf{578.0} & 331.4 & 241.9 & 586.6 \\
+ & Joint Agent & 173.3 & 157.4 & 1,156.3 & 664.2 & 609.6 & 274.3 & 405.4 & 491.5 \\
+ & No Residual Guidance & 217.5 & 181.1 & \textbf{689.9} & 694.8 & 968.4 & \textbf{271.3} & \textbf{235.4} & \textbf{465.5} \\
+ & No Set-Level Selection & \textbf{137.4} & \textbf{127.5} & 1,207.9 & \textbf{662.3} & 794.7 & 299.3 & 256.6 & 498.0 \\
+\bottomrule
+\end{tabularx}
+\caption{Per-task ablations with four attempts. Accuracy, LF coverage, and weak-label F1 are percentages.}
+\label{tab:ablation_detail}
+\end{table*}
+
+For YouTube spam detection, the refinement agent revised the \texttt{lf\_video\_opinion} rule between $v_2$ and $v_3$. The initial LF recognized evaluative words and music or video terms and returned a normal-comment label. The revision kept that criterion and added abstention guards for phrases such as \texttt{sub me} and requests to like, share, or comment on the post. In the same round, the generation agent added \texttt{lf\_nostalgia\_time\_reflection\_ham}. It uses time or nostalgia terms together with music or media terms, excluding promotional phrases and links, to expand coverage to comments reflecting on when a song or video was released.
+
+\paragraph{Rule code.}
+\begin{lstlisting}
+# Before (v2): lf_video_opinion
+def lf_video_opinion(text):
+    import re
+    text = text.lower()
+    if re.search(r"https?://|www\.|\b(?:subscribe|check\s+out|my\s+channel|follow\s+me|earn|prize)\b", text):
+        return ABSTAIN
+    opinion = r"\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\b"
+    subject = r"\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\b"
+    if re.search(opinion, text) and re.search(subject, text):
+        return HAM
+    return ABSTAIN
+
+# After (v3): added generic sub-for-sub & engagement-bait guards
+def lf_video_opinion(text):
+    import re
+    text = text.lower()
+    if re.search(r"https?://|www\.|\b(?:subscribe|sub\s+me|check\s+out|my\s+channel|follow\s+me|earn|prize)\b", text):
+        return ABSTAIN
+    if re.search(r"\b(?:like|share|comment)\s+(?:this|my|the)\s+comment\b|\bcomment\s+(?:if|below|down)\b", text):
+        return ABSTAIN
+    opinion = r"\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\b"
+    subject = r"\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\b"
+    if re.search(opinion, text) and re.search(subject, text):
+        return HAM
+    return ABSTAIN
+\end{lstlisting}
+
+\begin{lstlisting}
+# Added in v3 by Generation Agent
+def lf_nostalgia_time_reflection_ham(text):
+    import re
+    t = text.lower()
+    if re.search(r'(https?://|www\.|\b(?:subscribe|follow|check out|channel|page|promo|link|free|money|giveaway|support my)\b)', t):
+        return -1
+    time_terms = re.findall(r'\b(?:years?|year|ago|old|remember|memories|memory|nostalgia|nostalgic|childhood|time flies|back in|when i was|felt old|realized|realise|soon|already|decade)\b', t)
+    media_terms = re.findall(r'\b(?:song|music|video|track|album|heard|listen|listening|voice|performance|dance|lyrics)\b', t)
+    if len(time_terms) >= 1 and len(media_terms) >= 1:
+        return 0
+    if len(time_terms) >= 2 and len(re.findall(r'\w+', t)) <= 10:
+        return 0
+    return -1
+\end{lstlisting}
+
+\section{Development-Set Sensitivity}
+\label{app:sensitivity}
+Table~\ref{tab:sensitivity} reports accuracy, coverage, and accepted rounds for each development-set size.
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}X*{5}{r}@{}}
+\toprule
+\textbf{Dev size} & \textbf{Metric} & \textbf{SMS} & \textbf{Yelp} & \textbf{AGNews} & \textbf{IMDb} & \textbf{Mean} \\
+\midrule
+\textbf{dev50} & LF cov. / covered acc. & 75.40 / 96.77 & 67.89 / 89.84 & 49.72 / 86.96 & 70.28 / 84.23 & 65.82 / 89.45 \\
+ & Accepted rounds & 4 & 3 & 4 & 4 & 3.75 \\
+ & Vote + LR (F1 / Acc.) & 90.67 / 96.20 & 84.01 / 84.55 & 81.32 / 81.55 & 85.40 / 85.40 & 85.35 / 86.93 \\
+ & Snorkel + LR (F1 / Acc.) & 88.35 / 95.40 & 86.23 / 86.61 & 80.50 / 80.67 & 85.23 / 85.24 & 85.08 / 86.98 \\
+\addlinespace[2pt]
+\textbf{dev100} & LF cov. / covered acc. & 65.80 / 98.47 & 73.47 / 89.62 & 54.49 / 89.34 & 63.40 / 86.99 & 64.29 / 91.11 \\
+ & Accepted rounds & 4 & 4 & 4 & 3 & 3.75 \\
+ & Vote + LR (F1 / Acc.) & 92.31 / 96.80 & 88.21 / 88.42 & 81.97 / 82.27 & 82.58 / 82.88 & 86.27 / 87.59 \\
+ & Snorkel + LR (F1 / Acc.) & 91.22 / 96.40 & 90.00 / 90.16 & 82.88 / 83.14 & 81.72 / 82.04 & 86.46 / 87.94 \\
+\addlinespace[2pt]
+\textbf{dev200} & LF cov. / covered acc. & 65.20 / 98.12 & 74.26 / 91.81 & 44.35 / 89.01 & 73.36 / 84.68 & 64.29 / 90.91 \\
+ & Accepted rounds & 4 & 4 & 4 & 4 & 4.00 \\
+ & Vote + LR (F1 / Acc.) & 93.56 / 97.20 & 90.47 / 90.58 & 83.99 / 83.92 & 79.98 / 80.52 & 87.00 / 88.06 \\
+ & Snorkel + LR (F1 / Acc.) & 91.35 / 96.40 & 91.73 / 91.79 & 80.59 / 80.88 & 80.97 / 81.36 & 86.16 / 87.61 \\
+\addlinespace[2pt]
+\textbf{Full development set} & LF cov. / covered acc. & 73.00 / 98.63 & 69.58 / 90.82 & 49.47 / 89.56 & 75.52 / 86.45 & 66.89 / 91.36 \\
+ & Accepted rounds & 4 & 4 & 4 & 3 & 3.75 \\
+ & Vote + LR (F1 / Acc.) & 96.37 / 98.40 & 91.47 / 91.55 & 85.44 / 85.38 & 86.31 / 86.32 & \textbf{89.90 / 90.41} \\
+ & Snorkel + LR (F1 / Acc.) & 96.37 / 98.40 & 88.51 / 88.71 & 85.17 / 85.08 & 85.26 / 85.32 & 88.83 / 89.38 \\
+\bottomrule
+\end{tabularx}
+\caption{Four-attempt development-set sensitivity. Accuracy, coverage, and Macro-F1 are percentages.}
+\label{tab:sensitivity}
+\end{table*}
+
+\section{Robustness Details}
+\label{app:robust}
+
+A perturbation level of 10\% or 20\% denotes the proportion of test examples selected for perturbation. Full-test changes are relative to the clean full test set. Perturbed-subset changes compare the clean and perturbed predictions on the same selected examples. Flip rate is the proportion of perturbed examples whose predictions change. The output-to-abstention rate counts a prediction with a class on clean text and no class after perturbation. Correct-to-wrong counts originally correct labels that become wrong non-abstaining labels. Both rates use all perturbed examples as the denominator.
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Spelling} & \textbf{Symbols} & \textbf{Prefix distractor} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Direct LLM inference (reference)}} \\
+DeepSeek 0-shot & +0.54 / +1.01 & +1.07 / +0.33 & -0.59 / +0.16 \\
+DeepSeek 3-shot & +1.46 / +0.28 & +0.34 / +0.34 & +0.25 / +0.70 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Weak-supervision and rule repair baselines}} \\
+Fixed LFs + Snorkel & -0.79 / -0.86 & 0.00 / 0.00 & +4.01 / +3.65 \\
+RuleCleaner + Snorkel & -1.14 / -0.83 & 0.00 / 0.00 & -1.71 / -2.89 \\
+Fixed LFs + MeTaL + BERT/LR & -0.67 / -0.40 & -0.19 / -0.05 & -4.84 / -3.72 \\
+DataSculpt Base & +0.94 / +0.24 & +0.83 / +0.81 & -2.62 / -4.30 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{ResCo-LF variants}} \\
+\textbf{ResCo-LF Rules (Vote)} & -0.32 / -0.57 & -0.28 / -0.34 & \textbf{-0.34 / -0.41} \\
+\textbf{ResCo-LF + LR (Vote)} & -0.05 / -0.15 & \textbf{+0.01 / -0.02} & -0.50 / -0.89 \\
+\textbf{ResCo-LF + BERT (Vote)} & \textbf{-0.03 / -0.06} & -0.05 / -0.08 & -0.84 / -1.17 \\
+\bottomrule
+\end{tabularx}
+\caption{Macro-F1 changes in points on the full test sets for 10\% / 20\% perturbation.}
+\label{tab:robust_compare}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Yl*{5}{r}@{}}
+\toprule
+\textbf{Condition} & \textbf{Level} & \textbf{Rules F1} & \textbf{+ LR F1} & \textbf{+ BERT F1} & \textbf{Rules Cov.} & \textbf{Rules Cov. Acc.} \\
+\midrule
+Clean & --- & 72.94 & 87.41 & 88.51 & 67.37 & 92.73 \\
+Typo & 10\% & 72.62 (-0.32) & 87.37 (-0.05) & 88.49 (-0.03) & 67.02 & 92.61 \\
+ & 20\% & 72.37 (-0.57) & 87.26 (-0.15) & 88.45 (-0.06) & 66.64 & 92.63 \\
+Symbol & 10\% & 72.66 (-0.28) & 87.42 (+0.01) & 88.46 (-0.05) & 66.98 & 92.70 \\
+ & 20\% & 72.60 (-0.34) & 87.40 (-0.02) & 88.43 (-0.08) & 66.90 & 92.66 \\
+Distractor & 10\% & 72.60 (-0.34) & 86.91 (-0.50) & 87.68 (-0.84) & 66.75 & 92.72 \\
+ & 20\% & 72.53 (-0.41) & 86.52 (-0.89) & 87.34 (-1.17) & 66.60 & 92.74 \\
+Truncate & 10\% & 71.07 (-1.87) & 86.68 (-0.74) & 87.51 (-1.00) & 65.45 & 92.43 \\
+ & 20\% & 69.23 (-3.71) & 86.08 (-1.33) & 86.62 (-1.89) & 63.75 & 92.01 \\
+\bottomrule
+\end{tabularx}
+\caption{Macro-F1 and rule coverage metrics on whole test sets. Entries report 10\% / 20\% perturbation. F1 changes in parentheses are in points.}
+\label{tab:robust_full}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Y*{5}{r}@{}}
+\toprule
+\textbf{Perturbation} & \textbf{Rules} & \textbf{+ LR} & \textbf{+ BERT} & \textbf{Output to abstain} & \textbf{Correct to wrong} \\
+\midrule
+Typo & -3.04 / 5.44\% & -0.74 / 1.21\% & -0.30 / 1.67\% & 4.53\% & \textbf{0.01\%} \\
+Symbol & -1.90 / 3.64\% & -0.09 / 0.88\% & -0.41 / 1.03\% & 2.96\% & \textbf{0.07\%} \\
+Distractor & -3.27 / 9.24\% & -4.72 / 6.18\% & -5.39 / 8.32\% & 6.53\% & \textbf{0.03\%} \\
+Truncate & -22.02 / 34.21\% & -6.90 / 8.88\% & -10.37 / 13.66\% & 25.14\% & 1.59\% \\
+\bottomrule
+\end{tabularx}
+\caption{Robustness on the perturbed examples selected at the 20\% level. The three prediction columns give Macro-F1 change in points and flip rate.}
+\label{tab:robust_slice}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}lY*{5}{r}@{}}
+\toprule
+\textbf{Layer} & \textbf{Task} & \textbf{Clean} & \textbf{Spelling} & \textbf{Symbols} & \textbf{Prefix} & \textbf{Truncation} \\
+\midrule
+\textbf{Rules (Vote)} & SMS & 88.64 & 88.57 / 88.50 & 88.64 / 88.50 & 88.50 / 88.57 & 85.87 / 82.60 \\
+ & YouTube & 82.88 & 81.12 / 79.67 & 81.30 / 81.30 & 80.18 / 78.87 & 80.78 / 79.07 \\
+ & IMDb & 71.75 & 71.75 / 71.78 & 71.71 / 71.72 & 71.79 / 71.95 & 69.73 / 67.68 \\
+ & Yelp & 75.65 & 75.47 / 75.38 & 75.49 / 75.40 & 75.72 / 75.85 & 73.96 / 72.22 \\
+ & AGNews & 62.00 & 61.85 / 61.66 & 61.88 / 61.74 & 62.39 / 62.84 & 60.33 / 58.49 \\
+ & EDOS & 48.53 & 48.49 / 48.48 & 48.52 / 48.42 & 48.52 / 48.52 & 47.52 / 47.35 \\
+ & YCS & 81.10 & 81.10 / 81.10 & 81.10 / 81.10 & 81.10 / 81.10 & 79.29 / 77.18 \\
+\addlinespace[2pt]
+\textbf{+LR} & SMS & 96.37 & 96.37 / 96.37 & 96.37 / 96.37 & 96.37 / 96.37 & 95.40 / 94.40 \\
+ & YouTube & 93.09 & 93.09 / 92.69 & 93.09 / 93.09 & 91.85 / 91.43 & 92.68 / 92.27 \\
+ & IMDb & 86.31 & 86.35 / 86.27 & 86.27 / 86.23 & 86.31 / 86.31 & 85.51 / 84.90 \\
+ & Yelp & 91.09 & 90.99 / 90.93 & 91.12 / 91.09 & 90.60 / 90.44 & 90.61 / 89.69 \\
+ & AGNews & 85.41 & 85.39 / 85.30 & 85.37 / 85.34 & 84.38 / 83.42 & 84.79 / 84.36 \\
+ & EDOS & 62.98 & 62.73 / 62.64 & 63.09 / 63.00 & 62.23 / 61.19 & 61.76 / 61.28 \\
+ & YCS & 96.64 & 96.64 / 96.64 & 96.64 / 96.64 & 96.64 / 96.48 & 96.00 / 95.68 \\
+\addlinespace[2pt]
+\textbf{+BERT} & SMS & 97.31 & 97.31 / 97.31 & 97.31 / 97.31 & 94.04 / 92.90 & 95.89 / 93.89 \\
+ & YouTube & 95.15 & 94.74 / 94.74 & 94.74 / 94.74 & 92.36 / 91.16 & 93.51 / 91.45 \\
+ & IMDb & 83.80 & 83.88 / 83.80 & 83.92 / 83.92 & 83.72 / 83.92 & 83.20 / 82.80 \\
+ & Yelp & 89.27 & 89.30 / 89.29 & 89.24 / 89.24 & 89.46 / 89.57 & 88.89 / 88.24 \\
+ & AGNews & 85.77 & 85.79 / 85.74 & 85.77 / 85.73 & 85.70 / 85.70 & 85.38 / 85.07 \\
+ & EDOS & 72.45 & 72.56 / 72.44 & 72.40 / 72.39 & 72.62 / 72.61 & 71.38 / 70.85 \\
+ & YCS & 95.84 & 95.84 / 95.84 & 95.84 / 95.67 & 95.84 / 95.51 & 94.37 / 94.04 \\
+\bottomrule
+\end{tabularx}
+\caption{Per-task full-test Macro-F1 (\%) for the clean data and 10\% / 20\% perturbation.}
+\label{tab:robust_tasks}
+\end{table*}
+
+\section{Cross-Source Transfer Details}
+\label{app:transfer}
+Table~\ref{tab:transfer} reports weak-label metrics and downstream scores for each direction and aggregator.
+
+\begin{table*}[!tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}p{1.55cm}lY*{6}{r}@{}}
+\toprule
+\textbf{Transfer} & \textbf{Agg.} & \textbf{Script} & \textbf{LF Cov.} & \textbf{Out. / Conf.} & \textbf{Weak F1 / Acc.} & \textbf{Cov. Acc.} & \textbf{LR F1 / Acc.} & \textbf{LF status} \\
+\midrule
+\textbf{SMS \ensuremath{\rightarrow} YouTube} & Vote & SMS v8 (34 LFs) & 52.80 & 52.80 / 0.40 & 29.74 / 30.80 & 58.33 & 39.08 / 54.80 & 5 / 11 / 10 / 8 \\
+ & Vote & Target YouTube v5 & 75.60 & 74.80 / 0.80 & 82.88 / 72.80 & 97.33 & 93.09 / 93.20 & --- \\
+ & Snorkel & SMS v8 (34 LFs) & 52.80 & 52.80 / 0.40 & 29.52 / 29.60 & 56.06 & 39.52 / 54.40 & 5 / 11 / 10 / 8 \\
+ & Snorkel & Target YouTube v5 & 75.60 & 75.60 / 0.80 & 78.06 / 69.20 & 91.53 & 91.43 / 91.60 & --- \\
+\addlinespace[2pt]
+\textbf{YouTube \ensuremath{\rightarrow} SMS} & Vote & YouTube v5 (20 LFs) & 11.40 & 11.40 / 0.00 & 20.09 / 10.80 & \textbf{94.74} & \textbf{78.11 / 92.40} & 5 / 7 / 8 / 0 \\
+ & Vote & Target SMS v8 & 83.20 & 83.00 / 1.20 & 88.64 / 81.80 & 98.55 & 96.37 / 98.40 & --- \\
+ & Snorkel & YouTube v5 (20 LFs) & 11.40 & 11.40 / 0.00 & 9.59 / 9.40 & 82.46 & 46.41 / 86.60 & 5 / 7 / 8 / 0 \\
+ & Snorkel & Target SMS v8 & 83.20 & 83.20 / 1.20 & 87.52 / 81.40 & 97.84 & 94.90 / 97.80 & --- \\
+\bottomrule
+\end{tabularx}
+\caption{Cross-source script transfer (\%). Rule status counts are shown in order as effective, medium or low frequency, dormant, and mismatched.}
+\label{tab:transfer}
+\end{table*}
+
+\end{document}

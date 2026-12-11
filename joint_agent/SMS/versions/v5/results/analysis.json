@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 增补4条ham边界规则与1条奖品诈骗规则，并收紧订阅扣费LF误伤。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_spam_subscription_charge",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "收紧订阅扣费触发，排除私人call/msg/me与日常安排。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_casual_reaction",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "用口语反应词与第一人称覆盖闲聊ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_first_person_narrative",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "覆盖第一人称叙事ham，排除奖品/短码等强spam信号。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_personal_msg_request",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "识别私人call/msg请求，排除短码垃圾。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ham_schedule_casual",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "覆盖约时间/出行ham，避免与促销短码冲突。"
+    }
+  ]
+}

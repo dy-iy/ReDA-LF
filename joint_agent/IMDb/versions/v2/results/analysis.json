@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "add",
+  "summary": "JointAgent: 增补长文净极性、结尾判决与工艺褒贬覆盖；收紧三条问题LF的否定/条件/语境守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_lexicon_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "长文正向净极性，尾段总结加权，补正面召回"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "长文负向净极性，尾段加权，覆盖负面残差主簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_verdict_imperative",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "结尾祈使式劝退/警告判决，覆盖负面总结段"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_critique_cluster",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "多项工艺缺陷聚合且排除否定式，覆盖负面残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_praise_cluster",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "工艺/表演/剧本多层褒扬聚合，覆盖正面残差"
+    }
+  ]
+}

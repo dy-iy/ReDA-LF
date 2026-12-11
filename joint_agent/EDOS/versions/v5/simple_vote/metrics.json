@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "lf_version": "v5",
+  "aggregator": "simple_vote",
+  "n_lfs": 21,
+  "data_split": {
+    "dataset": "EDOS",
+    "scheme": "preserve_local_source_split_v1",
+    "counts": {
+      "train": 14000,
+      "valid": 2000,
+      "test": 4000
+    },
+    "csv_sha256": {
+      "train": "6ea6598c0c4243666608afbb38036661f84ccf22da348ca7e0dcdeadf63121a5",
+      "valid": "a266f60206e9af6aa8542c90b9fd727b0b9a8e5a82033c2db2fa03d1fd220503",
+      "test": "4a51deadbb3769e5fbede6ce34eefd5c8f362410ef311dc0d0a6118191884871"
+    },
+    "label_mapping": {
+      "0": "not sexist",
+      "1": "sexist"
+    }
+  },
+  "task": {
+    "dataset": "EDOS",
+    "label_mapping": {
+      "0": "not sexist",
+      "1": "sexist"
+    },
+    "input_fields": [
+      "text"
+    ]
+  },
+  "label_model": {
+    "library": "simple_vote",
+    "fit_split": null,
+    "gold_used_for_fit": false,
+    "train_gold_used_for_fit": false,
+    "test_gold_used_for_fit": false,
+    "validation_gold_usage": "evaluation_only",
+    "class_balance_source": "not_used",
+    "probability_class_order": [
+      "0",
+      "1"
+    ],
+    "vote_weight": 1,
+    "tie_break_policy": "abstain",
+    "all_abstain_policy": "abstain",
+    "probability_meaning": "fraction_of_non_abstain_votes; all_abstain_placeholder=uniform"
+  },
+  "train": {
+    "n_samples": 14000,
+    "n_labeled": 8070,
+    "n_abstained": 5930,
+    "lf_coverage": 0.5845,
+    "coverage": 0.5764285714285714,
+    "conflict_rate": 0.009571428571428571
+  },
+  "valid": {
+    "n_samples": 2000,
+    "n_labeled": 1154,
+    "n_abstained": 846,
+    "correct": 979,
+    "incorrect_labeled": 175,
+    "lf_coverage": 0.5885,
+    "coverage": 0.577,
+    "conflict_rate": 0.0135,
+    "all_samples": {
+      "accuracy": 0.4895,
+      "macro_f1": 0.5126895973659643,
+      "0": {
+        "precision": 0.8670634920634921,
+        "recall": 0.5772787318361955,
+        "f1": 0.6931007137192704
+      },
+      "1": {
+        "precision": 0.7191780821917808,
+        "recall": 0.21604938271604937,
+        "f1": 0.3322784810126582
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.8483535528596187,
+      "macro_f1": 0.7272254526544698
+    },
+    "confusion": {
+      "0": {
+        "0": 874,
+        "1": 41,
+        "abstain": 599
+      },
+      "1": {
+        "0": 134,
+        "1": 105,
+        "abstain": 247
+      }
+    }
+  },
+  "test": {
+    "n_samples": 4000,
+    "n_labeled": 2254,
+    "n_abstained": 1746,
+    "correct": 1893,
+    "incorrect_labeled": 361,
+    "lf_coverage": 0.57275,
+    "coverage": 0.5635,
+    "conflict_rate": 0.0105,
+    "all_samples": {
+      "accuracy": 0.47325,
+      "macro_f1": 0.5126629545078195,
+      "0": {
+        "precision": 0.8608380755302638,
+        "recall": 0.5491749174917492,
+        "f1": 0.6705621599838807
+      },
+      "1": {
+        "precision": 0.7133956386292835,
+        "recall": 0.23608247422680412,
+        "f1": 0.35476374903175834
+      }
+    },
+    "covered_only": {
+      "accuracy": 0.8398402839396628,
+      "macro_f1": 0.7306800304902772
+    },
+    "confusion": {
+      "0": {
+        "0": 1664,
+        "1": 92,
+        "abstain": 1274
+      },
+      "1": {
+        "0": 269,
+        "1": 229,
+        "abstain": 472
+      }
+    }
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "parent_q": 0.449344,
+  "compiled_q": 0.493125,
+  "delta_q": 0.04378,
+  "parent_obj": 0.441628,
+  "compiled_obj": 0.486288,
+  "delta_obj": 0.04466,
+  "fold_mean": 0.493119,
+  "fold_std": 0.020715,
+  "train_conflict": 0.03316,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 3,
+  "n_overfit_filtered": 0,
+  "n_selected": 4,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_final_verdict",
+      "source_agent": "JointAgent",
+      "rationale": "尾段最终判负：绝不回头/不值/失望等结论句覆盖负面收尾"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_tail_recommend",
+      "source_agent": "JointAgent",
+      "rationale": "尾段强负面否决、排除not good与best friend，末句否定则弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_service_narrative",
+      "source_agent": "JointAgent",
+      "rationale": "瞄准负面服务叙事：告知/等待/绝不回头+负面词共现"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_enthusiasm",
+      "source_agent": "JointAgent",
+      "rationale": "强正面词密集+感叹/尾句热情，绕开泛泛好评与否定反讽"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_neg_final_verdict:2",
+      "action": "add",
+      "target": "lf_neg_final_verdict",
+      "marginal_delta_obj": 0.022061,
+      "marginal_delta_q": 0.021758,
+      "cumulative_delta_q": 0.021758
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "JointAgent:modify:lf_pos_tail_recommend:5",
+      "action": "modify",
+      "target": "lf_pos_tail_recommend",
+      "marginal_delta_obj": 0.013126,
+      "marginal_delta_q": 0.012674,
+      "cumulative_delta_q": 0.034432
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_neg_service_narrative:0",
+      "action": "add",
+      "target": "lf_neg_service_narrative",
+      "marginal_delta_obj": 0.00533,
+      "marginal_delta_q": 0.005339,
+      "cumulative_delta_q": 0.039771
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_pos_enthusiasm:4",
+      "action": "add",
+      "target": "lf_pos_enthusiasm",
+      "marginal_delta_obj": 0.004143,
+      "marginal_delta_q": 0.004009,
+      "cumulative_delta_q": 0.04378
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "JointAgent:add:lf_neg_service_narrative:0",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_service_narrative",
+      "paradigm": "structural",
+      "rationale": "瞄准负面服务叙事：告知/等待/绝不回头+负面词共现",
+      "selected": true,
+      "atomic_delta_q": 0.005873,
+      "atomic_delta_obj": 0.005833,
+      "valid_hits": 123,
+      "valid_correct": 122,
+      "valid_wrong": 1,
+      "valid_precision": 0.9919,
+      "train_hits": 1009,
+      "train_new_cov_hits": 105,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_neg_final_verdict:2",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_final_verdict",
+      "paradigm": "lexicon_balance",
+      "rationale": "尾段最终判负：绝不回头/不值/失望等结论句覆盖负面收尾",
+      "selected": true,
+      "atomic_delta_q": 0.021758,
+      "atomic_delta_obj": 0.022061,
+      "valid_hits": 337,
+      "valid_correct": 309,
+      "valid_wrong": 28,
+      "valid_precision": 0.9169,
+      "train_hits": 2691,
+      "train_new_cov_hits": 710,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_pos_enthusiasm:4",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_pos_enthusiasm",
+      "paradigm": "pattern",
+      "rationale": "强正面词密集+感叹/尾句热情，绕开泛泛好评与否定反讽",
+      "selected": true,
+      "atomic_delta_q": 0.003498,
+      "atomic_delta_obj": 0.003681,
+      "valid_hits": 579,
+      "valid_correct": 525,
+      "valid_wrong": 54,
+      "valid_precision": 0.9067,
+      "train_hits": 4325,
+      "train_new_cov_hits": 301,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:modify:lf_pos_tail_recommend:5",
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_pos_tail_recommend",
+      "paradigm": "surgery",
+      "rationale": "尾段强负面否决、排除not good与best friend，末句否定则弃权",
+      "selected": true,
+      "atomic_delta_q": 0.013742,
+      "atomic_delta_obj": 0.013984,
+      "valid_hits": 1013,
+      "valid_correct": 915,
+      "valid_wrong": 98,
+      "valid_precision": 0.9033,
+      "train_hits": 7378,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:modify:lf_positive_return:7",
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_positive_return",
+      "paradigm": "surgery",
+      "rationale": "推荐对象后接反讽/负面远指/希望改评等通用后文否决",
+      "selected": false,
+      "atomic_delta_q": 0.000274,
+      "atomic_delta_obj": 0.000264,
+      "valid_hits": 251,
+      "valid_correct": 242,
+      "valid_wrong": 9,
+      "valid_precision": 0.9641,
+      "train_hits": 1314,
+      "train_new_cov_hits": 0,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": [
+    {
+      "candidate_id": "JointAgent:add:lf_neg_lexicon_balance_tail:1",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_lexicon_balance_tail",
+      "error": "AST校验失败：lf_neg_lexicon_balance_tail 不使用嵌套函数，请直接写文本规则"
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_pos_lexicon_guarded:3",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_pos_lexicon_guarded",
+      "error": "AST校验失败：lf_pos_lexicon_guarded 不使用嵌套函数，请直接写文本规则"
+    },
+    {
+      "candidate_id": "JointAgent:modify:lf_pos_lexicon_balance:6",
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "error": "AST校验失败：lf_pos_lexicon_balance 不使用嵌套函数，请直接写文本规则"
+    }
+  ]
+}

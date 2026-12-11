@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 负类补服务失败、期待落空与态度退款模式；正类补短评与结尾推荐；三条问题LF加否定、转折与对冲守卫。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_tail_recommend",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：结尾推荐与回归意愿加权，负面少才投票，覆盖长文净正"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_letdown_hype",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "负类：期待落空与旧爱失望语义，命中两类或多信号才判负"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_wait_fail",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "负类：长等待+服务失败共现才判负，排除值得等待等正面语境"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_short_verdict",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：短评强正结论覆盖Great breakfast类，全否定守卫防误判"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_return",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "排除used to/wanted to love及后续转折、不再回头等反悔语境"
+    }
+  ]
+}

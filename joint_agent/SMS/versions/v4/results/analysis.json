@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 新增占位符/节日/计划三类 ham 规则及账单诈骗/铃声下载 spam；两条问题 LF 收紧商业排除与个人短语守卫。",
+  "operations": [
+    {
+      "action": "modify",
+      "target": "lf_personal_chat",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "扩充商业/账单/长号码排除，保留个人聊天核心覆盖并减少误判。"
+    },
+    {
+      "action": "add",
+      "target": "lf_account_statement_scam",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "账单/积分/验证码/过期+电话多特征组合，识别账单诈骗。"
+    },
+    {
+      "action": "add",
+      "target": "lf_ringtone_download_offer",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "铃声/图片/游戏等内容+下载动作+短码或收费价，判spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_casual_plan_confirm",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "私人时间地点确认或短确认语，排除促销词与长号码。"
+    },
+    {
+      "action": "add",
+      "target": "lf_placeholder_ham",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "覆盖含&lt;#&gt;占位符的日常聊天，排除长号码与收费词，投ham。"
+    }
+  ]
+}

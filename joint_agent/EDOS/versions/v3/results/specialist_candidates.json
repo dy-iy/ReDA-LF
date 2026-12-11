@@ -1,0 +1,81 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "本轮新增5条互补规则，覆盖性别侮辱、概括贬低、物化及中立/谴责边界；并对3条问题LF给出精修与删除候选。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_res_one_vocative_gendered_slur",
+      "paradigm": "pattern",
+      "rationale": "瞄准正类：性别辱称作直接称呼或紧邻女性目标时投1，并加否定守卫。",
+      "code": "def lf_res_one_vocative_gendered_slur(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:don't|do not|never|stop|not)\\s+(?:call|calling|say|saying)\\b\", t):\n        return ABSTAIN\n    slurs = r\"\\b(?:bitch|cunt|whore|slut|twat|skank|wench|hag|thot|roastie|femoid|landwhale)\\b\"\n    if not re.search(slurs, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:not|isn't|aren't)\\b[^.!?]{0,15}\" + slurs, t):\n        return ABSTAIN\n    if re.search(r\"(?:^|[,.!?]\\s*)(?:you|your|u)\\b[^.!?]{0,40}\" + slurs, t):\n        return 1\n    if re.search(slurs + r\"[^.!?]{0,30}\\b(?:woman|women|girl|girls|female|females|she|her|lady|ladies)\\b\", t):\n        return 1\n    if re.search(r\"\\b(?:woman|women|girl|girls|female|females|she|her|lady|ladies)\\b[^.!?]{0,30}\" + slurs, t):\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_res_one_negative_generalization",
+      "paradigm": "lexicon_balance",
+      "rationale": "瞄准正类：女性群体+负面特质概括，排除否定、元讨论与限定词。",
+      "code": "def lf_res_one_negative_generalization(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:sexist|misogyn\\w*|stereotype|not all|not every)\\b\", t):\n        return ABSTAIN\n    female = r\"\\b(?:women|girls|females|a woman|women's)\\b\"\n    neg = r\"\\b(?:stupid|dumb|inferior|irrational|emotional|hysterical|crazy|incompetent|weak|useless|brainless|incapable|shallow|manipulative|entitled|nagging|gossipy|catty|dramatic|oversensitive|gold\\s*diggers?|dishonest|ugly)\\b\"\n    m = re.search(female + r\"[^.!?]{0,40}\" + neg, t) or re.search(neg + r\"[^.!?]{0,25}\" + female, t)\n    if not m:\n        return ABSTAIN\n    seg = t[max(0, m.start()-30):m.end()+30]\n    if re.search(r\"\\b(?:not|never|no|isn't|aren't|don't|do not)\\b\", seg):\n        return ABSTAIN\n    return 1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_res_one_objectifying_trope",
+      "paradigm": "pattern",
+      "rationale": "瞄准正类：物化、生育工具、过期贬低与雌性本质论等跨事件套路。",
+      "code": "def lf_res_one_objectifying_trope(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:not|never|don't|do not|shouldn't|should not|stop|against)\\b[^.!?]{0,25}\\b(?:object|property|meat|breeding|sex object|used goods|hit the wall)\\b\", t):\n        return ABSTAIN\n    pats = [\n        r\"\\b(?:women|girls|females|a woman)\\b[^.!?]{0,30}\\b(?:are|is|just|nothing but)\\b[^.!?]{0,20}\\b(?:objects|property|meat|breeding stock|sex objects?|holes?|used goods)\\b\",\n        r\"\\b(?:women|girls|females|a woman)\\b[^.!?]{0,25}\\b(?:only|just)\\s+(?:good|useful)\\s+for\\s+(?:sex|breeding|cooking|cleaning)\\b\",\n        r\"\\b(?:hit|hit the|past)\\s+(?:the\\s+)?wall\\b|\\bpast\\s+(?:her|their)\\s+prime\\b\",\n        r\"\\b(?:female|females)\\s+nature\\b|\\bAWALT\\b|\\bhypergamy\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_res_zero_condemn_meta_sexism",
+      "paradigm": "pattern",
+      "rationale": "瞄准负类：明确谴责/反驳性别歧视或表达平权立场，排除裸辱称。",
+      "code": "def lf_res_zero_condemn_meta_sexism(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    slurs = r\"\\b(?:bitch|cunt|whore|slut|twat|skank|wench|hag|thot|roastie|femoid|landwhale)\\b\"\n    if re.search(slurs, t) and not re.search(r\"\\b(?:don't|do not|never|stop|shouldn't|should not|not)\\b[^.!?]{0,30}\" + slurs, t):\n        return ABSTAIN\n    pats = [\n        r\"\\b(?:that|this|it|saying|claiming|joke)\\s+(?:is|was|seems|sounds)\\s+(?:so\\s+)?(?:sexist|misogynistic|misogynist)\\b\",\n        r\"\\b(?:sexism|misogyny|misogynistic|sexist)\\s+(?:is|are)\\s+(?:bad|wrong|harmful|not okay|never okay|unacceptable)\\b\",\n        r\"\\b(?:i|we)\\s+(?:hate|oppose|condemn|don't support|do not support)\\s+(?:sexism|misogyny|sexist|misogynistic)\\b\",\n        r\"\\b(?:stop|no|end)\\s+(?:being\\s+)?(?:sexist|misogynistic|misogyny|sexism)\\b\",\n        r\"\\b(?:women|girls|females)\\s+(?:deserve|should have|are entitled to)\\s+(?:respect|better|equal|rights|dignity)\\b\",\n        r\"\\b(?:respect|treat)\\s+women\\s+(?:as\\s+)?(?:people|equals|human beings|with respect)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_res_zero_neutral_short_question",
+      "paradigm": "structural",
+      "rationale": "瞄准负类：短问句/简单回应含女性词但无辱称和贬抑评价时投0。",
+      "code": "def lf_res_zero_neutral_short_question(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if len(t) > 160:\n        return ABSTAIN\n    if not re.search(r\"\\b(?:woman|women|girl|girls|female|females|lady|ladies|she|her)\\b\", t):\n        return ABSTAIN\n    slurs = r\"\\b(?:bitch|cunt|whore|slut|pussy|twat|skank|wench|hag|thot|roastie|femoid|landwhale|fuck|fucking)\\b\"\n    if re.search(slurs, t):\n        return ABSTAIN\n    neg = r\"\\b(?:stupid|dumb|inferior|ugly|fat|gross|irrational|emotional|hysterical|crazy|incompetent|useless|brainless|shallow|manipulative|entitled|nasty|creepy|trash)\\b\"\n    if re.search(neg, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:should|must|belong|only good|made to|supposed to)\\b\", t):\n        return ABSTAIN\n    if \"?\" in t or re.search(r\"\\b(?:no|not|never|don't|do not)\\b\", t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_res_zero_informational_url",
+      "paradigm": "surgery",
+      "rationale": "保留URL负类覆盖，新增女性词附近贬抑评价/雌性本质论守卫，减少正类误伤。",
+      "code": "def lf_res_zero_informational_url(text):\n    import re\n    t = text.lower()\n    has_url = ('http://' in t or 'https://' in t or '[url]' in t or 'www.' in t)\n    if not has_url:\n        return ABSTAIN\n    slurs = ['bitch','cunt','whore','slut','pussy','fuck','fucking','hag','nasty','creepy','retard','trash']\n    if any(w in t for w in slurs):\n        return ABSTAIN\n    female_pat = r\"\\b(?:woman|women|girl|girls|female|females|lady|ladies|mother|daughter|wife|she|her)\\b\"\n    if re.search(female_pat, t):\n        if re.search(r\"\\b(?:stupid|dumb|ugly|irrational|inferior|emotional|hysterical|crazy|incompetent|useless|brainless|shallow|manipulative|entitled|nasty|creepy|trash|hooker)\\b\", t):\n            return ABSTAIN\n        if re.search(r\"\\b(?:female|females)\\s+(?:nature|behavior|behaviour)\\b|\\bfemalenature\\b\", t):\n            return ABSTAIN\n        return 0\n    news = ['news','report','article','story','video','interview','said','says']\n    if any(w in t for w in news):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_res_zero_informational_url",
+      "paradigm": "surgery",
+      "rationale": "删除候选；若URL规则误伤正类严重可整体移除，供编译器对比。",
+      "code": ""
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_sexist_gender_roles",
+      "paradigm": "surgery",
+      "rationale": "保留角色限制核心，简化旧正则并补三明治、怀孕、服从等常见套路，加否定守卫。",
+      "code": "def lf_sexist_gender_roles(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:sexist|misogyn\\w*|wrong to|stop saying|used to believe|not|never|don't|do not)\\b\", t):\n        return ABSTAIN\n    pats = [\n        r\"\\b(?:women|girls|females)\\b[^.!?]{0,20}\\b(?:belong in (?:the )?kitchen|should (?:stay (?:at home|in the kitchen)|be housewives)|(?:only|just) good for (?:sex|cooking|breeding)|(?:should|need to) know their place)\\b\",\n        r\"\\b(?:women|wives|a woman)\\b[^.!?]{0,30}\\b(?:should|must|need to|are supposed to|were made to)\\s+(?:cook|clean|raise (?:the )?kids|stay home|serve (?:men|their husbands)|submit to men|be submissive|be obedient)\\b\",\n        r\"\\b(?:a woman's|women's|her) (?:place|only job) is (?:in the kitchen|at home|to cook|to serve)\\b\",\n        r\"\\b(?:get|go) back (?:in|to) (?:the|your) kitchen\\b\",\n        r\"\\b(?:make me a sandwich|barefoot and pregnant|seen and not heard)\\b\",\n        r\"\\b(?:women|females|girls|a woman)\\b[^.!?]{0,35}\\b(?:are (?:just |nothing but )?(?:objects|property)|only useful for|only good for (?:sex|breeding)|(?:used|damaged) goods|hit the wall|past (?:her|their) prime)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_not_sexist_equal_rights",
+      "paradigm": "surgery",
+      "rationale": "扩展平权/尊重女性表达覆盖，增加否定与反向守卫，减少误投负类。",
+      "code": "def lf_not_sexist_equal_rights(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:don't|do not|never|obviously not|not)\\s+(?:think|believe|agree|support|want)\\b\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:not|never|no)\\b[^.!?]{0,20}\\b(?:equal|equality|rights|respect|dignity)\\b\", t):\n        return ABSTAIN\n    pats = [\n        r\"\\b(?:women|girls|females)\\s+(?:deserve|should have|have|are entitled to)\\s+(?:equal|(?:exactly )?the same)\\s+(?:rights|opportunities|pay|respect|treatment|dignity)\\b\",\n        r\"\\b(?:i|we)\\s+(?:fully\\s+)?support\\s+(?:gender\\s+equality|women'?s rights|equal rights|feminism)\\b\",\n        r\"\\b(?:women and men|men and women)\\s+(?:are|should be treated as|deserve to be)\\s+(?:equal|treated equally|equals)\\b\",\n        r\"\\b(?:treat|respect)\\s+women\\s+(?:as\\s+)?(?:equals|people|human beings|with respect|equally)\\b\",\n        r\"\\b(?:feminism|gender equality)\\s+(?:is|means)\\s+(?:about\\s+)?(?:equality|equal rights|respect)\\b\",\n    ]\n    for p in pats:\n        if re.search(p, t):\n            return 0\n    return ABSTAIN\n"
+    }
+  ]
+}

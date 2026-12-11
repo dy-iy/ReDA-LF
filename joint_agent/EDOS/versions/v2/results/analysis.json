@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "add",
+  "summary": "JointAgent: 新增3条非歧视中性/反驳规则与2条性别歧视刻板/物化规则，补召回盲区。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_res_zero_informational_url",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "含URL/新闻且无性别侮辱词时投0，利用0类高URL信号。"
+    },
+    {
+      "action": "add",
+      "target": "lf_res_one_generalized_negative",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "女性群体+负面属性或能力否定/从属定位，覆盖概括性性别歧视。"
+    },
+    {
+      "action": "add",
+      "target": "lf_res_zero_condemn_sexism",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "识别反对性别歧视/平权话语，排除同时含女性侮辱词时弃权。"
+    }
+  ]
+}

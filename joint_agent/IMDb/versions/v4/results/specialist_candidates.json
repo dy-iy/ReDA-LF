@@ -1,0 +1,81 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增3条负面净情感/判词/个人失望规则，2条正面混合与安全推荐；精修正推荐与两词典规则，删冗余正推荐。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_net_balance_v2",
+      "paradigm": "lexicon_balance",
+      "rationale": "负面净情感+尾部加权，覆盖长评负面残差",
+      "code": "def lf_neg_net_balance_v2(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    words = re.findall(r'[a-z]+', t)\n    n = len(words)\n    if n < 60:\n        return -1\n    neg = ['bad','worst','awful','terrible','horrible','boring','dull','stupid','ridiculous','waste','crap','garbage','mess','lame','tedious','disappointing','disappointed','predictable','cliched','cliche','poorly','badly','wooden','annoying','pointless','nonsense','mediocre','contrived','embarrassing','dreadful','painful','unfunny','incoherent','shallow','forgettable','overlong','fails','failed','letdown','disaster','unconvincing','uninteresting','unwatchable','poor']\n    pos = ['great','excellent','wonderful','brilliant','amazing','enjoyable','entertaining','superb','beautiful','clever','impressive','recommend','favorite','perfect','funny','hilarious','charming','delightful','gripping','compelling','love','loved','enjoyed','best','good','solid','refreshing','satisfying','memorable','stellar','worthwhile','worth']\n    neg_score = 0\n    pos_score = 0\n    neg_hits = 0\n    for i in range(n):\n        w = words[i]\n        weight = 2 if i >= int(0.65 * n) else 1\n        prev = words[max(0, i - 3):i]\n        negated = any(x in ('not','never','no','hardly','without','cant','dont','didnt','wouldnt') for x in prev)\n        if w in neg and not negated:\n            neg_score += weight\n            neg_hits += 1\n        elif w in pos and not negated:\n            pos_score += weight\n    phrases = ['waste of time','not worth','dont bother','do not bother','wouldnt recommend','would not recommend','avoid this','save your money','save your time','fell asleep','couldnt wait for it to end','could not wait for it to end','falls apart','fell apart','let down','missed opportunity']\n    for p in phrases:\n        if p in t:\n            neg_score += 2\n            neg_hits += 1\n    if neg_hits >= 4 and neg_score - pos_score >= 5:\n        return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_verdict_phrases_v2",
+      "paradigm": "pattern",
+      "rationale": "末段否定推荐/浪费/弃看短语，高精度负面判词",
+      "code": "def lf_neg_verdict_phrases_v2(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    patterns = [\n        r'\\b(?:i|we)\\s+(?:would\\s+)?(?:not|never)\\s+recommend\\b',\n        r'\\b(?:id|wed)\\s+(?:not|never)\\s+recommend\\b',\n        r'\\b(?:do|would)\\s+not\\s+bother\\b',\n        r'\\b(?:dont|do not)\\s+(?:waste|bother)\\b',\n        r'\\bnot\\s+worth\\s+(?:watching|seeing|your time|renting|buying)\\b',\n        r'\\bsave\\s+(?:your|the)\\s+(?:money|time)\\b',\n        r'\\b(?:avoid|skip)\\s+(?:this|it|the\\s+(?:movie|film|show))\\b',\n        r'\\b(?:i|we)\\s+(?:regret|wasted)\\b',\n        r'\\bfell\\s+asleep\\b',\n        r'\\bcouldnt\\s+wait\\s+for\\s+(?:it|the\\s+\\w+)\\s+to\\s+end\\b',\n        r'\\b(?:overall|in the end|all in all|bottom line)[^.]{0,100}\\b(?:disappointing|bad|poor|awful|terrible|boring|dull|waste|not worth)\\b'\n    ]\n    for p in patterns:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_personal_disappointment",
+      "paradigm": "pattern",
+      "rationale": "第一人称失望体验模式，补负面召回",
+      "code": "def lf_neg_personal_disappointment(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    patterns = [\n        r'\\b(?:i\\s+(?:was|am)|im)\\s+(?:very\\s+|really\\s+|quite\\s+|so\\s+)?(?:disappointed|bored|annoyed|frustrated)\\b',\n        r'\\bi\\s+(?:found|thought)\\s+(?:it|this|the\\s+(?:movie|film|show))\\s+(?:very\\s+|really\\s+|quite\\s+|so\\s+)?(?:boring|dull|stupid|ridiculous|annoying|disappointing|terrible|awful|bad)\\b',\n        r'\\bi\\s+(?:didnt|did\\s+not|dont|do\\s+not)\\s+(?:enjoy|like|care\\s+for)\\b',\n        r'\\bi\\s+(?:couldnt|could\\s+not)\\s+(?:stand|wait\\s+for\\s+(?:it|the\\s+\\w+)\\s+to\\s+end)\\b',\n        r'\\bi\\s+(?:gave\\s+up|fell\\s+asleep|wasted\\s+(?:my\\s+)?time|regret\\s+(?:watching|seeing))\\b',\n        r'\\bi\\s+wish\\s+i\\s+(?:hadnt|had\\s+not)\\s+(?:watched|seen|rented)\\b',\n        r'\\bi\\s+(?:expected|was\\s+expecting)\\s+(?:better|more)\\b',\n        r'\\bi\\s+(?:was|felt)\\s+let\\s+down\\b',\n        r'\\b(?:not|wasnt|was\\s+not)\\s+my\\s+cup\\s+of\\s+tea\\b',\n        r'\\bdidnt\\s+work\\s+for\\s+me\\b'\n    ]\n    for p in patterns:\n        if re.search(p, t):\n            return 0\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_pos_mixed_overall_positive",
+      "paradigm": "lexicon_balance",
+      "rationale": "正面词净分+转折/尾段加权，覆盖褒贬混合正评",
+      "code": "def lf_pos_mixed_overall_positive(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    words = re.findall(r'[a-z]+', t)\n    n = len(words)\n    if n < 70:\n        return -1\n    guard = ['not worth','wouldnt recommend','would not recommend','dont recommend','do not recommend','avoid this','save your money','save your time','skip it','fell asleep','couldnt wait for it to end']\n    for g in guard:\n        if g in t:\n            return -1\n    pos = ['great','excellent','wonderful','brilliant','amazing','enjoyable','entertaining','superb','beautiful','clever','impressive','recommend','favorite','perfect','funny','hilarious','charming','delightful','gripping','compelling','love','loved','enjoyed','best','good','solid','refreshing','satisfying','memorable','stellar','worthwhile','worth','fun','engaging','absorbing']\n    neg = ['worst','awful','terrible','horrible','boring','dull','stupid','ridiculous','waste','crap','garbage','mess','lame','tedious','disappointing','predictable','cliched','cliche','poorly','badly','wooden','unfunny','annoying','pointless','nonsense','mediocre','contrived','embarrassing','dreadful','painful','unconvincing','uninteresting','forgettable']\n    pos_score = 0\n    pos_hits = 0\n    neg_score = 0\n    neg_hits = 0\n    for i in range(n):\n        w = words[i]\n        weight = 2 if i >= int(0.6 * n) else 1\n        prev6 = words[max(0, i - 6):i]\n        if any(x in ('but','however','though','although','yet','still','overall','nevertheless') for x in prev6):\n            weight += 1\n        negated = any(x in ('not','never','no','hardly','without','cant','dont','didnt','wouldnt') for x in prev6)\n        if w in pos and not negated:\n            pos_score += weight\n            pos_hits += 1\n        elif w in neg and not negated:\n            neg_score += weight\n            neg_hits += 1\n    phrases = ['worth watching','worth seeing','worth a look','give it a chance','give it a try','pleasant surprise','better than expected','had a good time','enjoyed it','loved it','recommend it','must see','well worth']\n    for p in phrases:\n        if p in t:\n            pos_score += 2\n            pos_hits += 1\n    if pos_hits >= 4 and pos_score - neg_score >= 5:\n        if neg_hits > 0:\n            tail = t[-300:]\n            if not any(x in tail for x in ['worth','recommend','enjoy','love','good','great','fun','well','better','pleasant','surprise','satisfying','memorable']):\n                return -1\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_pos_safe_recommendation_v2",
+      "paradigm": "pattern",
+      "rationale": "安全推荐短语+否定/反转守卫，补正面召回",
+      "code": "def lf_pos_safe_recommendation_v2(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    if re.search(r'\\b(?:not worth|wouldnt recommend|would not recommend|dont recommend|do not recommend|avoid this|save your (?:money|time)|skip it|waste of time)\\b', t):\n        return -1\n    cues = [r'\\bhighly recommend\\b', r'\\bdefinitely recommend\\b', r'\\bstrongly recommend\\b', r'\\bmust see\\b', r'\\bmust watch\\b', r'\\bworth (?:watching|seeing|a look)\\b', r'\\bone of the best (?:movies|films|shows)\\b', r'\\brecommend it\\b', r'\\bgive it a (?:try|chance)\\b']\n    for c in cues:\n        for m in re.finditer(c, t):\n            before = t[max(0, m.start() - 120):m.start()]\n            after = t[m.end():m.end() + 120]\n            if re.search(r'\\b(?:not|never|hardly|wouldnt|would not|dont|do not|cannot|cant)\\b', before):\n                continue\n            if re.search(r'\\b(?:but|however|unfortunately|though|yet)\\b[^.]{0,80}\\b(?:bad|boring|dull|awful|terrible|disappointing|waste|poor|mess)\\b', after):\n                continue\n            return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "扩大否定窗口并加负尾守卫，减少混合误报",
+      "code": "def lf_positive_recommendation(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    if re.search(r'\\b(?:not worth|wouldnt recommend|would not recommend|dont recommend|do not recommend|avoid this|save your (?:money|time)|skip it|waste of time)\\b', t):\n        return -1\n    cues = [r'\\bhighly recommend\\b', r'\\bdefinitely recommend\\b', r'\\bstrongly recommend\\b', r'\\bmust see\\b', r'\\bmust watch\\b', r'\\bworth (?:watching|seeing|a look)\\b', r'\\bone of the best (?:movies|films|shows)\\b', r'\\brecommend it\\b', r'\\bgive it a (?:try|chance)\\b']\n    for c in cues:\n        for m in re.finditer(c, t):\n            before = t[max(0, m.start() - 100):m.start()]\n            after = t[m.end():m.end() + 120]\n            if re.search(r'\\b(?:not|never|hardly|wouldnt|would not|dont|do not|cannot|cant)\\b', before):\n                continue\n            if re.search(r'\\b(?:but|however|unfortunately|though|yet)\\b[^.]{0,80}\\b(?:bad|boring|dull|awful|terrible|disappointing|waste|poor|mess)\\b', after):\n                continue\n            return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "paradigm": "surgery",
+      "rationale": "删去净收益为正且误报多的旧正推荐",
+      "code": ""
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "加负尾守卫/否定跳过/尾段正面要求，提精度",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    if re.search(r'\\b(?:not worth|wouldnt recommend|would not recommend|dont recommend|do not recommend|avoid this|save your (?:money|time)|skip it|waste of time|fell asleep)\\b', t):\n        return -1\n    pos = ['great','excellent','wonderful','brilliant','amazing','enjoyable','entertaining','superb','beautiful','clever','impressive','recommend','favorite','perfect','funny','hilarious','charming','delightful','gripping','compelling','love','loved','enjoyed','best','good','solid','refreshing','satisfying','memorable','stellar','worthwhile','worth']\n    neg = ['worst','awful','terrible','horrible','boring','dull','stupid','ridiculous','waste','crap','garbage','mess','lame','tedious','disappointing','predictable','cliched','cliche','poorly','badly','wooden','unfunny','annoying','pointless','nonsense','mediocre','contrived','embarrassing','dreadful','painful']\n    words = re.findall(r'[a-z]+', t)\n    n = len(words)\n    if n < 80:\n        return -1\n    pos_score = 0\n    neg_score = 0\n    pos_hits = 0\n    neg_hits = 0\n    for i in range(n):\n        w = words[i]\n        weight = 2 if i >= int(0.65 * n) else 1\n        prev = words[max(0, i - 3):i]\n        negated = any(x in ('not','never','no','hardly','without','cant','dont','didnt','wouldnt') for x in prev)\n        if w in pos and not negated:\n            pos_score += weight\n            pos_hits += 1\n        elif w in neg and not negated:\n            neg_score += weight\n            neg_hits += 1\n    tail = t[-300:]\n    tail_pos = any(x in tail for x in ['worth','recommend','enjoy','love','good','great','fun','well','better','pleasant','surprise','satisfying','memorable'])\n    if pos_hits >= 4 and pos_score - neg_score >= 5 and (neg_hits == 0 or tail_pos):\n        return 1\n    return -1\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_neg_potential_failure",
+      "paradigm": "surgery",
+      "rationale": "扩大正面守卫与否定跳过，抑制正评误伤",
+      "code": "def lf_neg_potential_failure(text):\n    import re\n    t = text.lower().replace(chr(8217), '').replace(chr(39), '')\n    cues = ['could have been','had potential','has potential','falls apart','fell apart','let down','letdown','missed opportunity','wasted potential','not as good','nowhere near','too slow','too long','fails to','failed to','disappointed','disappointing','regret','waste of time','not worth','poorly made','bad script','bad acting','no character development','predictable','cliched','cliche']\n    strong = ['falls apart','fell apart','let down','letdown','missed opportunity','wasted potential','not worth','waste of time','poorly made','bad script','bad acting','no character development','fails to','failed to','regret','disappointed','disappointing']\n    hits = 0\n    strong_hits = 0\n    for c in cues:\n        for m in re.finditer(r'\\b' + re.escape(c) + r'\\b', t):\n            before = t[max(0, m.start() - 40):m.start()]\n            if re.search(r'\\b(?:not|never|hardly|without)\\b', before):\n                continue\n            hits += 1\n            if c in strong:\n                strong_hits += 1\n    if hits < 2:\n        return -1\n    if strong_hits == 0 and hits < 3:\n        return -1\n    pos = ['masterpiece','masterpieces','excellent','wonderful','amazing','brilliant','perfect','favorite','loved','enjoyed','great film','great movie','good film','good movie','worth watching','worth seeing','highly recommend','recommend it','well made','entertaining','satisfying','impressive','fun']\n    p = 0\n    for x in pos:\n        p += t.count(x)\n    if p >= hits:\n        return -1\n    tail = t[-250:]\n    if any(x in tail for x in ['worth watching','worth seeing','recommend','enjoyed','loved','good','great','fun','satisfying','impressive']):\n        return -1\n    return 0\n"
+    }
+  ]
+}

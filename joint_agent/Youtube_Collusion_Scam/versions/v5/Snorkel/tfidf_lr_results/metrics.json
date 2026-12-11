@@ -1,0 +1,176 @@
+{
+  "lf_version": "v5",
+  "aggregator": "Snorkel",
+  "model": "tfidf_logistic_regression",
+  "train": {
+    "total": 1256,
+    "used": 892,
+    "abstained_removed": 364,
+    "0": 446,
+    "1": 446
+  },
+  "config": {
+    "sklearn_version": "1.7.2",
+    "vectorizer": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "sublinear_tf": true,
+      "vocabulary_size": 100000
+    },
+    "logistic_regression": {
+      "C": 1.0,
+      "solver": "liblinear",
+      "max_iter": 2000,
+      "random_state": 42,
+      "class_weight": null
+    },
+    "training_target": "non-abstained train hard weak_label",
+    "selection": "valid collusion scam F1; ties use first C",
+    "prediction": "argmax; no abstention",
+    "class_order": [
+      "0",
+      "1"
+    ],
+    "upstream_label_model": {
+      "library": "snorkel",
+      "version": "0.10.0",
+      "device": "cpu",
+      "n_epochs": 500,
+      "seed": 42,
+      "fit_split": "train",
+      "gold_used_for_fit": true,
+      "train_gold_used_for_fit": false,
+      "test_gold_used_for_fit": false,
+      "validation_gold_usage": "class_balance_only",
+      "class_balance_source": "valid",
+      "class_balance_sample_count": 308,
+      "class_balance_class_counts": {
+        "0": 173,
+        "1": 135
+      },
+      "class_balance": [
+        0.5616883116883117,
+        0.4383116883116883
+      ],
+      "probability_class_order": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "tuning": [
+    {
+      "C": 0.1,
+      "selection_score": 0.973384030418251,
+      "macro_f1": 0.9767770010448196,
+      "accuracy": 0.9772727272727273
+    },
+    {
+      "C": 1.0,
+      "selection_score": 0.9772727272727273,
+      "macro_f1": 0.9801136363636364,
+      "accuracy": 0.9805194805194806
+    },
+    {
+      "C": 10.0,
+      "selection_score": 0.9772727272727273,
+      "macro_f1": 0.9801136363636364,
+      "accuracy": 0.9805194805194806
+    }
+  ],
+  "valid": {
+    "n_samples": 308,
+    "accuracy": 0.9805194805194806,
+    "0": {
+      "support": 173,
+      "precision": 0.9664804469273743,
+      "recall": 1.0,
+      "f1": 0.9829545454545454
+    },
+    "1": {
+      "support": 135,
+      "precision": 1.0,
+      "recall": 0.9555555555555556,
+      "f1": 0.9772727272727273
+    },
+    "macro_f1": 0.9801136363636364,
+    "confusion_matrix": [
+      [
+        173,
+        0
+      ],
+      [
+        6,
+        129
+      ]
+    ]
+  },
+  "test": {
+    "n_samples": 639,
+    "accuracy": 0.9671361502347418,
+    "0": {
+      "support": 355,
+      "precision": 0.9441489361702128,
+      "recall": 1.0,
+      "f1": 0.9712722298221614
+    },
+    "1": {
+      "support": 284,
+      "precision": 1.0,
+      "recall": 0.926056338028169,
+      "f1": 0.9616087751371115
+    },
+    "macro_f1": 0.9664405024796365,
+    "confusion_matrix": [
+      [
+        355,
+        0
+      ],
+      [
+        21,
+        263
+      ]
+    ]
+  },
+  "input_sha256": {
+    "versions/v5/Snorkel/weak_labels.csv": "7e37abf71e9ebeb08c38f7e521eccfee34a97eee9b5e4da748f3e47343186252",
+    "versions/v5/Snorkel/metrics.json": "06d0d6473482273acb1473403027570c5d7efe18ddcaaed9f27d813e6a010992",
+    "versions/v5/lfs.py": "bff034b1f5224f10d9c943f3c1df12bdc939b61ecbcef99a73246ba5d3af04c4",
+    "data/split.json": "0c2fc538ee236ec8acd796cfc8b30ef6ea83206576134e6fa37acd7d33144fec",
+    "data/train.csv": "eaa3df77fde1bc5f161f34884f69732f579886333619c7cf001eb5a46cfa71f7",
+    "data/validation.csv": "acc832c1abd681904c656be2e748441c2f927d87ba856d9b235d371b7ef2f947",
+    "data/test.csv": "14623d89e761965d0c4c231ac882561a62f0e6e6267fc3dc71ed3d525e7879ea"
+  },
+  "lf_selection": {
+    "aggregator": "Snorkel",
+    "version": "v5",
+    "valid_macro_f1": 0.9267441860465117,
+    "candidates": [
+      {
+        "version": "v1",
+        "valid_macro_f1": 0.451749213836478
+      },
+      {
+        "version": "v2",
+        "valid_macro_f1": 0.8515151515151516
+      },
+      {
+        "version": "v3",
+        "valid_macro_f1": 0.9051282051282051
+      },
+      {
+        "version": "v4",
+        "valid_macro_f1": 0.9127728886079642
+      },
+      {
+        "version": "v5",
+        "valid_macro_f1": 0.9267441860465117
+      }
+    ],
+    "method": "best_valid_macro_f1_earliest_tie"
+  }
+}

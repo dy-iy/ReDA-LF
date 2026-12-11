@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 新增4条垃圾推广规则并精修视频观点LF，防互动诱饵误判。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_affect_reaction",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "覆盖短篇个人情绪/评价类正常评论，排除推广线索。"
+    },
+    {
+      "action": "add",
+      "target": "lf_channel_cta_bundle",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "覆盖多CTA捆绑频道/视频导流的推广评论。"
+    },
+    {
+      "action": "delete",
+      "target": "lf_video_opinion",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q为正且易被互动诱饵误用，删除候选可纠错。"
+    },
+    {
+      "action": "add",
+      "target": "lf_price_listing_promo",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "覆盖多价格商品清单和购买引导型垃圾推广。"
+    }
+  ]
+}

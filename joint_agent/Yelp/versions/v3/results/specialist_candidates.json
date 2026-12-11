@@ -1,0 +1,81 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "负类补服务失败、期待落空与态度退款模式；正类补短评与结尾推荐；三条问题LF加否定、转折与对冲守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_wait_fail",
+      "paradigm": "structural",
+      "rationale": "负类：长等待+服务失败共现才判负，排除值得等待等正面语境",
+      "code": "def lf_neg_wait_fail(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bworth (?:the|that) wait\\b|\\bno wait\\b|\\bdidn.?t wait\\b|\\bshort wait\\b', t):\n        return ABSTAIN\n    wait = re.search(r'\\b(?:waited|waiting|wait|took (?:over |about |almost )?\\d+\\s*(?:min|mins|minute|minutes|hour|hours)|took forever|never (?:came|arrived|showed up|brought))\\b', t)\n    fails = 0\n    for pat in [r'\\bnever (?:came|arrived|showed up|brought)\\b', r'\\brefus(?:ed|e)\\b', r'\\bno (?:apology|apologies)\\b', r'\\b(?:didn.?t|did not|never) apologiz', r'\\brude\\b', r'\\bignored\\b', r'\\bunprofessional\\b', r'\\bwrong order\\b', r'\\bcold (?:food|fries|burger|meal)\\b', r'\\bhung up\\b', r'\\bunacceptable\\b']:\n        if re.search(pat, t):\n            fails += 1\n    if (wait and fails >= 1) or (fails >= 2 and re.search(r'\\b(?:bad|poor|terrible|horrible|awful|disappoint|worst)\\b', t)):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_letdown_hype",
+      "paradigm": "pattern",
+      "rationale": "负类：期待落空与旧爱失望语义，命中两类或多信号才判负",
+      "code": "def lf_neg_letdown_hype(text):\n    import re\n    t = text.lower()\n    hits = 0\n    for pat in [r'\\b(?:really |so )?wanted to (?:love|like)\\b', r'\\bused to (?:love|like|be (?:great|good|amazing))\\b', r'\\bnot what it used to be\\b', r'\\b(?:don.?t|do not|didn.?t) (?:get|understand) the hype\\b', r'\\bdidn.?t live up to\\b', r'\\bfell flat\\b', r'\\bexpected (?:more|better|so much more)\\b', r'\\bunderwhelm', r'\\bnot impressed\\b', r'\\bwouldn.?t recommend\\b', r'\\bwon.?t be back\\b', r'\\bnever (?:coming|going) back\\b', r'\\bfirst and last time\\b', r'\\boverrated\\b', r'\\blet ?down\\b']:\n        if re.search(pat, t):\n            hits += 1\n    if hits >= 2:\n        return 0\n    if hits == 1 and re.search(r'\\b(?:disappoint|sad|sorry|bad|poor|worst|never|not worth|mediocre|bland|cold|rude)\\b', t):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_pos_short_verdict",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：短评强正结论覆盖Great breakfast类，全否定守卫防误判",
+      "code": "def lf_pos_short_verdict(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 160 or len(t) < 3:\n        return ABSTAIN\n    if re.search(r'\\bnot (?:bad|too bad|half bad)\\b', t):\n        return 1 if len(t) < 120 else ABSTAIN\n    if re.search(r'\\b(?:not|never|no)\\b|\\b\\w+n.?t\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:disappoint|mediocre|bland|cold|rude|slow|dirty|overpriced|meh|worst|horrible|terrible|awful|soggy|stale)\\b', t):\n        return ABSTAIN\n    pos = re.findall(r'\\b(?:great|good|delicious|amazing|excellent|awesome|perfect|best|love|loved|tasty|wonderful|fantastic|friendly|nice|fresh|clean|solid|recommend|favorite|bomb|legit)\\b', t)\n    if len(pos) >= 2:\n        return 1\n    if len(pos) == 1 and len(t) <= 90:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_pos_tail_recommend",
+      "paradigm": "lexicon_balance",
+      "rationale": "正类：结尾推荐与回归意愿加权，负面少才投票，覆盖长文净正",
+      "code": "def lf_pos_tail_recommend(text):\n    import re\n    t = text.lower()\n    marks = list(re.finditer(r'\\b(?:but|however|although|though|overall|in the end|bottom line)\\b', t))\n    if marks:\n        tail = t[marks[-1].start():]\n    else:\n        tail = t[-max(120, len(t)//3):]\n    pos = [r'highly recommend', r'definitely (?:go|come|be) back', r'will (?:definitely |surely )?be back', r'can.?t wait to (?:go|come) back', r'love (?:this|the) place', r'\\bfavorite\\b', r'\\bbest\\b', r'amazing', r'delicious', r'friendly', r'attentive', r'fresh', r'\\bgreat\\b', r'perfect', r'worth (?:it|the)', r'\\benjoyed\\b', r'good value', r'generous portions']\n    neg = [r'disappoint', r'\\bcold\\b', r'\\brude\\b', r'\\bslow\\b', r'\\bwaited\\b', r'overpriced', r'\\bbland\\b', r'\\bdirty\\b', r'never again', r'not worth', r'wouldn.?t recommend', r'won.?t be back', r'mediocre']\n    ps = sum(1 for p in pos if re.search(p, t))\n    pt = sum(1 for p in pos if re.search(p, tail))\n    ns = sum(1 for p in neg if re.search(p, t))\n    nt = sum(1 for p in neg if re.search(p, tail))\n    score = ps + 2 * pt - ns - 2 * nt\n    if pt >= 1 and score >= 2 and nt <= 1 and ns <= 2:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_neg_rude_refund",
+      "paradigm": "structural",
+      "rationale": "负类：拒绝退款、不道歉、辱骂等强共现判负，覆盖服务纠纷簇",
+      "code": "def lf_neg_rude_refund(text):\n    import re\n    t = text.lower()\n    strong = [r'\\brefus(?:ed|e) (?:a )?refund\\b', r'\\b(?:didn.?t|did not|never) apologiz', r'\\bno (?:apology|apologies)\\b', r'\\bextremely rude\\b', r'\\bvery rude\\b', r'\\bso rude\\b', r'\\bhung up on\\b', r'\\blied to (?:me|us|him|her)\\b', r'\\bignored (?:us|me|our)\\b', r'\\bunprofessional\\b']\n    hits = 0\n    for p in strong:\n        if re.search(p, t):\n            hits += 1\n    manager = re.search(r'\\bmanager\\b', t)\n    if hits >= 2 or (hits >= 1 and manager):\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "补否定正词、结尾强负与避雷守卫，阈值收紧减少褒贬混合误判",
+      "code": "def lf_pos_lexicon_balance(text):\n    import re\n    t = text.lower()\n    pos = ['great','delicious','amazing','excellent','friendly','love this place','awesome','perfect','fantastic','tasty','favorite','highly recommend','will be back','can not wait','wonderful','impressed','super','best','good','nice']\n    neg = ['worst','horrible','terrible','awful','rude','disappoint','disgusting','never again','waste of money','not worth','overpriced','bland','soggy','unfriendly','no longer','went downhill']\n    if re.search(r'\\bwould avoid\\b|\\bavoid (?:this|these|any of)\\b|\\bdon.?t expect\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:not|never|wasn.?t|isn.?t|didn.?t|don.?t)\\b(?:\\s+\\w+){0,2}\\s+(?:good|great|amazing|delicious|worth|impressed|recommend)\\b', t):\n        return ABSTAIN\n    marks = list(re.finditer(r'\\b(but|however|although|though|unfortunately|yet|overall)\\b', t))\n    b = marks[-1].start() if marks else len(t)\n    tail = t[b:]\n    if re.search(r'\\b(?:not worth|wouldn.?t recommend|won.?t be back|never (?:be|coming|going) back|not good|wasn.?t (?:great|good)|skip (?:this|it))\\b', tail):\n        return ABSTAIN\n    pos_score = sum(1 for w in pos if w in t) + sum(1 for w in pos if w in tail)\n    neg_score = sum(1 for w in neg if w in t) + 2 * sum(1 for w in neg if w in tail)\n    if pos_score >= 2 and pos_score - neg_score >= 3:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_positive_return",
+      "paradigm": "surgery",
+      "rationale": "排除used to/wanted to love及后续转折、不再回头等反悔语境",
+      "code": "def lf_positive_return(text):\n    import re\n    text = text.lower()\n    pattern = r'\\b((?:not|never|wouldn.?t|don.?t)(?:\\s+\\w+){0,2}\\s+)?(?:highly recommend|will (?:definitely |certainly )?(?:be back|return)|can.?t wait to (?:go back|return)|love this place)\\b'\n    for match in re.finditer(pattern, text):\n        if match.group(1) is not None:\n            continue\n        pre = text[max(0, match.start()-40):match.start()]\n        post = text[match.end():match.end()+90]\n        if re.search(r'\\b(?:used to|wanted to|thought i(?:.?d| would)|really wanted to|would love to)\\s*$', pre):\n            continue\n        if re.search(r'^\\s*(?:but|however|until|and now|now i|though)\\b', post):\n            continue\n        if re.search(r'\\b(?:won.?t|wouldn.?t|never)\\s+(?:be back|return|come back|going back)\\b', text[match.end():]):\n            continue\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_neg_lexicon_balance",
+      "paradigm": "surgery",
+      "rationale": "加否定之否定、对冲弱负面与正面词表，避免好评中轻微抱怨误判",
+      "code": "def lf_neg_lexicon_balance(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bin a good way\\b|\\bnot (?:that|too|so) (?:bad|horrible|terrible)\\b|\\bnot horrible\\b|\\bnot bad\\b|\\bcan.?t complain\\b|\\bno complaints?\\b|\\bnothing wrong\\b|\\bnot disappointed\\b|\\b(?:a little|a tad|slightly|somewhat|kind of|kinda) (?:disappoint|pricey|overpriced|underwhelm)', t):\n        return ABSTAIN\n    neg = ['worst','horrible','terrible','awful','rude','disappoint','disgusting','bad experience','poor service','never again','waste of money','ripped off','went downhill','gone downhill','not what it used to be','overpriced','never coming back','never going back','not going back','will not be back','mediocre','unfriendly','soggy','bland','dirty']\n    pos = ['great','delicious','amazing','excellent','friendly','love this place','awesome','perfect','fantastic','tasty','favorite','recommend','will be back','good','nice','best','bomb','fresh','clean']\n    marks = list(re.finditer(r'\\b(but|however|although|though|unfortunately|yet)\\b', t))\n    b = marks[-1].start() if marks else len(t)\n    tail = t[b:]\n    neg_score = sum(1 for w in neg if w in t) + sum(1 for w in neg if w in tail)\n    pos_score = sum(1 for w in pos if w in t) + sum(1 for w in pos if w in tail)\n    if neg_score >= 2 and neg_score - pos_score >= 2:\n        return 0\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_positive_return",
+      "paradigm": "surgery",
+      "rationale": "留一删除损失仅-0.007，边界脆弱；供编译器与modify对比择优",
+      "code": ""
+    }
+  ]
+}

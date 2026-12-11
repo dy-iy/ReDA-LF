@@ -1,0 +1,65 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增占位符/节日/计划三类 ham 规则及账单诈骗/铃声下载 spam；两条问题 LF 收紧商业排除与个人短语守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_placeholder_ham",
+      "paradigm": "structural",
+      "rationale": "覆盖含&lt;#&gt;占位符的日常聊天，排除长号码与收费词，投ham。",
+      "code": "def lf_placeholder_ham(text):\n    import re\n    t = text.lower()\n    if not re.search(r'(&lt;#&gt;|&lt;|&gt;|<#>|\\bgt\\b|\\blt\\b)', t):\n        return ABSTAIN\n    if re.search(r'\\b(www|http|prize|cash|txt|urgent|stop|cost|ppm|shortcode|po box|subscription|renewed|charged|billing|premium|ringtone|download|unlimited|free msg|account statement|identifier code|expires)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b\\d{6,}\\b', t):\n        return ABSTAIN\n    score = 0\n    if re.search(r\"\\b(i|i'm|my|me|we|us|our)\\b\", t):\n        score += 1\n    if re.search(r'\\b(you|your|u|ur)\\b', t):\n        score += 1\n    if re.search(r'\\b(just|got|get|come|going|know|think|like|want|need|ok|day|time|home|here|there)\\b', t):\n        score += 1\n    if score >= 2:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_festival_greeting",
+      "paradigm": "pattern",
+      "rationale": "多次happy或节日问候长串且无收费链接，判ham。",
+      "code": "def lf_festival_greeting(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(www|http|prize|cash|ppm|p\\.msg|shortcode|subscription|ringtone|download|unlimited|call 08)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b\\d{6,}\\b', t):\n        return ABSTAIN\n    happy = len(re.findall(r'\\bhappy\\b', t))\n    wish = len(re.findall(r'\\bwish(ing)?\\b', t))\n    festivals = len(re.findall(r'\\b(new year|christmas|diwali|eid|pongal|sankranti|republic day|independence day|ugadi|shivratri|may day|good morning|good night)\\b', t))\n    if happy >= 2 or (wish >= 1 and festivals >= 2) or festivals >= 3:\n        if re.search(r'\\b(u|you|your|all|friends?|family|dear)\\b', t) or happy >= 2:\n            return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_casual_plan_confirm",
+      "paradigm": "lexicon_balance",
+      "rationale": "私人时间地点确认或短确认语，排除促销词与长号码。",
+      "code": "def lf_casual_plan_confirm(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(www|http|prize|cash|txt|urgent|stop|cost|ppm|p\\.?msg|shortcode|po box|subscription|renewed|charged|billing|premium|ringtone|poly|download|unlimited|free msg|account statement|identifier code|expires)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b\\d{7,}\\b', t) or re.search(r'\\b08\\d{8,}\\b', t):\n        return ABSTAIN\n    plan = re.search(r'\\b(still on|going to|come (here|over|round)|meet (me|you|at)|at (seven|eight|nine|ten|\\d{1,2}(:\\d{2})?)|tonight|tomorrow|this (evening|afternoon|weekend)|pub|village|should i|are you|r u|u wanna|do you want to)\\b', t)\n    personal = re.search(r\"\\b(i|i'm|my|me|we|us|you|your|u|ur)\\b\", t)\n    ask = ('?' in t) or re.search(r'\\bok\\b', t)\n    if plan and personal and ask:\n        if not re.search(r'\\b(any time any network|unlimited|mins|texts|video phone|new video|handset|tariff)\\b', t):\n            return HAM\n    if re.search(r'\\b(ok|okay|thanx|thanks|cheers)\\b', t) and len(t.split()) <= 8 and not re.search(r'\\d{5,}', t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_account_statement_scam",
+      "paradigm": "structural",
+      "rationale": "账单/积分/验证码/过期+电话多特征组合，识别账单诈骗。",
+      "code": "def lf_account_statement_scam(text):\n    import re\n    t = text.lower()\n    features = 0\n    if re.search(r'\\bprivate\\b', t):\n        features += 1\n    if re.search(r'\\b(account statement|statement)\\b', t):\n        features += 1\n    if re.search(r'\\b(un-?redeemed|unredeemed|points?)\\b', t):\n        features += 1\n    if re.search(r'\\b(identifier code|expires)\\b', t):\n        features += 1\n    if re.search(r'\\bcall\\b', t) and re.search(r'\\b0\\d{9,}\\b|\\b\\d{8,}\\b', t):\n        features += 1\n    if features >= 3:\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_ringtone_download_offer",
+      "paradigm": "pattern",
+      "rationale": "铃声/图片/游戏等内容+下载动作+短码或收费价，判spam。",
+      "code": "def lf_ringtone_download_offer(text):\n    import re\n    t = text.lower()\n    content = re.search(r'\\b(ringtone|ringtones|polyphonic|poly|tones|wallpaper|logo|game|games|video clip|camcorder|handset)\\b', t)\n    action = re.search(r'\\b(text|txt|reply|download|collect|send|get)\\b', t)\n    cost = re.search(r'\\b(\\d{1,2}\\s*p\\b|ppm|p\\.?\\s*msg|per msg|per min|charges apply|\\d{4,6})\\b', t)\n    if content and action and cost:\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_personal_chat",
+      "paradigm": "surgery",
+      "rationale": "扩充商业/账单/长号码排除，保留个人聊天核心覆盖并减少误判。",
+      "code": "def lf_personal_chat(text):\n    import re\n    t = text.lower()\n    if len(t) > 160:\n        return ABSTAIN\n    if re.search(r'\\b(www|http|prize|cash|txt|urgent|stop|cost|ppm|shortcode|po box|16\\+|free msg|ringtone|download|unlimited|freefone|account statement|identifier code|expires|un-?redeemed|unredeemed|points|private|any time any network|mins|tariff|handset|camcorder|video phone|stoptxt|upd8)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b0\\d{9,}\\b', t) or re.search(r'\\b\\d{8,}\\b', t):\n        return ABSTAIN\n    score = 0\n    if re.search(r\"\\b(i'm|i'll|i've|i'd|my|me|we|us)\\b\", t):\n        score += 1\n    if re.search(r'\\b(you|your|u|ur)\\b', t):\n        score += 1\n    if re.search(r'\\b(think|know|sure|sorry|good|like|come|going|got|get|text|call|ask|tell|let|need|want)\\b', t):\n        score += 1\n    if score >= 2 and len(re.findall(r\"[a-z']+\", t)) <= 28:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_spam_subscription_charge",
+      "paradigm": "surgery",
+      "rationale": "仅保留订阅/收费名词触发，free分支要求短码或退订结构，排除个人短语。",
+      "code": "def lf_spam_subscription_charge(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(subscription|renewed|charged|billing|premium|ringtone|poly|polys|msg@|ppm|p\\.?\\s*msg|per msg|per min)\\b', t):\n        if re.search(r'\\b(reply|stop|text|call|www|http|cost|price|charges?|mobile|shortcode)\\b', t) or re.search(r'\\b\\d{4,6}\\b', t):\n            if not re.search(r'\\b(hi|hello|dear|love|miss)\\b', t):\n                return SPAM\n    if re.search(r'\\b(free|complimentary)\\b', t):\n        if re.search(r'\\b(text|txt|reply|call|www|http|now)\\b', t):\n            if re.search(r'\\b\\d{4,6}\\b|\\b0\\d{9,}\\b', t) or re.search(r'\\b(stop|unsubscribe|opt out|toll free|shortcode)\\b', t):\n                if not re.search(r\"\\b(i'm free|you free|r u free|are you free|free tonight|free tomorrow|free now|when you free|call me|text me|msg me|b4 u call|once you free)\\b\", t):\n                    return SPAM\n    return ABSTAIN\n"
+    }
+  ]
+}

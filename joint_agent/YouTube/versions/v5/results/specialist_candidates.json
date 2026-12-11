@@ -1,0 +1,65 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "新增4条垃圾推广规则并精修视频观点LF，防互动诱饵误判。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_social_url_only_spam",
+      "paradigm": "structural",
+      "rationale": "覆盖仅含社交/视频外链或外链带CTA的引流评论。",
+      "code": "def lf_social_url_only_spam(text):\n    import re\n    t = text.lower()\n    if not re.search(r'https?://|www\\.', t):\n        return ABSTAIN\n    if not re.search(r'(?:facebook|youtube|youtu\\.be|instagram|twitter|x\\.com|tiktok|twitch|discord|telegram|whatsapp)', t):\n        return ABSTAIN\n    rest = re.sub(r'https?://\\S+|www\\.\\S+', ' ', t)\n    words = re.findall(r'[a-z]{2,}', rest)\n    cta = re.search(r'\\b(?:subscribe|share|comment|like|follow|watch|check|channel|video)\\b', rest)\n    if len(words) <= 4 or cta:\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_price_listing_promo",
+      "paradigm": "pattern",
+      "rationale": "覆盖多价格商品清单和购买引导型垃圾推广。",
+      "code": "def lf_price_listing_promo(text):\n    import re\n    t = text.lower()\n    prices = len(re.findall(r'(?:[$€£]\\s?\\d+|\\b\\d+\\s?(?:usd|dollars?|eur|gbp)\\b)', t))\n    if prices >= 2 and re.search(r'\\b(?:price|buy|purchase|order|sale|deal|discount|shipping|gb|unlocked|wifi|4g|inch|model|core|intel)\\b', t):\n        return SPAM\n    if prices >= 1 and re.search(r'\\b(?:purchase|order|buy|for\\s+sale|sale|discount|price)\\b', t) and re.search(r'\\b(?:gb|unlocked|wifi|4g|inch|model|core|intel)\\b', t):\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_channel_cta_bundle",
+      "paradigm": "structural",
+      "rationale": "覆盖多CTA捆绑频道/视频导流的推广评论。",
+      "code": "def lf_channel_cta_bundle(text):\n    import re\n    t = text.lower()\n    cta = 0\n    for p in (r'\\bsubscribe\\b', r'\\bsuscribe\\b', r'\\bfollow\\b', r'\\bshare\\b', r'\\bcomment\\b', r'\\blike\\b', r'\\bwatch\\b', r'\\bcheck\\s+(?:out|my|the)\\b'):\n        if re.search(p, t):\n            cta += 1\n    selfref = re.search(r'\\b(?:my|our)\\s+(?:channel|video|page|account|cover|parody)\\b|\\bcome\\s+on\\s+my\\s+channel\\b|\\bcheck\\s+my\\b', t)\n    bait = re.search(r'\\b(?:like\\s+this\\s+comment|comment\\s+if|share\\s+this|subscribe|suscribe|follow\\s+me|thumbs?\\s+up\\s+if)\\b', t)\n    if cta >= 2 and (selfref or bait):\n        return SPAM\n    if cta >= 3 and re.search(r'\\bchannel\\b', t):\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_html_anchor_promo",
+      "paradigm": "structural",
+      "rationale": "覆盖HTML锚链接伴随营销词或订阅词的推广。",
+      "code": "def lf_html_anchor_promo(text):\n    import re\n    t = text.lower()\n    if not re.search(r'<a\\s+[^>]*href\\s*=', t) and not re.search(r'href\\s*=\\s*https?://', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:subscribe|share|comment|buy|purchase|order|price|sale|deal|discount|channel|download|site)\\b', t):\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_short_affect_reaction",
+      "paradigm": "lexicon_balance",
+      "rationale": "覆盖短篇个人情绪/评价类正常评论，排除推广线索。",
+      "code": "def lf_short_affect_reaction(text):\n    import re\n    t = text.lower()\n    if len(t) > 160:\n        return ABSTAIN\n    if re.search(r'https?://|www\\.|\\b(?:subscribe|share|comment|like\\s+this\\s+comment|follow|channel|buy|price|sale|discount|order|purchase)\\b', t):\n        return ABSTAIN\n    affect = re.search(r'\\b(?:sad|happy|sexy|hot|crazy|underrated|meaningful|memories|vibe|love|hate|beautiful|awesome|cute|weird|weirdo|annoying|amazing|best|worst|bad|nice)\\b', t)\n    if affect:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "补互动诱饵和sub me否定守卫，防将投票诱饵判为正常观点。",
+      "code": "def lf_video_opinion(text):\n    import re\n    text = text.lower()\n    if re.search(r'https?://|www\\.|\\b(?:subscribe|suscribe|check\\s+out|my\\s+channel|follow\\s+me|earn|prize|sub\\s+me)\\b', text):\n        return ABSTAIN\n    if re.search(r'\\b(?:like\\s+this\\s+comment|comment\\s+if|share\\s+this|thumbs?\\s+up\\s+if|subscribe\\s+if)\\b', text):\n        return ABSTAIN\n    opinion = r'\\b(?:love|like|hate|great|amazing|beautiful|awesome|best|worst|boring)\\b'\n    subject = r'\\b(?:song|music|video|voice|dance|performance|singer|beat|lyrics)\\b'\n    if re.search(opinion, text) and re.search(subject, text):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "delete",
+      "target": "lf_video_opinion",
+      "paradigm": "surgery",
+      "rationale": "delete_delta_q为正且易被互动诱饵误用，删除候选可纠错。",
+      "code": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 补负面服务叙事/尾段判负，收紧正面规则与三条问题LF边界",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_final_verdict",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "尾段最终判负：绝不回头/不值/失望等结论句覆盖负面收尾"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_tail_recommend",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "尾段强负面否决、排除not good与best friend，末句否定则弃权"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_service_narrative",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "瞄准负面服务叙事：告知/等待/绝不回头+负面词共现"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_enthusiasm",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "强正面词密集+感叹/尾句热情，绕开泛泛好评与否定反讽"
+    }
+  ]
+}

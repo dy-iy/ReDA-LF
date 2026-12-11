@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 补充负面失望、转折、尾部净分与正面低调工艺赞扬规则；收紧三条问题LF并删除低值推荐规则。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_neg_contrast_verdict",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "转折后负面裁决：but/however/overall后接disappointing等才投负"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_disappointment_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "负面混合失望：长文净负分+尾部否定触发，覆盖Not good enough类"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_tail_net_v3",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "尾部40%净负分投票，补负面长文尾巴与片尾总结"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_understated_praise",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "低调正面：结尾worth/recommend/enjoyed且无强负面尾巴"
+    },
+    {
+      "action": "delete",
+      "target": "lf_positive_recommendation",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "delete_delta_q>0，误报多，删除可降噪"
+    }
+  ]
+}

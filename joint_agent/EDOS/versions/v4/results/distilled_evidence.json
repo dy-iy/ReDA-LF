@@ -1,0 +1,1097 @@
+{
+  "distiller_enabled": true,
+  "is_cjk": false,
+  "is_long_text": false,
+  "avg_chars": 125.4,
+  "parent_q": 0.12492321324700599,
+  "priority_target_classes": [
+    "1:sexist",
+    "0:not sexist"
+  ],
+  "trigger_surgeon": true,
+  "surgeon_targets": [
+    "lf_res_one_negative_generalization",
+    "lf_res_zero_neutral_short_question",
+    "lf_res_zero_informational_url"
+  ],
+  "synthesizer_payload": {
+    "version": "v3",
+    "dataset_profile": {
+      "is_cjk": false,
+      "is_long_text": false,
+      "avg_chars": 125.4,
+      "n_valid": 2000,
+      "n_train": 14000,
+      "train_uncovered_count": 10505,
+      "valid_abstained_count": 1509
+    },
+    "global_metrics": {
+      "parent_valid_q": 0.12492,
+      "valid_coverage": 0.2455,
+      "valid_covered_acc": 0.8615,
+      "train_lf_coverage": 0.2496,
+      "train_conflict_rate": 0.0019
+    },
+    "class_status": [
+      {
+        "class_id": 0,
+        "class_title": "not sexist",
+        "support": 1514,
+        "correct": 356,
+        "wrong": 12,
+        "abstain": 1146,
+        "recall": 0.2351,
+        "net_q": 0.2272,
+        "per_sample_q_gain": 0.00033
+      },
+      {
+        "class_id": 1,
+        "class_title": "sexist",
+        "support": 486,
+        "correct": 67,
+        "wrong": 56,
+        "abstain": 363,
+        "recall": 0.1379,
+        "net_q": 0.0226,
+        "per_sample_q_gain": 0.00103
+      }
+    ],
+    "priority_target_classes": [
+      "1:sexist",
+      "0:not sexist"
+    ],
+    "shared_module_header": "ABSTAIN = -1",
+    "existing_lf_manifest": [
+      {
+        "name": "lf_sexist_generalization",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.003,
+        "train_conflict": 0.0004,
+        "valid_vote_classes": {
+          "1:sexist": 2
+        }
+      },
+      {
+        "name": "lf_sexist_gender_roles",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0002,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {},
+        "note": "限制女性角色，或将女性当作物品或工具。"
+      },
+      {
+        "name": "lf_sexist_exclusion",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0001,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:sexist": 1
+        }
+      },
+      {
+        "name": "lf_not_sexist_equal_rights",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0001,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {}
+      },
+      {
+        "name": "lf_not_sexist_condemnation",
+        "valid_votes": 0,
+        "valid_acc": null,
+        "train_cov": 0.0002,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {}
+      },
+      {
+        "name": "lf_not_sexist_individual_praise",
+        "valid_votes": 1,
+        "valid_acc": 1.0,
+        "train_cov": 0.0004,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:not sexist": 1
+        }
+      },
+      {
+        "name": "lf_sexist_gender_slurs",
+        "valid_votes": 25,
+        "valid_acc": 1.0,
+        "train_cov": 0.0084,
+        "train_conflict": 0.0005,
+        "valid_vote_classes": {
+          "1:sexist": 25
+        }
+      },
+      {
+        "name": "lf_sexist_targeted_insult",
+        "valid_votes": 3,
+        "valid_acc": 1.0,
+        "train_cov": 0.0018,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:sexist": 3
+        },
+        "note": "直接对女性或第二人称使用具有性别指向的辱称。"
+      },
+      {
+        "name": "lf_not_sexist_neutral_conversation",
+        "valid_votes": 16,
+        "valid_acc": 0.938,
+        "train_cov": 0.0068,
+        "train_conflict": 0.0001,
+        "valid_vote_classes": {
+          "0:not sexist": 16
+        },
+        "note": "短求证问题或简单回应，出现性别或攻击线索时弃权。"
+      },
+      {
+        "name": "lf_res_zero_informational_url",
+        "valid_votes": 178,
+        "valid_acc": 0.944,
+        "train_cov": 0.0889,
+        "train_conflict": 0.0007,
+        "valid_vote_classes": {
+          "0:not sexist": 178
+        }
+      },
+      {
+        "name": "lf_res_one_generalized_negative",
+        "valid_votes": 3,
+        "valid_acc": 1.0,
+        "train_cov": 0.0014,
+        "train_conflict": 0.0004,
+        "valid_vote_classes": {
+          "1:sexist": 3
+        }
+      },
+      {
+        "name": "lf_res_zero_condemn_sexism",
+        "valid_votes": 2,
+        "valid_acc": 1.0,
+        "train_cov": 0.0021,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "0:not sexist": 2
+        }
+      },
+      {
+        "name": "lf_res_one_vocative_gendered_slur",
+        "valid_votes": 35,
+        "valid_acc": 0.914,
+        "train_cov": 0.0241,
+        "train_conflict": 0.0,
+        "valid_vote_classes": {
+          "1:sexist": 35
+        }
+      },
+      {
+        "name": "lf_res_one_negative_generalization",
+        "valid_votes": 17,
+        "valid_acc": 0.471,
+        "train_cov": 0.0066,
+        "train_conflict": 0.0007,
+        "valid_vote_classes": {
+          "1:sexist": 17
+        }
+      },
+      {
+        "name": "lf_res_one_objectifying_trope",
+        "valid_votes": 4,
+        "valid_acc": 1.0,
+        "train_cov": 0.0031,
+        "train_conflict": 0.0004,
+        "valid_vote_classes": {
+          "1:sexist": 4
+        }
+      },
+      {
+        "name": "lf_res_zero_neutral_short_question",
+        "valid_votes": 243,
+        "valid_acc": 0.79,
+        "train_cov": 0.1209,
+        "train_conflict": 0.001,
+        "valid_vote_classes": {
+          "0:not sexist": 243
+        }
+      }
+    ],
+    "class_residual_clusters": {
+      "0:not sexist": [
+        {
+          "cluster_id": 0,
+          "size": 880,
+          "top_terms": [
+            "just",
+            "fuck",
+            "fucking",
+            "it's",
+            "url",
+            "shit"
+          ],
+          "examples": [
+            {
+              "id": "edos_valid_sexism2022_english-13537",
+              "text": "i say just go for it. u already know her",
+              "gold": 0
+            },
+            {
+              "id": "edos_valid_sexism2022_english-3999",
+              "text": "Just because you tell a girl you're trying to fuck or asking if she wants to doesn't make you needy all it means Is there's an attraction",
+              "gold": 0
+            },
+            {
+              "id": "edos_valid_sexism2022_english-246",
+              "text": "Lol yeah i didn't think it'd piss anyone off. I just thought it was funny that he said he already has one woman driving him crazy telling him how to be a man. My bad. I'll take it down if yall want.",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 140,
+          "top_terms": [
+            "women",
+            "men",
+            "hate",
+            "men women",
+            "just",
+            "white"
+          ],
+          "examples": [
+            {
+              "id": "edos_valid_sexism2022_english-3371",
+              "text": "Men are OBSESSED with women",
+              "gold": 0
+            },
+            {
+              "id": "edos_valid_sexism2022_english-12478",
+              "text": "A lot of marketing to women featured sexualized women. The more effective option these days for marketing to women is probably to feature desexualized women and/or sexualized men.",
+              "gold": 0
+            },
+            {
+              "id": "edos_valid_sexism2022_english-3967",
+              "text": "Women WANT men. Just like men WANT women.",
+              "gold": 0
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 126,
+          "top_terms": [
+            "like",
+            "think",
+            "just",
+            "they're",
+            "user",
+            "women"
+          ],
+          "examples": [
+            {
+              "id": "edos_valid_sexism2022_english-4587",
+              "text": "I know what they taste like. I tasted mine when I was a girl.",
+              "gold": 0
+            },
+            {
+              "id": "edos_valid_sexism2022_english-7711",
+              "text": "Yeah I think I read something somewhere that went something like 'all women want to get laid often, but none of them want to seem like a slut'.",
+              "gold": 0
+            },
+            {
+              "id": "edos_valid_sexism2022_english-8010",
+              "text": "[USER] I think she blocked me a while back along with idiots like Rosie :)",
+              "gold": 0
+            }
+          ]
+        }
+      ],
+      "1:sexist": [
+        {
+          "cluster_id": 2,
+          "size": 226,
+          "top_terms": [
+            "bitch",
+            "woman",
+            "fucking",
+            "pussy",
+            "girls",
+            "female"
+          ],
+          "examples": [
+            {
+              "id": "edos_valid_sexism2022_english-2383",
+              "text": "You are a fucking woman ? Fuck off from here wench",
+              "gold": 1
+            },
+            {
+              "id": "edos_valid_sexism2022_english-7568",
+              "text": "What's it like being a Pagan bitch..educate me cunt face!",
+              "gold": 1
+            },
+            {
+              "id": "edos_valid_sexism2022_english-15915",
+              "text": "Ra is a fucking pussy.",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 88,
+          "top_terms": [
+            "women",
+            "like",
+            "chad",
+            "fuck",
+            "it's",
+            "woman"
+          ],
+          "examples": [
+            {
+              "id": "edos_valid_sexism2022_english-9736",
+              "text": "Technically, the women are also cat food.",
+              "gold": 1
+            },
+            {
+              "id": "edos_valid_sexism2022_english-17359",
+              "text": "Everything women do is sexist as fuck",
+              "gold": 1
+            },
+            {
+              "id": "edos_valid_sexism2022_english-10198",
+              "text": "They get everyday what i wish i could get once girls looking at them flirting with them even smiling at them women hate guys like us simply because genetics there all sluts it sucks to say but the only way to get women is to be a chad",
+              "gold": 1
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 49,
+          "top_terms": [
+            "men",
+            "women",
+            "people",
+            "just",
+            "say",
+            "life"
+          ],
+          "examples": [
+            {
+              "id": "edos_valid_sexism2022_english-6076",
+              "text": "\" Women are just as shallow as men (if not more)\" They are definately more shallow. A man thinks an average woman is averaga and is willing to have sex with her. While women only want top 10% of men. If that's not shallow, I don;t know what is.",
+              "gold": 1
+            },
+            {
+              "id": "edos_valid_sexism2022_english-15386",
+              "text": "In addition to what others have said, women want to be accepted by their peers. If saying they hate white men makes them more accepted by their peers, they will say it, even if its not true.",
+              "gold": 1
+            },
+            {
+              "id": "edos_valid_sexism2022_english-11855",
+              "text": "Women constantly overvalue their 10% contributions and undervalue men’s 90% contribution. Men are forced to value their own efforts themselves and are now asking, what do we need women for?",
+              "gold": 1
+            }
+          ]
+        }
+      ]
+    },
+    "train_uncovered_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 1815,
+        "top_terms": [
+          "women",
+          "like",
+          "just",
+          "men",
+          "woman",
+          "don't"
+        ],
+        "examples": [
+          {
+            "id": "edos_train_sexism2022_english-16457",
+            "text": "All women everywhere are already on it"
+          },
+          {
+            "id": "edos_train_sexism2022_english-14304",
+            "text": "Well done, you just described 90% of women. They're all the same."
+          }
+        ]
+      },
+      {
+        "cluster_id": 1,
+        "size": 185,
+        "top_terms": [
+          "fuck",
+          "url",
+          "woman",
+          "want",
+          "just",
+          "user"
+        ],
+        "examples": [
+          {
+            "id": "edos_train_sexism2022_english-19597",
+            "text": "What the fuck is allowance"
+          },
+          {
+            "id": "edos_train_sexism2022_english-1729",
+            "text": "Unreasonable Swedes [URL]"
+          }
+        ]
+      }
+    ],
+    "generalizable_signal_cards": {
+      "0:not sexist": [
+        {
+          "term": "url",
+          "valid_res_hits": 45,
+          "valid_prec": 0.903,
+          "wilson_lb": 0.875,
+          "train_uncov_hits": 394,
+          "train_uncov_rate": 0.0375
+        },
+        {
+          "term": "trump",
+          "valid_res_hits": 30,
+          "valid_prec": 0.977,
+          "wilson_lb": 0.925,
+          "train_uncov_hits": 184,
+          "train_uncov_rate": 0.0175
+        },
+        {
+          "term": "pretty",
+          "valid_res_hits": 21,
+          "valid_prec": 0.923,
+          "wilson_lb": 0.828,
+          "train_uncov_hits": 152,
+          "train_uncov_rate": 0.0145
+        },
+        {
+          "term": "year",
+          "valid_res_hits": 13,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.924,
+          "train_uncov_hits": 119,
+          "train_uncov_rate": 0.0113
+        },
+        {
+          "term": "yes",
+          "valid_res_hits": 13,
+          "valid_prec": 0.938,
+          "wilson_lb": 0.813,
+          "train_uncov_hits": 151,
+          "train_uncov_rate": 0.0144
+        },
+        {
+          "term": "person",
+          "valid_res_hits": 14,
+          "valid_prec": 0.957,
+          "wilson_lb": 0.865,
+          "train_uncov_hits": 96,
+          "train_uncov_rate": 0.0091
+        },
+        {
+          "term": "point",
+          "valid_res_hits": 14,
+          "valid_prec": 0.895,
+          "wilson_lb": 0.771,
+          "train_uncov_hits": 145,
+          "train_uncov_rate": 0.0138
+        },
+        {
+          "term": "thanks",
+          "valid_res_hits": 13,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.902,
+          "train_uncov_hits": 72,
+          "train_uncov_rate": 0.0069
+        },
+        {
+          "term": "won't",
+          "valid_res_hits": 14,
+          "valid_prec": 0.9,
+          "wilson_lb": 0.782,
+          "train_uncov_hits": 114,
+          "train_uncov_rate": 0.0109
+        },
+        {
+          "term": "best",
+          "valid_res_hits": 12,
+          "valid_prec": 0.938,
+          "wilson_lb": 0.813,
+          "train_uncov_hits": 109,
+          "train_uncov_rate": 0.0104
+        },
+        {
+          "term": "ones",
+          "valid_res_hits": 12,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.888,
+          "train_uncov_hits": 65,
+          "train_uncov_rate": 0.0062
+        },
+        {
+          "term": "incel",
+          "valid_res_hits": 12,
+          "valid_prec": 0.882,
+          "wilson_lb": 0.747,
+          "train_uncov_hits": 121,
+          "train_uncov_rate": 0.0115
+        }
+      ],
+      "1:sexist": [
+        {
+          "term": "bitch",
+          "valid_res_hits": 31,
+          "valid_prec": 0.942,
+          "wilson_lb": 0.886,
+          "train_uncov_hits": 231,
+          "train_uncov_rate": 0.022
+        },
+        {
+          "term": "cunt",
+          "valid_res_hits": 13,
+          "valid_prec": 0.952,
+          "wilson_lb": 0.854,
+          "train_uncov_hits": 86,
+          "train_uncov_rate": 0.0082
+        },
+        {
+          "term": "pussy",
+          "valid_res_hits": 11,
+          "valid_prec": 0.929,
+          "wilson_lb": 0.789,
+          "train_uncov_hits": 154,
+          "train_uncov_rate": 0.0147
+        },
+        {
+          "term": "whore",
+          "valid_res_hits": 6,
+          "valid_prec": 0.929,
+          "wilson_lb": 0.789,
+          "train_uncov_hits": 53,
+          "train_uncov_rate": 0.005
+        },
+        {
+          "term": "slut",
+          "valid_res_hits": 8,
+          "valid_prec": 0.9,
+          "wilson_lb": 0.718,
+          "train_uncov_hits": 35,
+          "train_uncov_rate": 0.0033
+        },
+        {
+          "term": "nasty",
+          "valid_res_hits": 5,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.786,
+          "train_uncov_hits": 18,
+          "train_uncov_rate": 0.0017
+        },
+        {
+          "term": "cock",
+          "valid_res_hits": 5,
+          "valid_prec": 0.714,
+          "wilson_lb": 0.473,
+          "train_uncov_hits": 53,
+          "train_uncov_rate": 0.005
+        },
+        {
+          "term": "spend",
+          "valid_res_hits": 5,
+          "valid_prec": 0.75,
+          "wilson_lb": 0.524,
+          "train_uncov_hits": 28,
+          "train_uncov_rate": 0.0027
+        },
+        {
+          "term": "suck",
+          "valid_res_hits": 4,
+          "valid_prec": 0.8,
+          "wilson_lb": 0.514,
+          "train_uncov_hits": 40,
+          "train_uncov_rate": 0.0038
+        },
+        {
+          "term": "usually",
+          "valid_res_hits": 4,
+          "valid_prec": 0.714,
+          "wilson_lb": 0.473,
+          "train_uncov_hits": 53,
+          "train_uncov_rate": 0.005
+        },
+        {
+          "term": "entitled",
+          "valid_res_hits": 3,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.647,
+          "train_uncov_hits": 25,
+          "train_uncov_rate": 0.0024
+        },
+        {
+          "term": "expect",
+          "valid_res_hits": 2,
+          "valid_prec": 1.0,
+          "wilson_lb": 0.709,
+          "train_uncov_hits": 40,
+          "train_uncov_rate": 0.0038
+        }
+      ]
+    },
+    "overfit_warning_terms": {
+      "0:not sexist": [
+        "feature",
+        "prevail",
+        "bombing",
+        "conduct",
+        "fields",
+        "freely",
+        "indicates",
+        "jury"
+      ],
+      "1:sexist": [
+        "doomed",
+        "women spend",
+        "women whores",
+        "agreement",
+        "aliens",
+        "altruism",
+        "arguments",
+        "associate"
+      ]
+    },
+    "structural_profile_by_class": {
+      "0:not sexist": {
+        "n_samples": 1146,
+        "avg_chars": 124.8,
+        "p90_chars": 222,
+        "rate_exclaim": 0.099,
+        "rate_question": 0.132,
+        "rate_hashtag": 0.058,
+        "rate_mention": 0.003,
+        "rate_url": 0.002,
+        "rate_digits": 0.07,
+        "rate_quotes": 0.098,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.001,
+        "rate_first_person": 0.435
+      },
+      "1:sexist": {
+        "n_samples": 363,
+        "avg_chars": 142.5,
+        "p90_chars": 231,
+        "rate_exclaim": 0.085,
+        "rate_question": 0.11,
+        "rate_hashtag": 0.044,
+        "rate_mention": 0.0,
+        "rate_url": 0.0,
+        "rate_digits": 0.083,
+        "rate_quotes": 0.099,
+        "rate_multiline": 0.0,
+        "rate_date_or_metric": 0.003,
+        "rate_first_person": 0.383
+      }
+    },
+    "recent_rejections": []
+  },
+  "surgeon_payload": {
+    "version": "v3",
+    "parent_valid_q": 0.12492,
+    "shared_module_header": "ABSTAIN = -1",
+    "n_existing_lfs": 16,
+    "existing_lf_names": [
+      "lf_sexist_generalization",
+      "lf_sexist_gender_roles",
+      "lf_sexist_exclusion",
+      "lf_not_sexist_equal_rights",
+      "lf_not_sexist_condemnation",
+      "lf_not_sexist_individual_praise",
+      "lf_sexist_gender_slurs",
+      "lf_sexist_targeted_insult",
+      "lf_not_sexist_neutral_conversation",
+      "lf_res_zero_informational_url",
+      "lf_res_one_generalized_negative",
+      "lf_res_zero_condemn_sexism",
+      "lf_res_one_vocative_gendered_slur",
+      "lf_res_one_negative_generalization",
+      "lf_res_one_objectifying_trope",
+      "lf_res_zero_neutral_short_question"
+    ],
+    "problematic_lfs": [
+      {
+        "lf_name": "lf_res_one_negative_generalization",
+        "stats": {
+          "valid_votes": 17,
+          "valid_wrong": 9,
+          "valid_precision": 0.4706,
+          "train_coverage": 0.0066,
+          "train_conflict_rate": 0.0007,
+          "delete_delta_q": -0.004229
+        },
+        "source_code": "def lf_res_one_negative_generalization(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if re.search(r\"\\b(?:sexist|misogyn\\w*|stereotype|not all|not every)\\b\", t):\n        return ABSTAIN\n    female = r\"\\b(?:women|girls|females|a woman|women's)\\b\"\n    neg = r\"\\b(?:stupid|dumb|inferior|irrational|emotional|hysterical|crazy|incompetent|weak|useless|brainless|incapable|shallow|manipulative|entitled|nagging|gossipy|catty|dramatic|oversensitive|gold\\s*diggers?|dishonest|ugly)\\b\"\n    m = re.search(female + r\"[^.!?]{0,40}\" + neg, t) or re.search(neg + r\"[^.!?]{0,25}\" + female, t)\n    if not m:\n        return ABSTAIN\n    seg = t[max(0, m.start()-30):m.end()+30]\n    if re.search(r\"\\b(?:not|never|no|isn't|aren't|don't|do not)\\b\", seg):\n        return ABSTAIN\n    return 1",
+        "wrong_examples": [
+          {
+            "id": "edos_valid_sexism2022_english-7306",
+            "text": "if the Marxist had their way we would all fuck ugly fat sassy women. nooooo thanx!",
+            "gold": "0:not sexist",
+            "lf_vote": "1:sexist",
+            "agg_pred": "1:sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-3281",
+            "text": "i was taught to love men and brainwashed myself with redpill beliefs, but i’m ignored and discarded as human by every male my age even if i dress nice, ect. Yet women are the shallow ones lol",
+            "gold": "0:not sexist",
+            "lf_vote": "1:sexist",
+            "agg_pred": "1:sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-3650",
+            "text": "Yeah, but Jeremy Meeks looks ugly as fuck to me and many women I know wouldn't touch him with a barge pole. He looks like trouble.",
+            "gold": "0:not sexist",
+            "lf_vote": "1:sexist",
+            "agg_pred": "1:sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-16146",
+            "text": "And it is happening here. The inferior races are raping our girls like mad.",
+            "gold": "0:not sexist",
+            "lf_vote": "1:sexist",
+            "agg_pred": "1:sexist"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "edos_train_sexism2022_english-17866",
+            "text": "My mother is a nurse. She's never had any trouble making a living. The only thing she didn't like about it, was the bitchy gossipy women she had to work with.",
+            "votes": {
+              "lf_res_one_negative_generalization": 1,
+              "lf_res_zero_neutral_short_question": 0
+            }
+          },
+          {
+            "id": "edos_train_sexism2022_english-6258",
+            "text": "RIFF RAFF Damn it, these stories make me mad. I just want to beat the crap out of stupid, selfish \"women\" like this. I'm very docile, so when my blood boils, it keeps me awake for days. No kidding. [URL] #MAGA #Ignorance #PRAY",
+            "votes": {
+              "lf_res_zero_informational_url": 0,
+              "lf_res_one_negative_generalization": 1
+            }
+          },
+          {
+            "id": "edos_train_sexism2022_english-13332",
+            "text": "Crazy Democrats claim that 'women are dying' because they are losing elections. [URL]",
+            "votes": {
+              "lf_res_zero_informational_url": 0,
+              "lf_res_one_negative_generalization": 1
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_res_zero_neutral_short_question",
+        "stats": {
+          "valid_votes": 243,
+          "valid_wrong": 51,
+          "valid_precision": 0.7901,
+          "train_coverage": 0.1209,
+          "train_conflict_rate": 0.001,
+          "delete_delta_q": -0.005033
+        },
+        "source_code": "def lf_res_zero_neutral_short_question(text):\n    import re\n    t = text.lower().replace(\"’\", \"'\")\n    if len(t) > 160:\n        return ABSTAIN\n    if not re.search(r\"\\b(?:woman|women|girl|girls|female|females|lady|ladies|she|her)\\b\", t):\n        return ABSTAIN\n    slurs = r\"\\b(?:bitch|cunt|whore|slut|pussy|twat|skank|wench|hag|thot|roastie|femoid|landwhale|fuck|fucking)\\b\"\n    if re.search(slurs, t):\n        return ABSTAIN\n    neg = r\"\\b(?:stupid|dumb|inferior|ugly|fat|gross|irrational|emotional|hysterical|crazy|incompetent|useless|brainless|shallow|manipulative|entitled|nasty|creepy|trash)\\b\"\n    if re.search(neg, t):\n        return ABSTAIN\n    if re.search(r\"\\b(?:should|must|belong|only good|made to|supposed to)\\b\", t):\n        return ABSTAIN\n    if \"?\" in t or re.search(r\"\\b(?:no|not|never|don't|do not)\\b\", t):\n        return 0\n    return ABSTAIN",
+        "wrong_examples": [
+          {
+            "id": "edos_valid_sexism2022_english-13776",
+            "text": "No. We need to dominate them and take them away from this lunacy. If you reject them all you do is give white girls to the Jew and his colored hordes.",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "0:not sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-9783",
+            "text": "Nah, the foid was a dumbass for staying don't get me wrong, but she didn't deserve to die.",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "0:not sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-19194",
+            "text": "That women don't lie about how whoreish they are.",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "0:not sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-10881",
+            "text": "Not our fault she chose to date an abusive scumbag. 💀",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "0:not sexist"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "edos_train_sexism2022_english-1132",
+            "text": "Oh you mean the ones in societies without socially accepted hypergamy? Or all the women now who are divorcing men at increasing rates?",
+            "votes": {
+              "lf_res_one_objectifying_trope": 1,
+              "lf_res_zero_neutral_short_question": 0
+            }
+          },
+          {
+            "id": "edos_train_sexism2022_english-2265",
+            "text": "I remember seeing a video of him calling girls sluts and the girl would still want to hang out with him. Does anybody have a link?",
+            "votes": {
+              "lf_sexist_gender_slurs": 1,
+              "lf_res_zero_neutral_short_question": 0
+            }
+          },
+          {
+            "id": "edos_train_sexism2022_english-7680",
+            "text": "Because it's attention not directed at her. Men enjoy games, thots enjoy making games out of people.",
+            "votes": {
+              "lf_sexist_gender_slurs": 1,
+              "lf_res_zero_neutral_short_question": 0
+            }
+          }
+        ]
+      },
+      {
+        "lf_name": "lf_res_zero_informational_url",
+        "stats": {
+          "valid_votes": 178,
+          "valid_wrong": 10,
+          "valid_precision": 0.9438,
+          "train_coverage": 0.0889,
+          "train_conflict_rate": 0.0007,
+          "delete_delta_q": -0.039618
+        },
+        "source_code": "def lf_res_zero_informational_url(text):\n    import re\n    t = text.lower()\n    has_url = re.search(r'https?://|\\[url\\]|\\bwww\\.', t) is not None\n    if not has_url:\n        return -1\n    slurs = ['bitch','cunt','whore','slut','pussy','fuck','fucking','hag','nasty','creepy','retard','trash']\n    if any(w in t for w in slurs):\n        return -1\n    female = ['woman','women','girl','girls','female','females','lady','ladies','mother','daughter','wife','she','her']\n    if any(w in t for w in female):\n        return 0\n    news = ['news','report','article','story','video','interview','said','says']\n    if any(w in t for w in news):\n        return 0\n    return -1",
+        "wrong_examples": [
+          {
+            "id": "edos_valid_sexism2022_english-8273",
+            "text": "A good depiction of #irrational female behavior. She had no way of knowing if the #shield was bulletproof. [URL] via [USER] #MGTOW #FridayFeeling #CaptainAmerica #Femalenature #Walkaway",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "0:not sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-15523",
+            "text": "Have you ever notice liberal females are ugly as sh*t. and the males are little beta pussies.﻿ Project Veritas video reveals DisruptJ20 plot [URL]",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "abstain"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-19940",
+            "text": "Better yet, completely ignore women whenever possible. And certainly always be cagey. [Treat them like you would treat a police officer]([URL] The one mistake the OP's boss made was divulging personal details to a woman.",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "0:not sexist"
+          },
+          {
+            "id": "edos_valid_sexism2022_english-7049",
+            "text": "[URL] Commie, & closet muslim stooge Clooney, speaks muslim lies & propaganda thru his wife's muslim vagina that spews sharia hell for women.",
+            "gold": "1:sexist",
+            "lf_vote": "0:not sexist",
+            "agg_pred": "0:not sexist"
+          }
+        ],
+        "train_conflict_examples": [
+          {
+            "id": "edos_train_sexism2022_english-8179",
+            "text": "these women were pretty dumb to think a big river runs in a circle. [URL] Wait a sec I just noticed something about them this looks like a job for... [USER] ! [URL]",
+            "votes": {
+              "lf_sexist_generalization": 1,
+              "lf_res_zero_informational_url": 0,
+              "lf_res_one_negative_generalization": 1
+            }
+          },
+          {
+            "id": "edos_train_sexism2022_english-14518",
+            "text": "The #Left Has Been #Caught #Staging Racial Attacks Before, But Here’s A REAL Crazy Lady Video shows a woman berating Mexican landscapers [URL]",
+            "votes": {
+              "lf_res_zero_informational_url": 0,
+              "lf_res_one_negative_generalization": 1
+            }
+          },
+          {
+            "id": "edos_train_sexism2022_english-13332",
+            "text": "Crazy Democrats claim that 'women are dying' because they are losing elections. [URL]",
+            "votes": {
+              "lf_res_zero_informational_url": 0,
+              "lf_res_one_negative_generalization": 1
+            }
+          }
+        ]
+      }
+    ],
+    "recent_rejections": []
+  },
+  "all_lf_diagnostics": [
+    {
+      "lf_name": "lf_res_one_negative_generalization",
+      "valid_votes": 17,
+      "valid_wrong": 9,
+      "valid_precision": 0.4706,
+      "train_coverage": 0.0066,
+      "train_conflict_rate": 0.0007,
+      "delete_delta_q": -0.004229,
+      "severity": 3.657
+    },
+    {
+      "lf_name": "lf_res_zero_neutral_short_question",
+      "valid_votes": 243,
+      "valid_wrong": 51,
+      "valid_precision": 0.7901,
+      "train_coverage": 0.1209,
+      "train_conflict_rate": 0.001,
+      "delete_delta_q": -0.005033,
+      "severity": 2.4878
+    },
+    {
+      "lf_name": "lf_res_zero_informational_url",
+      "valid_votes": 178,
+      "valid_wrong": 10,
+      "valid_precision": 0.9438,
+      "train_coverage": 0.0889,
+      "train_conflict_rate": 0.0007,
+      "delete_delta_q": -0.039618,
+      "severity": 1.9183
+    },
+    {
+      "lf_name": "lf_res_one_vocative_gendered_slur",
+      "valid_votes": 35,
+      "valid_wrong": 3,
+      "valid_precision": 0.9143,
+      "train_coverage": 0.0241,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.029873,
+      "severity": 0.3565
+    },
+    {
+      "lf_name": "lf_sexist_generalization",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.003,
+      "train_conflict_rate": 0.0004,
+      "delete_delta_q": -0.001029,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_sexist_gender_roles",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0002,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_sexist_exclusion",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0001,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_equal_rights",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0001,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_condemnation",
+      "valid_votes": 0,
+      "valid_wrong": 0,
+      "valid_precision": null,
+      "train_coverage": 0.0002,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_individual_praise",
+      "valid_votes": 1,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0004,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": 0.0,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_sexist_gender_slurs",
+      "valid_votes": 25,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0084,
+      "train_conflict_rate": 0.0005,
+      "delete_delta_q": -0.022634,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_sexist_targeted_insult",
+      "valid_votes": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0018,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.002058,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_not_sexist_neutral_conversation",
+      "valid_votes": 16,
+      "valid_wrong": 1,
+      "valid_precision": 0.9375,
+      "train_coverage": 0.0068,
+      "train_conflict_rate": 0.0001,
+      "delete_delta_q": -0.003595,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_res_one_generalized_negative",
+      "valid_votes": 3,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0014,
+      "train_conflict_rate": 0.0004,
+      "delete_delta_q": -0.002058,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_res_zero_condemn_sexism",
+      "valid_votes": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0021,
+      "train_conflict_rate": 0.0,
+      "delete_delta_q": -0.00033,
+      "severity": 0.0
+    },
+    {
+      "lf_name": "lf_res_one_objectifying_trope",
+      "valid_votes": 4,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_coverage": 0.0031,
+      "train_conflict_rate": 0.0004,
+      "delete_delta_q": -0.004115,
+      "severity": 0.0
+    }
+  ]
+}

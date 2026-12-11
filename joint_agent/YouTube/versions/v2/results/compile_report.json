@@ -1,0 +1,198 @@
+{
+  "parent_q": 0.291295,
+  "compiled_q": 0.601562,
+  "delta_q": 0.310268,
+  "parent_obj": 0.25954,
+  "compiled_obj": 0.572036,
+  "delta_obj": 0.312495,
+  "fold_mean": 0.599825,
+  "fold_std": 0.117514,
+  "train_conflict": 0.00297,
+  "passes_gate": true,
+  "n_raw_valid": 5,
+  "n_raw_invalid": 0,
+  "n_overfit_filtered": 0,
+  "n_selected": 5,
+  "selected_operations": [
+    {
+      "action": "add",
+      "target": "lf_short_affection_eval",
+      "source_agent": "JointAgent",
+      "rationale": "短文本含爱/赞/遗憾等词且无推广链接，覆盖ham短评与情感表达。"
+    },
+    {
+      "action": "add",
+      "target": "lf_check_creator_selfplug",
+      "source_agent": "JointAgent",
+      "rationale": "识别第一人称创作内容+check/share等祈使，覆盖音乐/视频自荐spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_media_impact",
+      "source_agent": "JointAgent",
+      "rationale": "识别makes me/reminds me等个人共鸣句，无推广线索时判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_repetitive_promo_burst",
+      "source_agent": "JointAgent",
+      "rationale": "长文本重复三词组或星号刷屏且带推广词，覆盖刷屏式spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_imperative_channel_subscribe",
+      "source_agent": "JointAgent",
+      "rationale": "礼貌祈使+订阅/访问自己的频道或页面，覆盖频道交换类spam。"
+    }
+  ],
+  "selection_trace": [
+    {
+      "step": 1,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_short_affection_eval:3",
+      "action": "add",
+      "target": "lf_short_affection_eval",
+      "marginal_delta_obj": 0.188386,
+      "marginal_delta_q": 0.1875,
+      "cumulative_delta_q": 0.1875
+    },
+    {
+      "step": 2,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_check_creator_selfplug:0",
+      "action": "add",
+      "target": "lf_check_creator_selfplug",
+      "marginal_delta_obj": 0.072554,
+      "marginal_delta_q": 0.071429,
+      "cumulative_delta_q": 0.258929
+    },
+    {
+      "step": 3,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_personal_media_impact:4",
+      "action": "add",
+      "target": "lf_personal_media_impact",
+      "marginal_delta_obj": 0.019406,
+      "marginal_delta_q": 0.015625,
+      "cumulative_delta_q": 0.274554
+    },
+    {
+      "step": 4,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_repetitive_promo_burst:2",
+      "action": "add",
+      "target": "lf_repetitive_promo_burst",
+      "marginal_delta_obj": 0.018793,
+      "marginal_delta_q": 0.017857,
+      "cumulative_delta_q": 0.292411
+    },
+    {
+      "step": 5,
+      "event": "select",
+      "candidate_id": "JointAgent:add:lf_imperative_channel_subscribe:1",
+      "action": "add",
+      "target": "lf_imperative_channel_subscribe",
+      "marginal_delta_obj": 0.013356,
+      "marginal_delta_q": 0.017857,
+      "cumulative_delta_q": 0.310268
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "JointAgent:add:lf_check_creator_selfplug:0",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_check_creator_selfplug",
+      "paradigm": "structural",
+      "rationale": "识别第一人称创作内容+check/share等祈使，覆盖音乐/视频自荐spam。",
+      "selected": true,
+      "atomic_delta_q": 0.071429,
+      "atomic_delta_obj": 0.072308,
+      "valid_hits": 12,
+      "valid_correct": 12,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 122,
+      "train_new_cov_hits": 34,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_imperative_channel_subscribe:1",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_imperative_channel_subscribe",
+      "paradigm": "pattern",
+      "rationale": "礼貌祈使+订阅/访问自己的频道或页面，覆盖频道交换类spam。",
+      "selected": true,
+      "atomic_delta_q": 0.026786,
+      "atomic_delta_obj": 0.024585,
+      "valid_hits": 7,
+      "valid_correct": 7,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 95,
+      "train_new_cov_hits": 22,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_repetitive_promo_burst:2",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_repetitive_promo_burst",
+      "paradigm": "structural",
+      "rationale": "长文本重复三词组或星号刷屏且带推广词，覆盖刷屏式spam。",
+      "selected": true,
+      "atomic_delta_q": 0.017857,
+      "atomic_delta_obj": 0.018018,
+      "valid_hits": 2,
+      "valid_correct": 2,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 16,
+      "train_new_cov_hits": 8,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_short_affection_eval:3",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_short_affection_eval",
+      "paradigm": "lexicon_balance",
+      "rationale": "短文本含爱/赞/遗憾等词且无推广链接，覆盖ham短评与情感表达。",
+      "selected": true,
+      "atomic_delta_q": 0.1875,
+      "atomic_delta_obj": 0.188386,
+      "valid_hits": 57,
+      "valid_correct": 49,
+      "valid_wrong": 8,
+      "valid_precision": 0.8596,
+      "train_hits": 446,
+      "train_new_cov_hits": 332,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    },
+    {
+      "candidate_id": "JointAgent:add:lf_personal_media_impact:4",
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_personal_media_impact",
+      "paradigm": "lexicon_balance",
+      "rationale": "识别makes me/reminds me等个人共鸣句，无推广线索时判ham。",
+      "selected": true,
+      "atomic_delta_q": 0.0625,
+      "atomic_delta_obj": 0.06535,
+      "valid_hits": 15,
+      "valid_correct": 15,
+      "valid_wrong": 0,
+      "valid_precision": 1.0,
+      "train_hits": 85,
+      "train_new_cov_hits": 46,
+      "overfit_rejected": false,
+      "overfit_reason": null
+    }
+  ],
+  "invalid_candidates": []
+}

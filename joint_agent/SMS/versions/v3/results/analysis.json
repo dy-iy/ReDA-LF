@@ -1,0 +1,21 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "add",
+  "summary": "JointAgent: 新增3条ham与2条spam互补规则，并收紧个人聊天规则以排除推广与号码。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_spam_subscription_charge",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "覆盖spam订阅扣费/铃声推广；付费词加回复/网址/短码组合。"
+    },
+    {
+      "action": "add",
+      "target": "lf_spam_urgent_cash_landline",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "覆盖spam紧急领奖/现金假日类；急迫+奖励+09电话或领取动作。"
+    }
+  ]
+}

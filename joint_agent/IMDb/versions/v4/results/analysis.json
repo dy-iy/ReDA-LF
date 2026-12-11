@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 新增3条负面净情感/判词/个人失望规则，2条正面混合与安全推荐；精修正推荐与两词典规则，删冗余正推荐。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_mixed_overall_positive",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "正面词净分+转折/尾段加权，覆盖褒贬混合正评"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_personal_disappointment",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "第一人称失望体验模式，补负面召回"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_net_balance_v2",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "负面净情感+尾部加权，覆盖长评负面残差"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_verdict_phrases_v2",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "末段否定推荐/浪费/弃看短语，高精度负面判词"
+    },
+    {
+      "action": "modify",
+      "target": "lf_pos_lexicon_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "加负尾守卫/否定跳过/尾段正面要求，提精度"
+    }
+  ]
+}

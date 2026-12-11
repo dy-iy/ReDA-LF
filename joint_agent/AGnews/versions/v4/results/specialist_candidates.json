@@ -1,0 +1,73 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "补商业财报/金融/高管3条，加科技网页与体育报道各1条；三条问题LF加通用语境守卫。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_business_earnings_quarterly",
+      "paradigm": "pattern",
+      "rationale": "瞄准财报季度报道，要求多财务词+金额并排除政治体育语境",
+      "code": "def lf_business_earnings_quarterly(text):\n    import re\n    t = text.lower()\n    fin = re.findall(r'\\b(?:earnings|revenue|revenues|profits?|losses?|net income|operating income|sales|fiscal|quarterly|quarter|dividends?|margins?|forecast|outlook|guidance)\\b', t)\n    if len(fin) < 2:\n        return ABSTAIN\n    if not re.search(r'\\b(?:billion|million|percent|cents?|dollars?|euros?|\\$)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:president|minister|election|parliament|government|troops|military|killed|war|terror)\\b', t) and not re.search(r'\\b(?:earnings|revenue|profits?|shareholders|stock|investors)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:coach|team|league|match|playoff|touchdown|wickets?|innings?)\\b', t) and not re.search(r'\\b(?:revenue|earnings|profits?|shareholders|billion|million|percent)\\b', t):\n        return ABSTAIN\n    return 2\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_business_finance_market",
+      "paradigm": "lexicon_balance",
+      "rationale": "金融财经净分：商业词抵扣政治/体育词，覆盖市场交易题材",
+      "code": "def lf_business_finance_market(text):\n    import re\n    t = text.lower()\n    biz = re.findall(r'\\b(?:stocks?|shares?|shareholders?|investors?|securities|markets?|trading|exchange|earnings|revenue|profits?|dividends?|fund|funds|economy|economic|acquisition|merger|buyout|billion|million|percent|dollars?|euros?|oil|commodit(?:y|ies))\\b', t)\n    pol = re.findall(r'\\b(?:president|minister|election|parliament|government|troops|military|killed|terror|militant|diplomatic|summit)\\b', t)\n    spo = re.findall(r'\\b(?:coach|team|league|match|playoff|touchdown|wickets?|innings?|tournament)\\b', t)\n    score = len(biz) - 2 * len(pol) - 2 * len(spo)\n    if len(biz) >= 2 and score >= 2:\n        return 2\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_business_ceo_corporate",
+      "paradigm": "pattern",
+      "rationale": "高管/董事会/公司任命类，配合体育战争守卫",
+      "code": "def lf_business_ceo_corporate(text):\n    import re\n    t = text.lower()\n    exec_cue = re.search(r'\\b(?:chief executive|ceo|chief operating officer|chief financial officer|cfo|chairman|chairwoman|board of directors|corporate|corporation)\\b', t)\n    if not exec_cue:\n        return ABSTAIN\n    if not re.search(r'\\b(?:company|companies|corp|corporation|inc|ltd|firm|business|enterprise|board|shareholders?|stakeholders?|executives?)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:coach|team|league|match|playoff|touchdown|wickets?|goalkeeper|quarterback)\\b', t) and not re.search(r'\\b(?:earnings|revenue|shareholders?|stock|shares|billion|million)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:war|troops|military|killed|terror|militant|diplomatic)\\b', t) and not re.search(r'\\b(?:earnings|revenue|shareholders?|stock|shares|billion|million|company)\\b', t):\n        return ABSTAIN\n    return 2\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_scitech_web_software",
+      "paradigm": "pattern",
+      "rationale": "瞄准微软/网页/软件平台题材，避开过拟合泛词并加体育守卫",
+      "code": "def lf_scitech_web_software(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bsports network\\b', t):\n        return ABSTAIN\n    tech = re.findall(r'\\b(?:microsoft|linux|windows|web|website|websites|spam|online|video|videos|users?|technology|technologies|browser|browsers|platform|platforms|apps?|wireless|broadband|gadget|gadgets|devices?|chips?)\\b', t)\n    strong = re.search(r'\\b(?:microsoft|linux|windows|web|website|spam|browser|platform|users?|wireless|broadband|gadget)\\b', t)\n    if len(tech) >= 2 and strong:\n        if re.search(r'\\b(?:coach|league|match|playoff|touchdown|wickets?|innings?)\\b', t) and not re.search(r'\\b(?:microsoft|linux|windows|web|spam|online|browser|platform)\\b', t):\n            return ABSTAIN\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_sports_team_report_generic",
+      "paradigm": "structural",
+      "rationale": "强化体育强线索+比分，排除购物节/电子游戏/天气季节",
+      "code": "def lf_sports_team_report_generic(text):\n    import re\n    t = text.lower()\n    strong = re.search(r'\\b(?:coach|roster|franchise|playoffs?|tournament|qualifier|wickets?|innings?|touchdown|goalkeeper|quarterback|pitcher|rebound|assists?|batting)\\b', t)\n    teamcue = re.findall(r'\\b(?:team|teams|club|league|season|match|game|victory|wins?|won|defeated|beat|scored|points)\\b', t)\n    score = re.search(r'\\b\\d{1,3}\\s?[-\\u2013]\\s?\\d{1,3}\\b', t)\n    if re.search(r'\\b(?:holiday|christmas|shopping|shoppers?|retail|buyers?)\\b', t) and not strong:\n        return ABSTAIN\n    if re.search(r'\\bvideo games?\\b', t) and not strong:\n        return ABSTAIN\n    if strong and (len(teamcue) >= 1 or score):\n        return 1\n    if len(teamcue) >= 2 and score:\n        return 1\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_technology_product_gadgets",
+      "paradigm": "surgery",
+      "rationale": "删泛词web/online/network，需强产品词并加Sports Network守卫",
+      "code": "def lf_technology_product_gadgets(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\bsports network\\b', t):\n        return ABSTAIN\n    product = re.findall(r'\\b(?:wireless|broadband|mobile|phones?|handheld|consoles?|gadget|gadgets|devices?|chips?|semiconductor|operating system|applications?|apps?|servers?|databases?|browser|firmware)\\b', t)\n    if not product:\n        return ABSTAIN\n    techctx = re.search(r'\\b(?:launch|launched|release|released|unveil|unveiled|develop|developed|features?|upgrade|upgraded|download|downloaded|install|installed|connect|wireless|broadband|semiconductor|operating system|platform|app|database)\\b', t)\n    sports = re.search(r'\\b(?:coach|team|league|match|playoff|touchdown|wickets?|innings?|scored|goals?)\\b', t)\n    bizstrict = re.search(r'\\b(?:earnings|revenue|profit|dividend|shareholders|acquisition|merger|buyout|shares|stock)\\b', t)\n    if len(product) >= 2 or techctx:\n        if sports and not re.search(r'\\b(?:wireless|broadband|mobile|handheld|console|gadget|chips?|semiconductor|operating system|platform|app|database|browser)\\b', t):\n            return ABSTAIN\n        if bizstrict and not techctx:\n            return ABSTAIN\n        return 3\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_business_company_deal",
+      "paradigm": "surgery",
+      "rationale": "加科技发布/人口研究/体育通用守卫，收紧误伤边界",
+      "code": "def lf_business_company_deal(text):\n    import re\n    t = text.lower()\n    corp = re.findall(r'\\b(?:company|companies|corp|corporation|inc|ltd|firm|business|enterprise|group|manufacturer|retailer|dealer|maker|bank|airline|carrier)\\b', t)\n    strongdeal = re.search(r'\\b(?:buy|buys|bought|buying|purchase|purchased|purchasing|sell|sells|sold|selling|stake|shares|stock|earnings|revenue|profits?|loss|dividend|bankruptcy|quarterly|fiscal|forecast|sales|prices?|billion|million|percent)\\b', t)\n    if not (corp and strongdeal):\n        return ABSTAIN\n    if re.search(r'\\b(?:president|minister|election|parliament|government|administration|diplomatic|summit|talks|party|war|conflict|terror|terrorist|militant|population|residents?|foreign-born|census)\\b', t) and not re.search(r'\\b(?:earnings|revenue|profits?|loss|dividend|bankruptcy|shares|stock|stake|billion|million|percent|quarterly|fiscal)\\b', t):\n        return ABSTAIN\n    tech = re.search(r'\\b(?:software|version|unveil|unveiled|launch|launched|website|web|online|browser|download|platform|apps?|virus|viruses|satellite|database|usenet|forums?)\\b', t)\n    harddeal = re.search(r'\\b(?:buy|buys|bought|purchase|purchased|sell|sold|stake|shares|stock|earnings|revenue|profits?|loss|dividend|bankruptcy|billion|million|percent|acquisition|merger|buyout)\\b', t)\n    if tech and not harddeal:\n        return ABSTAIN\n    sports = re.search(r'\\b(?:coach|team|player|league|match|game|season|victory|scored|wickets?|innings?)\\b', t)\n    if sports and not re.search(r'\\b(?:shares|stock|earnings|revenue|profits?|loss|dividend|bankruptcy|buy|bought|purchase|purchased|sold|stake|billion|million)\\b', t):\n        return ABSTAIN\n    return 2\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "modify",
+      "target": "lf_sports_match_report",
+      "paradigm": "surgery",
+      "rationale": "加购物节/电子游戏/天气季节守卫，防泛season/game误触",
+      "code": "def lf_sports_match_report(text):\n    import re\n    t = text.lower()\n    if re.search(r'\\b(?:holiday|christmas|shopping|shoppers?|retail|consumer|buyers?|gifts?)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:video game|video games|computer game|computer games)\\b', t) and not re.search(r'\\b(?:coach|league|match|victory|playoff|tournament|wickets?|innings?|scored|goals?)\\b', t):\n        return ABSTAIN\n    if re.search(r'\\b(?:hurricane|storm|weather|typhoon|forecasters?)\\b', t) and not re.search(r'\\b(?:coach|team|league|match|playoff|touchdown|wickets?|innings?|goals?)\\b', t):\n        return ABSTAIN\n    cues = re.findall(r'\\b(?:coach|team|teams|player|players|season|league|match|game|games|victory|wins?|won|lost|defeated|beat|scored|points|goals?|touchdown|runs?|wickets?|innings?|tournament|cup|playoff|playoffs|franchise|roster|injury|contract)\\b', t)\n    if not cues:\n        return ABSTAIN\n    if len(cues) >= 2:\n        if re.search(r'\\b(?:stocks?|shares?|investors?|earnings|revenue|profit|dollar|euro|oil|killed|troops|military|parliament|election)\\b', t) and not re.search(r'\\b(?:coach|team|league|season|match|victory|scored|points|cup|playoff|touchdown|wickets?|innings?|goals?|defeated|beat)\\b', t):\n            return ABSTAIN\n        if re.search(r'\\b(?:coach|league|season|match|victory|scored|points|cup|playoff|touchdown|wickets?|innings?|goals?|defeated|beat)\\b', t):\n            return 1\n    return ABSTAIN\n"
+    }
+  ]
+}

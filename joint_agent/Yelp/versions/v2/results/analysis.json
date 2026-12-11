@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "add",
+  "summary": "JointAgent: 补负面净分/避雷/衰退与正面推荐，收紧阳性LF防转折与污染误伤",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_lexicon_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "长评论正面净分+转折加权，补正面召回"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_lexicon_balance",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "长评论负净值+转折后加权，补负面召回"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_avoid_advice",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "避雷劝退短语精准判负"
+    },
+    {
+      "action": "add",
+      "target": "lf_pos_recommend_strong",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "强推荐正向短语补正面覆盖"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_decline",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "今不如昔/失望叙事负面"
+    }
+  ]
+}

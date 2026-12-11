@@ -1,0 +1,28 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 补4条spam通用规则(分享引导/域外导流/社交裸链/丑闻诱饵)+1条ham怀旧互动；精修短好评LF加推广守卫",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_checkout_share_youtube",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "覆盖spam簇:check out+外链/视频/播放列表的分享引流，非本人观点时投spam"
+    },
+    {
+      "action": "modify",
+      "target": "lf_short_affection_eval",
+      "source_agent": "JointAgent",
+      "paradigm": "surgery",
+      "reason": "补check out/search/my new track/sub/裸域名/长数字守卫，消除导流误判"
+    },
+    {
+      "action": "add",
+      "target": "lf_domain_bait_pointer",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "覆盖spam簇:可疑域名/拆分域名+看这里/搜索等指令的导流"
+    }
+  ]
+}

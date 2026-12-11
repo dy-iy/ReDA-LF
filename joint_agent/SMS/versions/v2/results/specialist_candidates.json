@@ -1,0 +1,49 @@
+{
+  "mode": "joint_agent",
+  "summaries": {
+    "JointAgent": "针对ham低召回新增口语确认、第一人称聊天、个人问句；spam补充费率短码与链接邀约。"
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_ok_ack",
+      "paradigm": "pattern",
+      "rationale": "覆盖ok/ok lor等短确认，避开含促销数字的文本，投ham。",
+      "code": "def lf_ok_ack(text):\n    import re\n    t = text.strip().lower()\n    if len(t) > 25:\n        return ABSTAIN\n    if re.fullmatch(r\"(ok|okay|k|alright|aight|ok lor|lol ok)[\\s.!?]*\", t):\n        return HAM\n    if re.match(r\"^ok\\b\", t) and not re.search(r\"\\b(www|http|free|win|prize|cash|txt|send|stop|cost|\\d{4,})\\b\", t):\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_personal_chat",
+      "paradigm": "structural",
+      "rationale": "第一/第二人称口语聊天且无促销词，补ham私聊残差。",
+      "code": "def lf_personal_chat(text):\n    import re\n    t = text.lower()\n    if len(t) > 160:\n        return ABSTAIN\n    if re.search(r\"\\b(www|http|prize|cash|txt|urgent|stop|cost|ppm|shortcode|po box|16\\+|free msg|ringtone|download)\\b\", t):\n        return ABSTAIN\n    score = 0\n    if re.search(r\"\\b(i'm|i'll|i've|i'd|my|me|we|us)\\b\", t):\n        score += 1\n    if re.search(r\"\\b(you|your|u|ur)\\b\", t):\n        score += 1\n    if re.search(r\"\\b(think|know|sure|sorry|good|like|come|going|got|get|text|call|ask|tell|let|need|want)\\b\", t):\n        score += 1\n    if score >= 2 and len(re.findall(r\"[a-z']+\", t)) <= 28:\n        return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_personal_question",
+      "paradigm": "structural",
+      "rationale": "含人称的日常问句/确认，无营销数字链接，投ham。",
+      "code": "def lf_personal_question(text):\n    import re\n    t = text.lower().strip()\n    if len(t) > 120:\n        return ABSTAIN\n    if re.search(r\"(www|http|txt|send stop|cost|ppm|prize|cash|win|free|urgent|po box|16\\+|\\d{4,})\", t):\n        return ABSTAIN\n    if re.search(r\"^(r|are|can|could|do|did|will|would|shall|should|have|has|is|was)\\b\", t) or re.search(r\"\\?\\s*$\", t):\n        if re.search(r\"\\b(you|we|i|u|ur|me|my|your|our)\\b\", t):\n            return HAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_premium_shortcode",
+      "paradigm": "pattern",
+      "rationale": "识别费率、短码发送、退订及PO Box等付费短信特征。",
+      "code": "def lf_premium_shortcode(text):\n    import re\n    t = text.lower()\n    signals = 0\n    if re.search(r\"\\b(cost|charge|charged|ppm|p/msg|per msg|per minute|premium)\\b\", t):\n        signals += 1\n    if re.search(r\"\\b(send|txt|text|reply)\\b.{0,25}\\b(to\\s*)?\\d{5,6}\\b\", t):\n        signals += 1\n    if re.search(r\"\\b(po box|16\\+|tsandcs|t&cs|customer services)\\b\", t):\n        signals += 1\n    if re.search(r\"\\b(stop|remove|removal)\\b.{0,30}\\b(send|txt|text|reply)\\b|\\b(send|txt|text|reply)\\b.{0,20}\\bstop\\b\", t):\n        signals += 1\n    if signals >= 2:\n        return SPAM\n    if re.search(r\"\\b(150p|£\\s*\\d+|\\d+p/(msg|min)|cost\\s+\\d+p)\\b\", t):\n        return SPAM\n    return ABSTAIN\n"
+    },
+    {
+      "source_agent": "JointAgent",
+      "action": "add",
+      "target": "lf_link_invite",
+      "paradigm": "pattern",
+      "rationale": "URL/点击链接结合回复、下载、邀请等引流动作，投spam。",
+      "code": "def lf_link_invite(text):\n    import re\n    t = text.lower()\n    if not re.search(r\"(https?://|www\\.|\\.com\\b|click\\b|link\\b)\", t):\n        return ABSTAIN\n    if re.search(r\"\\b(reply|send|text|txt|click|download|get|join|invite|friend|win|free|premium|ringtone|game|members?)\\b\", t):\n        if re.search(r\"(www\\.|https?://|click\\b|link\\b|\\.com\\b)\", t):\n            return SPAM\n    return ABSTAIN\n"
+    }
+  ]
+}

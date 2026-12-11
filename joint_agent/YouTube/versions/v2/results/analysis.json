@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "add",
+  "summary": "JointAgent: 聚焦spam长文自荐、频道订阅祈使与刷屏，另补ham短评情感与个人共鸣。",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_short_affection_eval",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "短文本含爱/赞/遗憾等词且无推广链接，覆盖ham短评与情感表达。"
+    },
+    {
+      "action": "add",
+      "target": "lf_check_creator_selfplug",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "识别第一人称创作内容+check/share等祈使，覆盖音乐/视频自荐spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_personal_media_impact",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "识别makes me/reminds me等个人共鸣句，无推广线索时判ham。"
+    },
+    {
+      "action": "add",
+      "target": "lf_repetitive_promo_burst",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "长文本重复三词组或星号刷屏且带推广词，覆盖刷屏式spam。"
+    },
+    {
+      "action": "add",
+      "target": "lf_imperative_channel_subscribe",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "礼貌祈使+订阅/访问自己的频道或页面，覆盖频道交换类spam。"
+    }
+  ]
+}

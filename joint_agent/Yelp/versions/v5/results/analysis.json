@@ -1,0 +1,42 @@
+{
+  "method": "ResCo-LF (Joint Agent)",
+  "action": "mixed",
+  "summary": "JointAgent: 负类召回落后：新增3条负向叙事/模糊贬损/服务复访规则与2条正向规则，并外科精修3条词典类边界",
+  "operations": [
+    {
+      "action": "add",
+      "target": "lf_pos_contrast_resolve_positive",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "正类：让步后落回好评（不失望/超出预期/再来）"
+    },
+    {
+      "action": "modify",
+      "target": "lf_positive_return",
+      "source_agent": "MicroRepair",
+      "paradigm": "micro_repair",
+      "reason": "扩展否定缩写与目标词守卫，排除can't wait/not only等正面例外，并加强转折边界"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_service_slow_repeat",
+      "source_agent": "JointAgent",
+      "paradigm": "pattern",
+      "reason": "负类：服务差+多次给机会/终判放弃，覆盖服务抱怨簇"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_hedged_dismissal",
+      "source_agent": "JointAgent",
+      "paradigm": "lexicon_balance",
+      "reason": "负类：模糊贬损+尾段加权压过零星赞美才投负"
+    },
+    {
+      "action": "add",
+      "target": "lf_neg_complaint_escalation",
+      "source_agent": "JointAgent",
+      "paradigm": "structural",
+      "reason": "负类：投诉升级叙事（被告知/拒绝/失去生意）双线索才投负"
+    }
+  ]
+}
